@@ -338,7 +338,7 @@ test('antarmuka belajar lengkap', () => {
   ['donePaperSub', 'doneHeadline', 'doneByline',
    'sqlHighlight', 'sqlComplete', 'btnHistory', 'btnGlossary', 'vSandbox', 'sandboxSql',
    'sandboxHighlight', 'sandboxComplete', 'btnSandboxRun', 'mGlossary', 'glossarySearch',
-   'glossaryBody', 'mHistory', 'historyBody', 'doneRecap', 'lc2List', 'lc2Pill']
+   'glossaryBody', 'mHistory', 'historyBody', 'doneRecap', 'landingTopLead', 'btnLandingLead']
     .forEach(id => assert.ok(html.includes('id="' + id + '"'), id + ' hilang dari index.html'));
   ['btnQuestSandbox', 'btnQuestNotes'].forEach(id =>
     assert.ok(html.includes('id="' + id + '"'), id + ' hilang dari quest'));
@@ -376,7 +376,7 @@ test('ikon PWA adalah PNG dengan ukuran benar', () => {
 });
 test('service worker menyimpan app shell dan melewati API Supabase', () => {
   const sw = readFile('sw.js');
-  ['deadquery-v13', './index.html', './style.css', './script.js', 'manifest.webmanifest',
+  ['deadquery-v14', './index.html', './style.css', './script.js', 'manifest.webmanifest',
    'supabase.co', "req.mode === 'navigate'", 'skipWaiting', 'clients.claim']
     .forEach(text => assert.ok(sw.includes(text), text + ' hilang dari sw.js'));
   assert.ok(js.includes("navigator.serviceWorker.register('sw.js')"));
@@ -518,7 +518,7 @@ test('tema killer aktif dan halaman login CCTV', () => {
   assert.ok(!html.includes('Crimson') && !html.includes('Unismuh') && !html.includes('SSO'), 'merek referensi tidak boleh ikut');
   assert.ok(css.includes('.login-grid') && css.includes('#btnLoginGoogle'));
   const sw = readFile('sw.js');
-  assert.ok(sw.includes('deadquery-v13'), 'versi cache sw.js belum naik');
+  assert.ok(sw.includes('deadquery-v14'), 'versi cache sw.js belum naik');
 });
 
 
@@ -555,7 +555,7 @@ test('ruang investigasi ringkas, login minimalis, lonceng dan jumpscare', () => 
   assert.ok(html.includes('id="btnLoginRecover" type="button" hidden'), 'lupa sandi harus sembunyi sebelum sandi salah');
   assert.ok(js.includes("$('btnLoginRecover').hidden=false"), 'lupa sandi harus muncul saat sandi salah');
   ['Total poin', 'Quest selesai', 'Nilai', 'Peringkat', 'function bell', "bell('correct')", "bell('wrong')",
-   '[50,75,100]', 'function renderRoleStatus', 'function openBestiary', 'dashTopLead', 'renderDashTopLead']
+   '[50,75,100]', 'function renderRoleStatus', 'function openBestiary', 'quest-chips', 'landingTopLead', 'renderLandingTopLead']
     .forEach(text => assert.ok(js.includes(text), text + ' hilang'));
   assert.ok(css.includes('grid-template-columns:repeat(5,minmax(0,1fr))'), 'arsip harus satu baris lima tombol');
   assert.ok(css.includes('#btnLoginGoogle{padding:11px 14px'), 'tombol login belum minimalis');
@@ -600,7 +600,8 @@ test('sesi malam bersih dan dasbor bawah alur belajar peringkat', () => {
   assert.ok(css.includes('body.killer-active table'));
   assert.ok(html.includes('Dari petunjuk menjadi pemahaman.'));
   assert.ok(html.includes('Peringkat teratas'));
-  assert.ok(!html.includes('id="sessions"'));
+  assert.ok(html.includes('id="sessions"'), 'Ruang investigasi harus tetap seperti semula');
+  assert.ok(html.includes('id="landingTopLead"'));
 });
 
 console.log('\nSemua ' + passed + ' tes lulus.');

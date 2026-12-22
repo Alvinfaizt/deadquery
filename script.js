@@ -569,11 +569,6 @@ function renderLand(){
   const n=solvedCount();
   $('lStart').innerHTML=(n?'Lanjutkan investigasi':'Mulai investigasi')+' &rarr;';
   $('lFoot').textContent=n?('Progres tersimpan: '+n+' dari '+QUESTS.length+' quest selesai.'):'Progres tersimpan otomatis di perangkat ini.';
-  const listHtml=qs=>qs.map(q=>'<li'+(S.solved[q.id]?' class="ok"':'')+'><span>Quest '+q.id+' · '+esc(q.concept)+'</span><span>'+q.points+' poin'+(S.solved[q.id]?' · selesai':'')+'</span></li>').join('');
-  $('lcPill').textContent=sessionSolved(1)+' / 8 quest';
-  $('lcList').innerHTML=listHtml(sessionQuests(1));
-  $('lc2Pill').textContent=S.accusation?(sessionSolved(2)+' / 8 quest'):'Terkunci · selesaikan Tuduhan Akhir';
-  $('lc2List').innerHTML=listHtml(sessionQuests(2));
 }
 function renderAll(){renderLand();renderStats();renderKiller();renderLock();renderPanel();renderBoard();renderPinned();renderMapStrip();renderDash();}
 
@@ -1756,7 +1751,18 @@ function renderDash(){
        :(!S.accusation
           ?'<p class="dline"><b>Semua quest Sesi 1 selesai.</b></p><p class="note">Satu babak tersisa: susun Tuduhan Akhirmu sebelum koran penutup terbit dan Sesi 2 terbuka.</p><button class="btn primary small" type="button" id="btnAccuse" style="margin-top:10px">Buat Tuduhan Akhir</button>'
           :'<p class="dline"><b>Kedua kasus ditutup.</b></p><p class="note">Skor deduksi Sesi 1 '+S.accusation.score+'/100 · '+esc(S.accusation.ending)+'.</p><button class="btn primary small" type="button" id="btnNews2" style="margin-top:10px">Baca koran Sesi 2</button>'));
-  renderDashTopLead();
+  const chipsFor=qs=>'<div class="quest-chips" aria-label="Pilih quest">'+qs.map(q=>{
+    const ok=avail(q.id),done=!!S.solved[q.id];
+    return '<button class="quest-chip'+(done?' done':'')+(q.id===S.current?' cur':'')+'" type="button" data-q="'+q.id+'"'+(ok?'':' disabled')+' title="Quest '+q.id+(known(q)?' · '+esc(q.title):'')+'">'+q.id+'</button>';
+  }).join('')+'</div>';
+  const block=(n,title)=>{
+    const done=sessionSolved(n),locked=n===2&&!S.accusation,finished=done===8;
+    return '<div class="sess-card'+(locked?' dim':'')+'"><div class="sess"><div><small>SESI '+n+'</small><b>'+title+'</b></div><span class="pillsoft'+(finished?' okp':'')+'">'+(locked?'Terkunci':(finished?'Selesai':'Berjalan'))+'</span></div>'+
+     '<div class="progbar"><i style="width:'+(done/8*100)+'%"></i></div><p class="note" style="margin-top:5px">'+done+' / 8 quest'+(locked?' · terbuka setelah Tuduhan Akhir Sesi 1':' · klik nomor untuk masuk quest')+'</p>'+chipsFor(sessionQuests(n))+'</div>';
+  };
+  $('sessions').innerHTML='<div class="dhead"><b>Sesi investigasi</b></div>'+
+    block(1,'Kasus Ruang Ganti Karang Biru FC')+
+    block(2,'Kasus Peta yang Hilang di Museum');
   $('badges').innerHTML=badgeStates().map(b=>'<div class="bd'+(b.on?' on':'')+'"><b>'+esc(b.title)+'</b><small>'+esc(b.desc)+'</small></div>').join('');
   const earned=badgeStates().filter(b=>b.on).length;
   $('achievementAvatar').textContent=initials(detectiveName());
@@ -1769,8 +1775,8 @@ function renderDash(){
 }
 
 let dashLeadLoading=false;
-async function renderDashTopLead(){
-  const box=$('dashTopLead');if(!box||dashLeadLoading)return;
+async function renderLandingTopLead(){
+  const box=$('landingTopLead');if(!box||dashLeadLoading)return;
   let rows=[];
   if(onlineConfigured()){
     dashLeadLoading=true;
@@ -2697,6 +2703,7 @@ $('leadBody').addEventListener('input',e=>{
 let presenceTimer=null;
 let weeklyKillerStatus=null;
 function renderLandingAuth(){
+  renderLandingTopLead();
   const nav=$('lMasuk');
   const user=onlineUser();
   if(nav)nav.textContent=user?'Masuk':'Masuk / Daftar';
@@ -2858,7 +2865,7 @@ $('killerPanel').addEventListener('click',e=>{
 $('btnSignOut').addEventListener('click',signOut);
 $('avatarBtn').addEventListener('click',openOnline);
 $('btnLeadRefresh').addEventListener('click',openLead);
-$('btnDashLead').addEventListener('click',openLead);
+$('btnLandingLead').addEventListener('click',openLead);
 document.querySelectorAll('[data-home]').forEach(b=>b.addEventListener('click',()=>showView('home')));
 $('confirmOk').addEventListener('click',()=>settleConfirm(true));
 $('confirmCancel').addEventListener('click',()=>settleConfirm(false));
