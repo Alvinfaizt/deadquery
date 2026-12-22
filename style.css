@@ -828,3 +828,38 @@ body.killer-calm .kfx-rec i,body.killer-calm .kfx-eyes{animation:none}
   .achievement-score{margin-left:94px;text-align:left}
   .profile-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+
+/* Sesi malam: hanya REC, waktu, efek merah tepi, garis kuning.
+   Mata, coretan, dan scanline tidak menembus tabel/kolom/editor. */
+.kfx-scan,.kfx-scrawl,.kfx-eyes{display:none!important}
+.kfx-vignette{background:radial-gradient(ellipse at 50% 45%,transparent 72%,rgba(70,0,12,.34) 92%,rgba(20,0,5,.62) 100%),linear-gradient(90deg,rgba(140,4,26,.16),transparent 10%,transparent 90%,rgba(140,4,26,.16))}
+body.killer-active::before{display:none}
+body.killer-active table,body.killer-active .schema,body.killer-active .sql-editor,body.killer-active .card,body.killer-active .dsec{position:relative;z-index:41}
+.dash-learn{margin-top:34px}
+.dash-learn h2{font:700 clamp(1.6rem,4vw,2.2rem) var(--f-body);margin-bottom:18px}
+.dash-ranking{margin-top:22px;padding:20px;border-radius:14px}
+.dash-ranking-head{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:8px}
+.dash-ranking-head h3{font-size:1.05rem}
+.text-link{background:none;border:0;color:var(--mute);font:inherit;cursor:pointer}
+.text-link:hover{color:var(--ink);text-decoration:underline}
+.dash-rank-row{display:grid;grid-template-columns:42px 1fr auto;gap:14px;align-items:center;padding:14px 4px;border-top:1px solid var(--line)}
+.dash-rank-row:first-child{border-top:0}
+.dash-rank-no{color:var(--mute);font-family:var(--f-mono)}
+.dash-rank-row b,.dash-rank-row small{display:block}
+.dash-rank-row small{color:var(--mute);margin-top:2px}
+.dash-rank-row strong{color:#f2cf7a}
+
+/* Koreksi sesi malam: mata, coretan, scanline tetap terlihat di latar,
+   tetapi seluruh konten berada di atasnya sehingga tidak menembus tabel/kolom. */
+.kfx-scan,.kfx-scrawl,.kfx-eyes{display:block!important}
+.kfx-eyes{display:flex!important}
+body.killer-active .wrap{position:relative;z-index:41}
+body.killer-active table,body.killer-active .schema,body.killer-active .sql-editor,body.killer-active .card,body.killer-active .dsec{background-color:var(--panel)}
+
+/* Layer sesi malam final:
+   belakang konten = mata, coretan, scanline;
+   tembus di atas konten = efek merah, REC, waktu, garis kuning saja. */
+#killerFxBack{display:none}
+body.killer-active #killerFxBack{display:block;position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+body.killer-active .wrap{position:relative;z-index:2}
+body.killer-active #killerFx{display:block;position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden}

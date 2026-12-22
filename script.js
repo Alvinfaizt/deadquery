@@ -1756,18 +1756,7 @@ function renderDash(){
        :(!S.accusation
           ?'<p class="dline"><b>Semua quest Sesi 1 selesai.</b></p><p class="note">Satu babak tersisa: susun Tuduhan Akhirmu sebelum koran penutup terbit dan Sesi 2 terbuka.</p><button class="btn primary small" type="button" id="btnAccuse" style="margin-top:10px">Buat Tuduhan Akhir</button>'
           :'<p class="dline"><b>Kedua kasus ditutup.</b></p><p class="note">Skor deduksi Sesi 1 '+S.accusation.score+'/100 · '+esc(S.accusation.ending)+'.</p><button class="btn primary small" type="button" id="btnNews2" style="margin-top:10px">Baca koran Sesi 2</button>'));
-  const chipsFor=qs=>'<div class="quest-chips" aria-label="Pilih quest">'+qs.map(q=>{
-    const ok=avail(q.id),done=!!S.solved[q.id];
-    return '<button class="quest-chip'+(done?' done':'')+(q.id===S.current?' cur':'')+'" type="button" data-q="'+q.id+'"'+(ok?'':' disabled')+' title="Quest '+q.id+(known(q)?' · '+esc(q.title):'')+'">'+q.id+'</button>';
-  }).join('')+'</div>';
-  const block=(n,title)=>{
-    const done=sessionSolved(n),locked=n===2&&!S.accusation,finished=done===8;
-    return '<div class="sess-card'+(locked?' dim':'')+'"><div class="sess"><div><small>SESI '+n+'</small><b>'+title+'</b></div><span class="pillsoft'+(finished?' okp':'')+'">'+(locked?'Terkunci':(finished?'Selesai':'Berjalan'))+'</span></div>'+
-     '<div class="progbar"><i style="width:'+(done/8*100)+'%"></i></div><p class="note" style="margin-top:5px">'+done+' / 8 quest'+(locked?' · terbuka setelah Tuduhan Akhir Sesi 1':' · klik nomor untuk masuk quest')+'</p>'+chipsFor(sessionQuests(n))+'</div>';
-  };
-  $('sessions').innerHTML='<div class="dhead"><b>Sesi investigasi</b></div>'+
-    block(1,'Kasus Ruang Ganti Karang Biru FC')+
-    block(2,'Kasus Peta yang Hilang di Museum');
+  renderDashTopLead();
   $('badges').innerHTML=badgeStates().map(b=>'<div class="bd'+(b.on?' on':'')+'"><b>'+esc(b.title)+'</b><small>'+esc(b.desc)+'</small></div>').join('');
   const earned=badgeStates().filter(b=>b.on).length;
   $('achievementAvatar').textContent=initials(detectiveName());
@@ -1777,6 +1766,24 @@ function renderDash(){
   const best=$('achievementBest');
   if(best)best.textContent=S.bestResult?('Hasil terbaik: '+S.bestResult.points+' poin · deduksi '+S.bestResult.accusationScore+'/100 · '+S.bestResult.clean+' quest bersih.'):'Selesaikan quest untuk membuka achievement pertamamu.';
   checkBadgeUnlocks();
+}
+
+let dashLeadLoading=false;
+async function renderDashTopLead(){
+  const box=$('dashTopLead');if(!box||dashLeadLoading)return;
+  let rows=[];
+  if(onlineConfigured()){
+    dashLeadLoading=true;
+    try{
+      const r=await supabaseFetch('/rest/v1/scores?select=detective_name,points,points_adjustment,quests_solved&order=points.desc&limit=20');
+      if(r.ok)rows=await r.json();
+    }catch(e){}
+    dashLeadLoading=false;
+  }
+  rows=(rows||[]).map(r=>({name:validUsername(r.detective_name)?r.detective_name:'Detektif',points:(r.points||0)+(r.points_adjustment||0),quests:r.quests_solved||0}))
+    .sort((a,b)=>b.points-a.points).slice(0,5);
+  if(!rows.length)rows=[{name:detectiveName(),points:totalPoints(),quests:solvedCount()}];
+  box.innerHTML=rows.map((r,i)=>'<div class="dash-rank-row"><span class="dash-rank-no">#'+(i+1)+'</span><div><b>'+esc(r.name)+'</b><small>'+r.quests+' quest selesai</small></div><strong>'+r.points+' poin</strong></div>').join('');
 }
 function openBestiary(){
   const killer=typeof weeklyKillerStatus!=='undefined'&&weeklyKillerStatus&&weeklyKillerStatus.status==='accepted';
@@ -2851,6 +2858,7 @@ $('killerPanel').addEventListener('click',e=>{
 $('btnSignOut').addEventListener('click',signOut);
 $('avatarBtn').addEventListener('click',openOnline);
 $('btnLeadRefresh').addEventListener('click',openLead);
+$('btnDashLead').addEventListener('click',openLead);
 document.querySelectorAll('[data-home]').forEach(b=>b.addEventListener('click',()=>showView('home')));
 $('confirmOk').addEventListener('click',()=>settleConfirm(true));
 $('confirmCancel').addEventListener('click',()=>settleConfirm(false));

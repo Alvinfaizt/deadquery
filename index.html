@@ -33,12 +33,14 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div id="killerFx" aria-hidden="true">
-  <div class="kfx-vignette"></div>
+<div id="killerFxBack" aria-hidden="true">
   <div class="kfx-scan"></div>
-  <div class="kfx-head"><span class="kfx-rec"><i></i>REC</span><span class="kfx-cam">CAM-02 &middot; PINTU MASUK</span><span class="kfx-clock" id="killerClock">--:--:-- WITA</span></div>
   <div class="kfx-scrawl">JANGAN MENOLEH</div>
   <div class="kfx-eyes"><b></b><b></b></div>
+</div>
+<div id="killerFx" aria-hidden="true">
+  <div class="kfx-vignette"></div>
+  <div class="kfx-head"><span class="kfx-rec"><i></i>REC</span><span class="kfx-cam">CAM-02 &middot; PINTU MASUK</span><span class="kfx-clock" id="killerClock">--:--:-- WITA</span></div>
   <div class="police-tape kfx-tape">GARIS POLISI &middot; DILARANG MELINTAS &middot; GARIS POLISI &middot; DILARANG MELINTAS &middot; GARIS POLISI &middot; DILARANG MELINTAS &middot; GARIS POLISI &middot; DILARANG MELINTAS &middot; GARIS POLISI &middot; DILARANG MELINTAS</div>
 </div>
 <div class="wrap">
@@ -220,8 +222,21 @@
             </div>
           </section>
         </div>
-        <section class="dsec" id="sessions"></section>
       </div>
+      <section class="dash-learn">
+        <p class="leyebrow">Alur belajar</p>
+        <h2>Dari petunjuk menjadi pemahaman.</h2>
+        <div class="lsteps">
+          <article class="lstep"><span class="sn">01</span><h3>Baca kasus</h3><p>Pahami cerita dan petunjuk, lalu tentukan data apa yang kamu cari.</p></article>
+          <article class="lstep"><span class="sn">02</span><h3>Telusuri dengan SQL</h3><p>Tulis query di editor, jalankan, dan periksa hasilnya terhadap kolom yang diminta.</p></article>
+          <article class="lstep"><span class="sn">03</span><h3>Hubungkan bukti</h3><p>Query JOIN yang tepat merentangkan benang merah di papan investigasi.</p></article>
+        </div>
+        <section class="dash-ranking card">
+          <div class="dash-ranking-head"><h3>🏆 Peringkat teratas</h3><button class="text-link" type="button" id="btnDashLead">Lihat semua peringkat &nearr;</button></div>
+          <div id="dashTopLead"><p class="note">Memuat peringkat...</p></div>
+        </section>
+        <p class="lnote">Kasus dan karakter bersifat fiktif untuk pembelajaran. Sebagian cerita memuat tema kejahatan.</p>
+      </section>
     </div>
   </main>
 
