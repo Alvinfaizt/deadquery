@@ -1,75 +1,93 @@
 # DeadQuery
 
-Game belajar SQL bergaya detektif dalam bahasa Indonesia. Pemain menyelidiki Kasus Ruang Ganti Karang Biru FC dengan menulis query SQLite langsung di browser.
+**Game belajar SQL bergaya detektif dalam bahasa Indonesia.** Setiap kasus diselesaikan bukan dengan memilih jawaban, melainkan dengan menulis query SQLite sungguhan langsung di browser — memeriksa korban, tersangka, lokasi, dan barang bukti sampai rantai kejadiannya terbukti.
 
-## Struktur file
+> Status: beta publik. Mode lokal dapat dimainkan penuh; akun, cloud save, dan leaderboard antar-pemain aktif setelah backend Supabase dikonfigurasi.
+
+## Kasus yang tersedia
+
+### Sesi 1 — Ruang Ganti Karang Biru FC
+Dua orang ditemukan tewas di lingkungan klub sepak bola. Selidiki 8 quest, susun papan investigasi, lalu tutup kasus melalui babak **Tuduhan Akhir**: memilih pelaku utama, dua kaki tangan, motif, dan tiga bukti kunci dengan skor deduksi maksimal 100.
+
+### Sesi 2 — Peta yang Hilang di Museum
+Terbuka setelah Tuduhan Akhir Sesi 1 terkirim. Delapan quest baru (9–16) menelusuri artefak, pengunjung, log akses, dan peminjaman untuk menemukan nama di balik peta yang hilang.
+
+## Materi SQL
+
+| Sesi | Konsep |
+| --- | --- |
+| 1 | `SELECT`, `WHERE`, `LENGTH` / `COALESCE`, `JOIN`, `GROUP BY`, `ORDER BY` / `LIMIT`, subquery |
+| 2 | `DISTINCT`, `LIKE`, `IS NULL`, `GROUP BY` + `HAVING`, `LEFT JOIN`, `CASE`, CTE (`WITH`) |
+
+## Fitur
+
+- **Editor SQL** dengan pewarnaan sintaks, autocomplete kata kunci/tabel/kolom (termasuk kolom setelah alias), indentasi Tab/Shift+Tab, dan Ctrl+Space.
+- **Pesan error SQL berbahasa Inggris** dengan saran perbaikan, misalnya tabel `victim` diarahkan ke `victims`.
+- **Koran Lembar Subuh** terbit setiap quest selesai, plus edisi khusus saat kasus ditutup.
+- **Papan investigasi** dengan benang merah yang hanya terbuka dari jawaban query yang benar.
+- **Catatan investigasi** umum dan per quest, tersimpan otomatis dan dapat diedit kapan saja.
+- **Lencana, pangkat detektif, sertifikat hasil** (salin, bagikan, atau unduh PNG), dan mode main ulang.
+- **Glosarium SQL** yang dapat dicari, rekap konsep per quest, riwayat 30 query terakhir, dan **latihan bebas (sandbox)** tanpa penilaian.
+- **Ekspor/impor progres** JSON untuk cadangan atau pindah perangkat.
+- **PWA** — dapat dipasang dan dimainkan offline setelah kunjungan pertama melalui HTTPS atau localhost.
+- **Profil & online (opsional)** — akun email, cloud save, dan leaderboard antar-pemain melalui Supabase.
+
+## Teknologi
+
+- HTML, CSS, dan JavaScript vanilla — tanpa framework dan tanpa proses build.
+- [sql.js](https://sql.js.org/) (SQLite yang dikompilasi ke WebAssembly) dijalankan sepenuhnya di browser.
+- [Supabase](https://supabase.com/) (opsional) untuk autentikasi, cloud save, dan leaderboard, dilindungi Row Level Security.
+- [Vercel](https://vercel.com/) (opsional) untuk hosting statis HTTPS.
+
+## Menjalankan secara lokal
+
+Buka `index.html` di browser. Semua file harus tetap berada dalam folder yang sama.
+
+Koneksi internet dibutuhkan pada kunjungan pertama untuk memuat Google Fonts dan mesin SQLite `sql.js` dari CDN. Jika dibuka dari alamat HTTPS atau localhost, service worker menyimpan app shell dan aset CDN sehingga kunjungan berikutnya bisa offline dan aplikasi bisa dipasang.
+
+## Deploy ke Vercel
+
+DeadQuery adalah situs statis, jadi tidak memerlukan build:
+
+1. Impor repository ini ke Vercel.
+2. **Root Directory:** `./` (folder yang berisi `index.html`).
+3. **Framework Preset:** Other.
+4. **Build Command:** kosong. **Output Directory:** kosong atau `.`.
+5. Klik **Deploy**.
+
+Konfigurasi header service worker dan manifest PWA sudah disiapkan di `vercel.json`.
+
+## Mengaktifkan fitur online (opsional)
+
+Tanpa konfigurasi apa pun, game berjalan penuh dalam mode lokal. Untuk mengaktifkan akun, cloud save, dan leaderboard bagi semua pengunjung:
+
+1. Buat project di [supabase.com](https://supabase.com).
+2. Jalankan isi `supabase/schema.sql` di SQL Editor Supabase.
+3. Isi `url` dan `anonKey` di `config.js` dengan Project URL dan anon public key dari Settings → API.
+4. Deploy ulang.
+
+Anon key aman dipublikasikan selama Row Level Security aktif. **Jangan pernah** menaruh `service_role` key di `config.js` atau file frontend mana pun. Panduan lengkap ada di `README-online.md`.
+
+## Struktur proyek
 
 ```text
 DeadQuery/
 ├── index.html            Struktur halaman
 ├── style.css             Seluruh tampilan
-├── script.js             Seluruh logika game dan integrasi online
-├── manifest.webmanifest  Manifest PWA agar bisa dipasang
+├── script.js             Logika game dan integrasi online
+├── config.js             Konfigurasi publik Supabase (opsional)
+├── manifest.webmanifest  Manifest PWA
 ├── sw.js                 Service worker mode offline
 ├── favicon.svg           Ikon tab browser dan pratinjau berbagi
 ├── icons/                Ikon PWA 192/512/maskable dan Apple touch
+├── vercel.json           Konfigurasi hosting Vercel
 ├── supabase/
-│   └── schema.sql        Skema database akun, cloud save, leaderboard
+│   └── schema.sql        Skema akun, cloud save, dan leaderboard
 ├── tests/
 │   └── run-tests.js      Tes otomatis
-├── README-online.md      Panduan setup Supabase dan hosting PWA
+├── README-online.md      Panduan Supabase dan hosting
 └── README.md
 ```
-
-## Cara menjalankan
-
-Buka `index.html` di browser. Semua file harus tetap berada dalam folder yang sama.
-
-Koneksi internet dibutuhkan pada kunjungan pertama untuk memuat Google Fonts dan mesin SQLite `sql.js` dari CDN. Jika DeadQuery dibuka dari alamat HTTPS atau localhost, service worker menyimpan app shell dan aset CDN sehingga kunjungan berikutnya bisa offline dan aplikasi bisa dipasang. Jika mesin SQL gagal dimuat, tombol Jalankan berubah menjadi **Coba muat ulang mesin SQL**.
-
-## Progres
-
-Progres tersimpan otomatis di browser perangkat ini. Untuk cadangan atau pindah perangkat, buka **Pengaturan** lalu gunakan:
-
-- **Ekspor** untuk mengunduh progres sebagai file JSON.
-- **Impor** untuk memulihkan progres dari file JSON hasil ekspor. Impor akan meminta konfirmasi sebelum menimpa progres saat ini.
-
-## Babak akhir dan main ulang
-
-Setelah quest 8 selesai, pemain masuk ke babak **Tuduhan Akhir**: memilih pelaku utama, tepat 2 kaki tangan, motif, dan tepat 3 bukti kunci. Skor deduksi maksimal 100 (pelaku utama 40, kaki tangan 30, motif 10, bukti 20) dengan empat tingkat akhir, dari **Berkas Dikembalikan** sampai **Kasus Ditutup Sempurna**. Koran penutup baru terbit setelah tuduhan dikirim, dan tuduhan yang sudah dikirim tidak bisa diubah.
-
-Fitur gameplay lain:
-
-- **Catatan investigasi** bisa ditulis dan diubah kapan saja, termasuk catatan umum kasus dan catatan per quest. Semuanya tersimpan otomatis.
-- **Notifikasi lencana** muncul saat lencana baru terbuka, termasuk Pencatat Ulung, Deduksi Tajam, dan Deduksi Sempurna.
-- **Sertifikat hasil** bisa disalin ringkasannya, dibagikan, atau diunduh sebagai PNG setelah Tuduhan Akhir terkirim.
-- **Main ulang dari Sesi 1** mengulang quest kedua sesi, poin, benang merah, bukti peta, dan Tuduhan Akhir, tetapi mempertahankan catatan, pengaturan, lencana yang pernah terbuka, dan hasil terbaik.
-
-## Sesi 2 dan fitur belajar
-
-Setelah Tuduhan Akhir Sesi 1 terkirim, **Sesi 2: Kasus Peta yang Hilang di Museum** terbuka dengan 8 quest baru (quest 9–16) bermateri `DISTINCT`, `LIKE`, `IS NULL`, `GROUP BY` + `HAVING`, `LEFT JOIN`, `CASE`, dan CTE (`WITH`). Sesi 2 memakai tabel baru `artifacts`, `visitors`, `access_logs`, dan `loans`, lalu ditutup dengan koran penutup museum.
-
-Fitur belajar yang tersedia di kedua sesi:
-
-- **Editor SQL** dengan pewarnaan sintaks, autocomplete kata kunci/tabel/kolom (termasuk kolom setelah alias seperti `a.`), indentasi Tab/Shift+Tab, dan Ctrl+Space untuk memunculkan saran.
-- **Pesan error SQL berbahasa Inggris** dengan saran perbaikan, misalnya tabel `victim` diarahkan ke `victims` (*Did you mean the "victims" table?*).
-- **Koran Lembar Subuh edisi quest** muncul setiap quest selesai, lengkap dengan judul berita, nama detektif, bukti kritis, dan rekap konsep. Koran edisi khusus tetap terbit saat kasus selesai. dan **Glosarium SQL** yang bisa dicari.
-- **Riwayat query** 30 terakhir dari quest dan latihan bebas, bisa dimuat kembali ke editor.
-- **Latihan bebas (sandbox)** untuk mencoba query SELECT terhadap semua tabel tanpa dinilai dan tanpa memengaruhi poin atau Sang Pengintai.
-
-## Profil, online, dan PWA
-
-Menu **Profil & online** di panel Arsip berisi:
-
-- **Profil detektif** — nama dan lencana yang tampil di dasbor, sertifikat, dan leaderboard.
-- **Akun Supabase** — daftar/masuk dengan email untuk mengaktifkan cloud save dan leaderboard antar-pemain. Backend memakai project Supabase milikmu sendiri; ikuti `README-online.md` dan jalankan `supabase/schema.sql` sebelum menempel Project URL dan anon public key.
-- **Cloud save** — unggah/unduh progres manual atau sinkronisasi otomatis setelah progres berubah. Progres cloud hanya bisa diakses pemilik akun melalui Row Level Security.
-- **Leaderboard antar-pemain** — skor publik diurutkan dari poin quest lalu skor deduksi. Tanpa konfigurasi server, leaderboard menampilkan skor lokal.
-- **Pasang aplikasi** — PWA bisa dipasang dari browser setelah dibuka melalui HTTPS/localhost, lalu dimainkan offline setelah kunjungan pertama.
-
-## Peringatan konten
-
-Kasus dan tokoh bersifat fiktif. Sang Pengintai aktif pukul 20.00–05.00 WITA dan dapat memunculkan jumpscare, kilatan layar, suara keras, serta getaran. Saat pertama masuk, pemain dapat memilih untuk mematikan jumpscare dan suara. Pengaturan ini bisa diubah lagi di **Pengaturan**.
 
 ## Tes otomatis
 
@@ -79,8 +97,8 @@ Membutuhkan Node.js 22.5 atau lebih baru:
 node tests/run-tests.js
 ```
 
-Tes memeriksa 16 kunci jawaban quest terhadap database kasus, fungsi penilaian query, kelengkapan papan investigasi, pemetaan benang merah, konsistensi cerita, sanitasi status untuk ekspor/impor, skor Tuduhan Akhir, highlight/autocomplete/error editor, manifest/service worker/ikon PWA, skema Supabase, dan keberadaan fitur fondasi, gameplay, belajar, serta online.
+Tes memeriksa 16 kunci jawaban quest terhadap database kasus, penilaian query, kelengkapan papan investigasi, pemetaan benang merah, konsistensi cerita, sanitasi ekspor/impor, skor Tuduhan Akhir, editor SQL, PWA, skema Supabase, dan keberadaan fitur utama.
 
-## Catatan publikasi
+## Peringatan konten
 
-Metadata Open Graph dan Twitter sudah terpasang. Saat game dipublikasikan di domain sendiri, ganti nilai `og:image` dan `twitter:image` di `index.html` dari `favicon.svg` menjadi URL absolut gambar pratinjau di domain tersebut agar pratinjau tautan tampil sempurna di semua platform.
+Kasus dan tokoh bersifat fiktif. Sang Pengintai aktif pukul 20.00–05.00 WITA dan dapat memunculkan jumpscare, kilatan layar, suara keras, serta getaran. Saat pertama masuk, pemain dapat memilih untuk mematikan jumpscare dan suara; pengaturan ini dapat diubah lagi di **Pengaturan**.
