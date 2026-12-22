@@ -192,3 +192,25 @@ harus dikirim manual** (atau lewat Edge Function dengan service role yang
 disimpan sebagai secret server, tidak pernah di browser/repository). Tanpa
 email, killer terpilih mungkin tidak tahu ia terpilih, jadi cara manual di
 atas adalah cara yang disarankan.
+
+
+## Pengaturan khusus admin
+
+Tombol **Pengaturan Admin** hanya muncul untuk akun admin/pemilik situs.
+Player biasa tidak dapat mengubah Sang Pengintai, bunyi, jumpscare,
+mode uji coba, tes/reset, ekspor/impor, atau hapus progres.
+
+Setup sekali:
+
+1. Buka `supabase/schema-admin.sql`.
+2. Ganti `GANTI_EMAIL_ADMIN` dengan email akun admin yang dipakai masuk
+   ke DeadQuery (Google atau email + kata sandi).
+3. Tempel seluruh isi file ke **SQL Editor** Supabase, lalu **Run**.
+   Aman dijalankan ulang. Jangan commit email admin bila tidak ingin
+   alamat itu tampil di repository publik; ganti hanya di SQL Editor.
+
+Pengaturan **Aktifkan Sang Pengintai**, **Bunyi**, dan **Jumpscare**
+disimpan di tabel `app_settings` dan berlaku global untuk semua player.
+Hanya admin yang dapat mengubahnya karena policy update memeriksa
+`public.is_admin()`. **Mode uji coba** hanya tersedia untuk akun admin
+di perangkat admin dan tidak mengaktifkan Sang Pengintai untuk player lain.

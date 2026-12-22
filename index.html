@@ -48,8 +48,9 @@
       <p>Detektif SQL · Sesi 1 · Kasus Ruang Ganti Karang Biru FC</p>
     </div>
     <div class="tools">
-      <button class="btn" id="btnSet" type="button">Pengaturan</button>
-      <button class="btn" id="btnExit" type="button">Keluar</button>
+      <button class="btn" id="btnSet" type="button" hidden>Pengaturan Admin</button>
+      <button class="btn" id="btnExit" type="button">Beranda</button>
+      <button class="btn" id="btnLogout" type="button" hidden>Log out</button>
     </div>
   </header>
 
@@ -98,7 +99,7 @@
         <article class="lstep"><span class="sn">02</span><h3>Telusuri dengan SQL</h3><p>Tulis query di editor, jalankan, dan periksa hasilnya terhadap kolom yang diminta.</p></article>
         <article class="lstep"><span class="sn">03</span><h3>Hubungkan bukti</h3><p>Query JOIN yang tepat merentangkan benang merah di papan investigasi.</p></article>
       </div>
-      <p class="lnote">Kasus dan tokoh bersifat fiktif untuk pembelajaran. Sebagian cerita bertema kejahatan. Sang Pengintai aktif pukul 20.00 sampai 05.00 WITA dan dapat memunculkan jumpscare, kilatan layar, suara keras, serta getaran. Kamu akan diberi pilihan untuk mematikannya sebelum masuk, dan bisa mengubahnya lagi di Pengaturan.</p>
+      <p class="lnote">Kasus dan tokoh bersifat fiktif untuk pembelajaran. Sebagian cerita bertema kejahatan. Sang Pengintai aktif pukul 20.00 sampai 05.00 WITA dan dapat memunculkan jumpscare, kilatan layar, suara keras, serta getaran. Pengaturan efek ditentukan oleh admin/pemilik situs dan tidak dapat diubah player.</p>
       <div class="lcase">
         <div class="ch"><b>Kasus Sesi 1: Ruang Ganti Karang Biru FC</b><span class="pillsoft" id="lcPill"></span></div>
         <ol id="lcList"></ol>
@@ -499,7 +500,7 @@
       <button class="btn primary" type="button" id="btnGoogle">Masuk dengan Google</button>
       <button class="btn" type="button" id="btnSignIn">Masuk</button>
       <button class="btn" type="button" id="btnSignUp">Daftar</button>
-      <button class="btn" type="button" id="btnSignOut">Keluar</button>
+      <button class="btn" type="button" id="btnSignOut">Log out</button>
       <button class="btn" type="button" id="btnRecover">Lupa kata sandi</button>
     </div>
     <div id="resetPasswordBox" hidden>
@@ -540,9 +541,8 @@
   <div class="box">
     <div class="boxhead"><h2>Peringatan sebelum masuk</h2></div>
     <p>DeadQuery bertema kasus kejahatan fiktif. Sang Pengintai aktif pukul 20.00 sampai 05.00 WITA dan dapat memunculkan <b>jumpscare, kilatan layar, suara keras, serta getaran</b> saat kamu membuat kesalahan.</p>
-    <p class="note">Jika kamu peka terhadap kilatan atau suara kencang, matikan jumpscare dan suara sekarang. Pengaturan ini tetap bisa kamu ubah lagi nanti.</p>
+    <p class="note">Jika kamu peka terhadap kilatan atau suara kencang, pertimbangkan untuk tidak melanjutkan. Pengaturan efek hanya dapat diubah oleh admin/pemilik situs.</p>
     <div class="runrow" style="justify-content:flex-end;margin-top:16px">
-      <button class="btn" type="button" id="btnWarnCalm">Matikan jumpscare &amp; suara</button>
       <button class="btn primary" type="button" id="btnWarnGo">Saya mengerti, lanjut</button>
     </div>
   </div>
@@ -550,22 +550,23 @@
 
 <div class="modal" id="mSet" hidden role="dialog" aria-modal="true" aria-label="Pengaturan">
   <div class="box">
-    <div class="boxhead"><h2>Pengaturan</h2><button class="btn small" type="button" data-close>Tutup</button></div>
+    <div class="boxhead"><h2>Pengaturan Admin</h2><button class="btn small" type="button" data-close>Tutup</button></div>
+    <p class="note" id="adminSettingsStatus" role="status" aria-live="polite">Hanya admin/pemilik situs yang dapat membuka dan mengubah pengaturan ini. Sang Pengintai, bunyi, dan jumpscare berlaku untuk semua player.</p>
     <div class="setrow">
       <input type="checkbox" id="optEnabled">
-      <label for="optEnabled"><b>Aktifkan Sang Pengintai</b><span>Nyala: pembunuh muncul pukul 20.00 sampai 05.00 WITA. Mati: semua quest bisa dikerjakan kapan saja tanpa gangguan, cocok untuk kelas atau latihan santai.</span></label>
+      <label for="optEnabled"><b>Aktifkan Sang Pengintai</b><span>Pengaturan global admin. Nyala: pembunuh muncul pukul 20.00 sampai 05.00 WITA untuk semua player. Mati: semua quest bisa dikerjakan kapan saja tanpa gangguan.</span></label>
     </div>
     <div class="setrow">
       <input type="checkbox" id="optSound">
-      <label for="optSound"><b>Bunyi</b><span>Denyut rendah saat Sang Pengintai bergerak dan suara jumpscare. Hanya berbunyi setelah kamu menekan tombol di halaman ini.</span></label>
+      <label for="optSound"><b>Bunyi</b><span>Pengaturan global admin untuk semua player. Denyut rendah saat Sang Pengintai bergerak dan suara jumpscare.</span></label>
     </div>
     <div class="setrow">
       <input type="checkbox" id="optTest">
-      <label for="optTest"><b>Mode uji coba</b><span>Memaksa Sang Pengintai aktif sekarang, tanpa menunggu pukul 20.00. Matikan lagi untuk kembali mengikuti jam asli.</span></label>
+      <label for="optTest"><b>Mode uji coba</b><span>Khusus akun admin di perangkat ini. Memaksa Sang Pengintai aktif sekarang, tanpa menunggu pukul 20.00. Tidak mengaktifkan mode uji coba untuk player lain.</span></label>
     </div>
     <div class="setrow">
       <input type="checkbox" id="optScare">
-      <label for="optScare"><b>Jumpscare</b><span>Wajah Sang Pengintai muncul tiba-tiba dengan kilatan layar dan suara keras saat kamu salah di jam aktif. Matikan jika kamu peka terhadap kilatan atau suara kencang.</span></label>
+      <label for="optScare"><b>Jumpscare</b><span>Pengaturan global admin untuk semua player. Wajah Sang Pengintai muncul tiba-tiba dengan kilatan layar dan suara keras saat player salah di jam aktif.</span></label>
     </div>
     <div class="setrow">
       <div style="flex:1;min-width:0"><b>Tes jumpscare</b><br><span class="note">Putar sekali sekarang untuk mengecek animasi dan suaranya. Kecilkan volume dulu.</span></div>
@@ -615,8 +616,8 @@
     <div class="count" id="lockCount"></div>
     <p class="note">Quest dibuka kembali pukul 05.00 WITA.</p>
     <div class="acts">
-      <button class="btn" type="button" id="lockOff">Matikan Sang Pengintai (latihan santai)</button>
-      <button class="btn" type="button" id="lockReset">Reset (mode uji coba)</button>
+      <button class="btn" type="button" id="lockOff" hidden>Matikan Sang Pengintai (latihan santai)</button>
+      <button class="btn" type="button" id="lockReset" hidden>Reset (mode uji coba)</button>
     </div>
   </div>
 </div>

@@ -276,6 +276,12 @@ function sanitizeState(input){
 }
 function load(){try{const r=localStorage.getItem(KEY);if(r)return sanitizeState(JSON.parse(r));}catch(e){}return defState();}
 let S=load();
+/* Pengaturan global hanya boleh diubah admin/pemilik. Nilai lokal lama
+   tidak dipercaya: player selalu mengikuti pengaturan server/default. */
+let IS_ADMIN=false;
+let GLOBAL_SETTINGS={enabled:true,sound:true,scare:true};
+let ADMIN_SETTINGS_READY=false;
+S.enabled=GLOBAL_SETTINGS.enabled;S.sound=GLOBAL_SETTINGS.sound;S.scare=GLOBAL_SETTINGS.scare;S.test=false;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}try{if(typeof scheduleAutoSync==='function')scheduleAutoSync();}catch(e){}}
 
 /* ---------- Mesin SQL ---------- */
@@ -393,10 +399,10 @@ function renderKiller(){
 let wasLocked=false;
 function renderLock(){
   const l=locked();$('lock').hidden=!l;
-  if(l&&!wasLocked){const b=$('lockOff');if(b)b.focus({preventScroll:true});}
+  if(l&&!wasLocked&&IS_ADMIN){const b=$('lockOff');if(b)b.focus({preventScroll:true});}
   wasLocked=l;
   if(l){const ms=S.lockUntil-Date.now(),h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4);$('lockCount').textContent='Terbuka lagi dalam '+h+' jam '+m+' menit';}
-  $('lockReset').style.display=S.test?'':'none';
+  $('lockOff').hidden=!IS_ADMIN;$('lockReset').hidden=!(IS_ADMIN&&S.test);
 }
 function renderRunState(){
   const b=$('btnRun');
@@ -1953,7 +1959,6 @@ function enterGame(){
 $('lStart').addEventListener('click',enterGame);
 $('lMasuk').addEventListener('click',()=>{if(typeof onlineUser==='function'&&onlineUser())enterGame();else showView('login');});
 $('btnWarnGo').addEventListener('click',()=>{S.warnSeen=true;save();closeModals();showView('home');});
-$('btnWarnCalm').addEventListener('click',()=>{S.warnSeen=true;S.scare=false;S.sound=false;save();syncSettings();closeModals();showView('home');});
 $('lMap').addEventListener('click',openBoard);
 $('lPeta').addEventListener('click',openBoard);
 document.querySelector('#topbar .brand').style.cursor='pointer';
@@ -2012,6 +2017,18 @@ function renderSchema(){
   $('schemaRels').innerHTML='<span>victims.found_location_id → locations.id</span><span>suspects.last_seen_location_id → locations.id</span><span>evidence.location_id → locations.id</span><span>evidence.linked_to_suspect_id → suspects.id</span><span>access_logs.visitor_id → visitors.id</span><span>loans.artifact_id → artifacts.id</span><span>Kolom boolean disimpan sebagai angka 1 (ya) atau 0 (tidak).</span>';
 }
 function syncSettings(){$('optEnabled').checked=S.enabled;$('optSound').checked=S.sound;$('optTest').checked=S.test;$('optScare').checked=S.scare;}
+function renderSettingsAccess(){
+  const b=$('btnSet');if(b)b.hidden=!IS_ADMIN;
+  if(!IS_ADMIN){S.test=false;const m=$('mSet');if(m&&!m.hidden)closeModals();}
+  syncSettings();renderLock();
+}
+function applyGlobalSettings(){
+  S.enabled=!!GLOBAL_SETTINGS.enabled;S.sound=!!GLOBAL_SETTINGS.sound;S.scare=!!GLOBAL_SETTINGS.scare;
+  if(!IS_ADMIN)S.test=false;
+  if(!S.enabled){S.meter=0;S.lockUntil=0;whisperText='';}
+  save();syncSettings();renderKillerTheme();tick();renderAll();
+}
+function adminSettingsMsg(t){const el=$('adminSettingsStatus');if(el)el.textContent=t;}
 function setMode(m){
   S.mode=m;save();
   $('paneMap').hidden=m!=='map';$('paneDash').hidden=m!=='dash';
@@ -2045,7 +2062,7 @@ async function importProgress(file){
     if(!window.confirm('Impor progres dengan '+count+' quest selesai dan '+pts+' poin? Progres saat ini akan ditimpa.')){
       transferMsg('Impor dibatalkan.');return;
     }
-    S=next;
+    S=next;S.enabled=GLOBAL_SETTINGS.enabled;S.sound=GLOBAL_SETTINGS.sound;S.scare=GLOBAL_SETTINGS.scare;if(!IS_ADMIN)S.test=false;
     if(!avail(S.current))S.current=(QUESTS.find(q=>!S.solved[q.id]&&avail(q.id))||QUESTS[0]).id;
     keyCache={};shownNodes.clear();shownEdges.clear();lastRun=null;whisperText='';
     $('sql').dataset.q='';$('stamp').classList.remove('show');
@@ -2078,31 +2095,32 @@ $('qpanel').addEventListener('click',e=>{
 $('result').addEventListener('click',e=>{if(e.target.id==='btnNext'){selectQuest(Math.min(QUESTS.length,S.current+1));$('result').innerHTML='<div class="empty">Quest baru terbuka. Baca ceritanya, lalu tulis query.</div>';$('stamp').classList.remove('show');window.scrollTo({top:0,behavior:calm?'auto':'smooth'});}});
 $('btnNav').addEventListener('click',openNav);
 $('btnNotes').addEventListener('click',openNotes);
-$('btnSet').addEventListener('click',()=>{syncSettings();openModal('mSet');});
+$('btnSet').addEventListener('click',()=>{if(!IS_ADMIN)return;syncSettings();openModal('mSet');});
 $('tabMap').addEventListener('click',()=>setMode('map'));
 $('tabDash').addEventListener('click',()=>setMode('dash'));
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',closeModals));
 MODALS.forEach(id=>$(id).addEventListener('click',e=>{if(e.target.id!==id)return;if(id==='mDone')closeDone(false);else closeModals();}));
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('mDone').hidden)closeDone(false);else closeModals();});
-$('optEnabled').addEventListener('change',e=>{S.enabled=e.target.checked;if(!S.enabled){S.meter=0;S.lockUntil=0;whisperText='';}save();tick();renderAll();});
-$('optSound').addEventListener('change',e=>{S.sound=e.target.checked;save();if(S.sound)thump();});
-$('optTest').addEventListener('change',e=>{S.test=e.target.checked;if(!S.test&&!inWindow(Date.now())){S.meter=0;S.lockUntil=0;whisperText='';}save();tick();renderAll();if(S.test&&S.enabled)whisper('Mode uji coba menyala. Aku terbangun lebih awal.');});
-$('optScare').addEventListener('change',e=>{S.scare=e.target.checked;save();renderKillerTheme();});
-$('btnScareTest').addEventListener('click',()=>{closeModals();jumpscare(true);});
-$('btnExport').addEventListener('click',exportProgress);
-$('btnImport').addEventListener('click',()=>$('importFile').click());
-$('importFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';importProgress(f);});
-$('btnResetK').addEventListener('click',()=>{S.meter=0;S.lockUntil=0;whisperText='';save();tick();renderAll();});
+$('optEnabled').addEventListener('change',e=>{if(!IS_ADMIN){syncSettings();return;}GLOBAL_SETTINGS.enabled=e.target.checked;applyGlobalSettings();saveGlobalSettings();});
+$('optSound').addEventListener('change',e=>{if(!IS_ADMIN){syncSettings();return;}GLOBAL_SETTINGS.sound=e.target.checked;applyGlobalSettings();saveGlobalSettings();if(S.sound)thump();});
+$('optTest').addEventListener('change',e=>{if(!IS_ADMIN){S.test=false;syncSettings();return;}S.test=e.target.checked;if(!S.test&&!inWindow(Date.now())){S.meter=0;S.lockUntil=0;whisperText='';}save();tick();renderAll();if(S.test&&S.enabled)whisper('Mode uji coba menyala. Aku terbangun lebih awal.');});
+$('optScare').addEventListener('change',e=>{if(!IS_ADMIN){syncSettings();return;}GLOBAL_SETTINGS.scare=e.target.checked;applyGlobalSettings();saveGlobalSettings();});
+$('btnScareTest').addEventListener('click',()=>{if(!IS_ADMIN)return;closeModals();jumpscare(true);});
+$('btnExport').addEventListener('click',()=>{if(IS_ADMIN)exportProgress();});
+$('btnImport').addEventListener('click',()=>{if(IS_ADMIN)$('importFile').click();});
+$('importFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(IS_ADMIN)importProgress(f);});
+$('btnResetK').addEventListener('click',()=>{if(!IS_ADMIN)return;S.meter=0;S.lockUntil=0;whisperText='';save();tick();renderAll();});
 let wipeArm=0;
 $('btnWipe').addEventListener('click',e=>{
+  if(!IS_ADMIN)return;
   const b=e.target;
   if(!wipeArm){wipeArm=1;b.textContent='Yakin? Klik lagi';setTimeout(()=>{wipeArm=0;b.textContent='Hapus progres';},3500);return;}
-  const k={enabled:S.enabled,sound:S.sound,test:S.test,scare:S.scare,mode:S.mode,warnSeen:S.warnSeen,profile:S.profile,autoSync:S.autoSync};S=Object.assign(defState(),k);save();keyCache={};shownNodes.clear();shownEdges.clear();wipeArm=0;b.textContent='Hapus progres';
+  const k={enabled:GLOBAL_SETTINGS.enabled,sound:GLOBAL_SETTINGS.sound,test:IS_ADMIN?S.test:false,scare:GLOBAL_SETTINGS.scare,mode:S.mode,warnSeen:S.warnSeen,profile:S.profile,autoSync:S.autoSync};S=Object.assign(defState(),k);save();keyCache={};shownNodes.clear();shownEdges.clear();wipeArm=0;b.textContent='Hapus progres';
   $('sql').value='';$('sql').dataset.q='';whisperText='';$('result').innerHTML='<div class="empty">Progres dihapus. Mulai lagi dari quest 1.</div>';renderAll();
 });
 $('scare').addEventListener('click',endScare);
-$('lockOff').addEventListener('click',()=>{S.enabled=false;S.meter=0;S.lockUntil=0;whisperText='';save();tick();renderAll();});
-$('lockReset').addEventListener('click',()=>{S.meter=0;S.lockUntil=0;whisperText='';save();tick();renderAll();});
+$('lockOff').addEventListener('click',()=>{if(!IS_ADMIN)return;GLOBAL_SETTINGS.enabled=false;S.enabled=false;saveGlobalSettings();S.meter=0;S.lockUntil=0;whisperText='';save();tick();renderAll();});
+$('lockReset').addEventListener('click',()=>{if(!IS_ADMIN||!S.test)return;S.meter=0;S.lockUntil=0;whisperText='';save();tick();renderAll();});
 
 /* ---------- Paket Online/PWA: profil, Supabase, leaderboard, instalasi ---------- */
 const ONLINE_CONFIG_KEY='deadquery-online-config';
@@ -2136,6 +2154,7 @@ function renderOnline(){
   $('onlineKey').value=onlineConfig.key||'';
   $('autoSync').checked=!!S.autoSync;
   $('btnSignOut').disabled=!onlineUser();
+  const logoutBtn=$('btnLogout');if(logoutBtn)logoutBtn.hidden=!onlineUser();
   $('btnSyncUp').disabled=!onlineUser();
   $('btnSyncDown').disabled=!onlineUser();
   $('btnInstall').disabled=false;
@@ -2200,6 +2219,40 @@ async function supabaseFetch(path,options){
   }
   return data;
 }
+async function loadAdminSettings(){
+  IS_ADMIN=false;ADMIN_SETTINGS_READY=false;
+  if(!onlineConfigured()){applyGlobalSettings();renderSettingsAccess();return;}
+  try{
+    const rows=await supabaseFetch('/rest/v1/app_settings?select=enabled,sound,scare&id=eq.1');
+    if(rows&&rows.length)GLOBAL_SETTINGS={enabled:!!rows[0].enabled,sound:!!rows[0].sound,scare:!!rows[0].scare};
+    ADMIN_SETTINGS_READY=true;
+  }catch(e){
+    /* schema-admin.sql belum dijalankan: pakai default terkunci. */
+    GLOBAL_SETTINGS={enabled:true,sound:true,scare:true};
+  }
+  if(onlineUser()){
+    try{IS_ADMIN=(await supabaseFetch('/rest/v1/rpc/is_admin',{method:'POST',body:'{}'}))===true;}
+    catch(e){IS_ADMIN=false;}
+  }
+  applyGlobalSettings();renderSettingsAccess();
+  if(IS_ADMIN)adminSettingsMsg(ADMIN_SETTINGS_READY?'Kamu masuk sebagai admin. Sang Pengintai, bunyi, dan jumpscare yang diubah di sini berlaku untuk semua player. Mode uji coba hanya berlaku untuk akun admin di perangkat ini.':'Akun admin terdeteksi, tetapi tabel pengaturan belum siap. Jalankan supabase/schema-admin.sql di Supabase.');
+}
+async function saveGlobalSettings(){
+  if(!IS_ADMIN)return;
+  if(!ADMIN_SETTINGS_READY){adminSettingsMsg('Pengaturan belum tersimpan ke server. Jalankan supabase/schema-admin.sql terlebih dahulu.');return;}
+  adminSettingsMsg('Menyimpan pengaturan global...');
+  try{
+    await supabaseFetch('/rest/v1/app_settings?id=eq.1',{
+      method:'PATCH',
+      headers:{'Prefer':'return=minimal'},
+      body:JSON.stringify({enabled:GLOBAL_SETTINGS.enabled,sound:GLOBAL_SETTINGS.sound,scare:GLOBAL_SETTINGS.scare,updated_at:new Date().toISOString(),updated_by:onlineUser()?onlineUser().id:null})
+    });
+    adminSettingsMsg('Pengaturan global tersimpan dan berlaku untuk semua player.');
+  }catch(e){
+    adminSettingsMsg('Gagal menyimpan pengaturan global: '+e.message);
+    loadAdminSettings();
+  }
+}
 function storeSession(data){
   if(data&&data.access_token){
     onlineSession={access_token:data.access_token,refresh_token:data.refresh_token||'',user:data.user||null};
@@ -2222,7 +2275,7 @@ async function authRequest(mode,src){
     });
     if(storeSession(data)){
       $(p+'Password').value='';
-      renderOnline();
+      renderOnline();await loadAdminSettings();
       if(src==='login')enterGame();
       startPresenceHeartbeat();refreshWeeklyKiller();
       setOnlineStatus('Berhasil masuk sebagai '+email+'. Memeriksa progres cloud...');
@@ -2249,11 +2302,14 @@ async function afterSignIn(){
   }
 }
 async function signOut(){
+  if(!onlineUser())return;
+  if(!window.confirm('Log out dari DeadQuery? Progres lokal tetap aman di perangkat ini.'))return;
+  try{await syncUp(false);}catch(e){}
   try{if(onlineConfigured()&&onlineSession)await supabaseFetch('/auth/v1/logout',{method:'POST',body:'{}'});}catch(e){}
-  onlineSession=null;
+  onlineSession=null;IS_ADMIN=false;S.test=false;
   stopPresenceHeartbeat();
   try{localStorage.removeItem(ONLINE_SESSION_KEY);}catch(e){}
-  renderOnline();refreshWeeklyKiller();
+  renderOnline();renderSettingsAccess();refreshWeeklyKiller();loadAdminSettings();
   setOnlineStatus('Kamu sudah keluar. Progres lokal di perangkat ini tetap aman.');
   closeModals();showView('landing');
 }
@@ -2293,7 +2349,7 @@ async function completeOAuthSignIn(){
       try{localStorage.setItem(ONLINE_SESSION_KEY,JSON.stringify(onlineSession));}catch(e){}
     }
   }catch(e){}
-  renderOnline();
+  renderOnline();await loadAdminSettings();
   if(onlineUser()){
     startPresenceHeartbeat();refreshWeeklyKiller();
     setOnlineStatus('Berhasil masuk sebagai '+(onlineUser().email||'pengguna Google')+'. Memeriksa progres cloud...');
@@ -2393,7 +2449,7 @@ async function syncDown(manual){
   try{
     const rows=await supabaseFetch('/rest/v1/progress?select=state,updated_at&user_id=eq.'+encodeURIComponent(onlineUser().id));
     if(!rows||!rows.length){setSyncStatus('Belum ada progres cloud untuk akun ini. Unggah progres lokal terlebih dahulu.');return;}
-    S=sanitizeState(rows[0].state);
+    S=sanitizeState(rows[0].state);S.enabled=GLOBAL_SETTINGS.enabled;S.sound=GLOBAL_SETTINGS.sound;S.scare=GLOBAL_SETTINGS.scare;if(!IS_ADMIN)S.test=false;
     keyCache={};shownNodes.clear();shownEdges.clear();lastRun=null;
     $('sql').dataset.q='';$('sandboxSql').value=S.sandboxDraft||'SELECT * FROM artifacts;';
     save();syncSettings();setMode(S.mode);tick();renderAll();syncSqlEditor($('sandboxSql'));
@@ -2451,6 +2507,7 @@ function renderLandingAuth(){
   const user=onlineUser();
   if(btn)btn.textContent=user?('Masuk sebagai '+(user.email||'pengguna terdaftar')):'Masuk dengan Google';
   if(nav)nav.textContent=user?'Masuk':'Masuk dengan Google';
+  const logoutBtn=$('btnLogout');if(logoutBtn)logoutBtn.hidden=!user;
 }
 async function supabaseRpc(name,args){
   return supabaseFetch('/rest/v1/rpc/'+name,{method:'POST',body:JSON.stringify(args||{})});
@@ -2610,9 +2667,11 @@ $('killerPanel').addEventListener('click',e=>{
 $('btnSignIn').addEventListener('click',()=>authRequest('signin'));
 $('btnSignUp').addEventListener('click',()=>authRequest('signup'));
 $('btnSignOut').addEventListener('click',signOut);
+$('btnLogout').addEventListener('click',signOut);
 $('btnRecover').addEventListener('click',recoverPassword);
 $('btnResetPassword').addEventListener('click',resetPassword);
 handleRecoveryHash();
+loadAdminSettings();
 renderLandingAuth();
 startPresenceHeartbeat();
 $('btnSyncUp').addEventListener('click',()=>syncUp(true));

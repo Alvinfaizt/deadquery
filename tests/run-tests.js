@@ -155,7 +155,7 @@ test('favicon dan metadata berbagi terpasang', () => {
   assert.ok(html.includes('name="theme-color"'));
 });
 test('peringatan jumpscare dan ekspor/impor tersedia', () => {
-  ['mWarn', 'btnWarnGo', 'btnWarnCalm', 'btnExport', 'btnImport', 'importFile', 'transferStatus', 'resultStatus']
+  ['mWarn', 'btnWarnGo', 'btnExport', 'btnImport', 'importFile', 'transferStatus', 'resultStatus']
     .forEach(id => assert.ok(html.includes('id="' + id + '"'), id + ' hilang dari index.html'));
   assert.ok(js.includes('function exportProgress'));
   assert.ok(js.includes('function importProgress'));
@@ -374,7 +374,7 @@ test('ikon PWA adalah PNG dengan ukuran benar', () => {
 });
 test('service worker menyimpan app shell dan melewati API Supabase', () => {
   const sw = readFile('sw.js');
-  ['deadquery-v6', './index.html', './style.css', './script.js', 'manifest.webmanifest',
+  ['deadquery-v7', './index.html', './style.css', './script.js', 'manifest.webmanifest',
    'supabase.co', "req.mode === 'navigate'", 'skipWaiting', 'clients.claim']
     .forEach(text => assert.ok(sw.includes(text), text + ' hilang dari sw.js'));
   assert.ok(js.includes("navigator.serviceWorker.register('sw.js')"));
@@ -517,7 +517,7 @@ test('tema killer aktif dan halaman login CCTV', () => {
   assert.ok(!html.includes('Crimson') && !html.includes('Unismuh') && !html.includes('SSO'), 'merek referensi tidak boleh ikut');
   assert.ok(css.includes('.login-grid') && css.includes('#btnLoginGoogle'));
   const sw = readFile('sw.js');
-  assert.ok(sw.includes('deadquery-v6'), 'versi cache sw.js belum naik');
+  assert.ok(sw.includes('deadquery-v7'), 'versi cache sw.js belum naik');
 });
 
 
@@ -527,6 +527,24 @@ test('kebijakan privasi untuk Google OAuth', () => {
     .forEach(text => assert.ok(privacy.includes(text), text + ' hilang dari privacy.html'));
   assert.ok(html.includes('href="privacy.html"'), 'tautan privasi hilang dari footer');
   assert.ok(readFile('sw.js').includes("'./privacy.html'"), 'privacy.html belum masuk app shell');
+});
+
+
+test('pengaturan dan mode uji coba khusus admin', () => {
+  assert.ok(html.includes('id="btnSet" type="button" hidden'), 'tombol pengaturan harus tersembunyi sebelum admin terverifikasi');
+  assert.ok(html.includes('Pengaturan Admin'));
+  assert.ok(!html.includes('btnWarnCalm'), 'player tidak boleh mematikan jumpscare/suara dari peringatan awal');
+  assert.ok(js.includes("supabaseFetch('/rest/v1/rpc/is_admin'"));
+  assert.ok(js.includes("'/rest/v1/app_settings?select=enabled,sound,scare&id=eq.1'"));
+  assert.ok(js.includes('if(!IS_ADMIN){S.test=false;syncSettings();return;}'), 'mode uji coba harus ditolak untuk non-admin');
+  assert.ok(js.includes("$('lockOff').hidden=!IS_ADMIN"));
+  const admin = readFile('supabase/schema-admin.sql');
+  ['admin_emails','app_settings','public.is_admin()','app_settings_update_admin','revoke all on public.admin_emails']
+    .forEach(text => assert.ok(admin.includes(text), text + ' hilang dari schema-admin.sql'));
+  assert.ok(readFile('README-online.md').includes('Pengaturan khusus admin'));
+  assert.ok(html.includes('id="btnLogout"') && html.includes('>Log out</button>'), 'tombol Log out hilang');
+  assert.ok(js.includes("$('btnLogout').addEventListener('click',signOut)"), 'tombol Log out belum terhubung');
+  assert.ok(js.includes("window.confirm('Log out dari DeadQuery?"), 'log out harus meminta konfirmasi');
 });
 
 console.log('\nSemua ' + passed + ' tes lulus.');
