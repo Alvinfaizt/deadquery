@@ -376,7 +376,7 @@ test('ikon PWA adalah PNG dengan ukuran benar', () => {
 });
 test('service worker menyimpan app shell dan melewati API Supabase', () => {
   const sw = readFile('sw.js');
-  ['deadquery-v18', './index.html', './style.css', './script.js', 'manifest.webmanifest',
+  ['deadquery-v20', './index.html', './style.css', './script.js', 'manifest.webmanifest',
    'supabase.co', "req.mode === 'navigate'", 'skipWaiting', 'clients.claim']
     .forEach(text => assert.ok(sw.includes(text), text + ' hilang dari sw.js'));
   assert.ok(js.includes("navigator.serviceWorker.register('sw.js')"));
@@ -513,12 +513,12 @@ test('tema killer aktif dan halaman login CCTV', () => {
   // halaman login dua kolom ala referensi, id lama dipertahankan
   ['btnLoginGoogle','loginEmail','loginPassword','btnLoginSignIn','btnLoginSignUp','btnLoginRecover','btnLoginBack','loginStatus']
     .forEach(id => assert.ok(html.includes('id="' + id + '"'), id + ' hilang dari halaman login'));
-  ['AKSES DETEKTIF','Masuk sebagai Detektif','Ia sedang berburu.','JAM PEMBUNUH','20.00&ndash;05.00 WITA','Kembali ke halaman awal','login-grid','login-card','police-tape']
+  ['AKSES DETEKTIF','Masuk sebagai Detektif','Ia sedang berburu.','JAM PEMBUNUH','20.00&ndash;05.00 WITA','Ke beranda','login-grid','login-card','police-tape']
     .forEach(text => assert.ok(html.includes(text), text + ' hilang dari halaman login'));
   assert.ok(!html.includes('Crimson') && !html.includes('Unismuh') && !html.includes('SSO'), 'merek referensi tidak boleh ikut');
   assert.ok(css.includes('.login-grid') && css.includes('#btnLoginGoogle'));
   const sw = readFile('sw.js');
-  assert.ok(sw.includes('deadquery-v18'), 'versi cache sw.js belum naik');
+  assert.ok(sw.includes('deadquery-v20'), 'versi cache sw.js belum naik');
 });
 
 
@@ -585,7 +585,7 @@ test('notifikasi custom, intro per quest, halaman penuh, profil ringkas', () => 
   assert.ok(!html.includes('id="btnExit"'), 'tombol Beranda harus dihapus');
   assert.ok(!html.includes('Server online (Supabase)'));
   assert.ok(!html.includes('Lencana profil'));
-  assert.ok(html.includes('Kembali ke halaman awal'));
+  assert.ok(html.includes('Ke beranda'));
   assert.ok(css.includes('.badges.showcase'));
   assert.ok(css.includes('.confirm-box'));
 });
@@ -621,6 +621,20 @@ test('admin bisa main tetapi tidak tampil di leaderboard', () => {
   assert.ok(sql.includes('delete from public.scores'));
   assert.ok(sql.includes('not public.is_admin_user(user_id)'));
   assert.ok(sql.includes('scores_guard_admin'));
+});
+
+
+test('notifikasi progres cloud dihapus dan memilih progres terbesar otomatis', () => {
+  assert.ok(!js.includes('Progres cloud ditemukan'));
+  assert.ok(js.includes('const cloudBetter='));
+});
+
+
+test('tombol kembali browser mengikuti halaman dan teks Ke beranda abu-abu', () => {
+  assert.ok(html.includes('>Ke beranda</button>'));
+  assert.ok(js.includes('history.pushState({deadqueryView:v}'));
+  assert.ok(js.includes("window.addEventListener('popstate'"));
+  assert.ok(css.includes('.login-back{color:#9a958f!important;text-decoration:none!important}'));
 });
 
 console.log('\nSemua ' + passed + ' tes lulus.');

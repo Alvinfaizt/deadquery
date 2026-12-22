@@ -974,7 +974,10 @@ function selectQuest(id){
 }
 const BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
 function fmtDate(t){const w=wita(t);return w.d+' '+BLN[w.m]+' '+w.y;}
-function showView(v){
+function showView(v,push=true){
+  if(push&&v!==curView){
+    try{history.pushState({deadqueryView:v},'',location.href);}catch(e){}
+  }
   curView=v;
   $('vLand').hidden=v!=='landing';$('vLogin').hidden=v!=='login';$('topbar').hidden=v==='landing'||v==='login';
   $('vHome').hidden=v!=='home';$('vQuest').hidden=v!=='quest';$('vBoard').hidden=v!=='board';
@@ -983,6 +986,11 @@ function showView(v){
   $('vBestiary').hidden=v!=='bestiary';$('vCert').hidden=v!=='cert';
   window.scrollTo(0,0);
 }
+try{history.replaceState({deadqueryView:curView},'',location.href);}catch(e){}
+window.addEventListener('popstate',e=>{
+  const v=e.state&&e.state.deadqueryView;
+  if(v)showView(v,false);
+});
 function openQuest(id){
   if(!avail(id))return;
   selectQuest(id);showView('quest');
@@ -2447,8 +2455,9 @@ async function afterSignIn(){
     const rows=await supabaseFetch('/rest/v1/progress?select=updated_at,points,quests_solved&user_id=eq.'+encodeURIComponent(onlineUser().id));
     if(rows&&rows.length){
       const row=rows[0];
-      const when=row.updated_at?new Date(row.updated_at).toLocaleString('id-ID'):'waktu tidak diketahui';
-      if(await askConfirm('Progres cloud ditemukan','Ada progres cloud dengan '+row.quests_solved+' quest dan '+row.points+' poin, diperbarui '+when+'. Pakai progres cloud ini? Pilih Batal untuk mengunggah progres lokalmu ke cloud.','Pakai progres cloud')){
+      const cloudBetter=(row.quests_solved||0)>solvedCount()||
+        ((row.quests_solved||0)===solvedCount()&&(row.points||0)>totalPoints());
+      if(cloudBetter){
         await syncDown(false);
         return;
       }

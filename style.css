@@ -863,3 +863,5 @@ body.killer-active table,body.killer-active .schema,body.killer-active .sql-edit
 body.killer-active #killerFxBack{display:block;position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
 body.killer-active .wrap{position:relative;z-index:2}
 body.killer-active #killerFx{display:block;position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden}
+.login-back{color:#9a958f!important;text-decoration:none!important}
+.login-back:hover{color:#c9c3bc!important;text-decoration:none!important}
