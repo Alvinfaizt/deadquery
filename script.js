@@ -2579,7 +2579,10 @@ async function syncUp(manual){
       if(/points_adjustment/.test(adjErr.message))legacyScores=true;
     }
     let scoreSkipped=false;
-    if(adjustmentKnown||legacyScores){
+    if(IS_ADMIN){
+      /* Admin tetap bisa bermain dan cloud save, tetapi tidak ikut leaderboard. */
+      scoreSkipped=false;
+    }else if(adjustmentKnown||legacyScores){
       const payload=scorePayload(adjustment||0);
       if(legacyScores)delete payload.points_adjustment;
       await supabaseFetch('/rest/v1/scores?on_conflict=user_id',{
@@ -2594,7 +2597,7 @@ async function syncUp(manual){
     }
     setSyncStatus(scoreSkipped
       ?'Progres tersinkron, tetapi skor leaderboard dilewati sekali ini agar poin Killer Mingguan tidak tertimpa. Sinkronkan lagi nanti.'
-      :'Progres tersinkron ke cloud pada '+new Date().toLocaleTimeString('id-ID')+'.');
+      :(IS_ADMIN?'Progres admin tersinkron ke cloud. Admin tidak ditampilkan di leaderboard.':'Progres tersinkron ke cloud pada '+new Date().toLocaleTimeString('id-ID')+'.'));
     renderProfileLine();
   }catch(e){
     setSyncStatus('Sinkronisasi gagal: '+e.message+' Progres lokal tetap aman; coba lagi saat online.');

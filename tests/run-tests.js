@@ -376,7 +376,7 @@ test('ikon PWA adalah PNG dengan ukuran benar', () => {
 });
 test('service worker menyimpan app shell dan melewati API Supabase', () => {
   const sw = readFile('sw.js');
-  ['deadquery-v17', './index.html', './style.css', './script.js', 'manifest.webmanifest',
+  ['deadquery-v18', './index.html', './style.css', './script.js', 'manifest.webmanifest',
    'supabase.co', "req.mode === 'navigate'", 'skipWaiting', 'clients.claim']
     .forEach(text => assert.ok(sw.includes(text), text + ' hilang dari sw.js'));
   assert.ok(js.includes("navigator.serviceWorker.register('sw.js')"));
@@ -518,7 +518,7 @@ test('tema killer aktif dan halaman login CCTV', () => {
   assert.ok(!html.includes('Crimson') && !html.includes('Unismuh') && !html.includes('SSO'), 'merek referensi tidak boleh ikut');
   assert.ok(css.includes('.login-grid') && css.includes('#btnLoginGoogle'));
   const sw = readFile('sw.js');
-  assert.ok(sw.includes('deadquery-v17'), 'versi cache sw.js belum naik');
+  assert.ok(sw.includes('deadquery-v18'), 'versi cache sw.js belum naik');
 });
 
 
@@ -612,6 +612,15 @@ test('semua tombol statis punya elemen dan handler aman', () => {
   const listeners = [...js.matchAll(/\$\('([^']+)'\)\??\.addEventListener/g)].map(m => m[1]);
   listeners.forEach(id => assert.ok(htmlIds.has(id), 'handler untuk elemen hilang: ' + id));
   assert.ok(!js.includes('.lcase'), 'selector Beranda lama masih ada');
+});
+
+
+test('admin bisa main tetapi tidak tampil di leaderboard', () => {
+  const sql = readFile('supabase/schema-admin-leaderboard.sql');
+  assert.ok(js.includes('Admin tetap bisa bermain dan cloud save, tetapi tidak ikut leaderboard'));
+  assert.ok(sql.includes('delete from public.scores'));
+  assert.ok(sql.includes('not public.is_admin_user(user_id)'));
+  assert.ok(sql.includes('scores_guard_admin'));
 });
 
 console.log('\nSemua ' + passed + ' tes lulus.');
