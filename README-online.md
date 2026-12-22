@@ -81,3 +81,114 @@ Setelah dibuka dari HTTPS:
 - Skor leaderboard dikirim dari browser pemain, jadi pemain yang sangat niat masih bisa memalsukan skornya sendiri. Untuk kompetisi serius, tambahkan validasi server (misalnya Supabase Edge Function yang menghitung ulang skor dari progres) sebelum menerima skor.
 - Cloud save memakai strategi “yang terakhir diunggah menang”. Jika bermain bergantian di dua perangkat, unduh progres cloud sebelum melanjutkan di perangkat lain.
 - Hapus akun dan datanya bisa dilakukan dari dashboard Supabase (**Authentication → Users**); baris profil, progres, dan skor ikut terhapus karena `on delete cascade`.
+
+## Login Google (opsional)
+
+Tombol **Masuk dengan Google** memakai Supabase Auth provider Google.
+Agar berfungsi, pemilik situs perlu:
+
+1. Di Google Cloud Console, buat project lalu OAuth consent screen (External).
+2. Buat kredensial **OAuth client ID** tipe **Web application**.
+3. Isi **Authorized redirect URI** dengan callback Supabase:
+   `https://<project-ref>.supabase.co/auth/v1/callback`
+4. Di dashboard Supabase, buka **Authentication → Sign In / Providers → Google**,
+   aktifkan, lalu tempel Client ID dan Client Secret dari Google.
+5. Pastikan **Authentication → URL Configuration** Site URL dan Redirect URLs
+   memuat alamat situs (misalnya `https://deadquery.vercel.app`).
+
+Client Secret hanya ditempel di dashboard Supabase, jangan pernah dimasukkan
+ke `config.js` atau repository.
+
+## Killer Mingguan
+
+Satu member diundi random tiap minggu menjadi **killer**. Killer adalah
+member sendiri, bukan bot: ia menerima undangan lewat email, lalu menerima
+atau menolaknya di menu **Profil & online** di dalam game.
+
+Aturan main:
+
+- Minggu berjalan **Senin–Minggu** waktu Asia/Makassar (WITA). Killer diundi
+  dari member yang sudah pernah mengunggah skor; killer minggu lalu dilewati
+  bila masih ada pilihan lain (rolling).
+- Status killer hanya aktif pukul **20.00–05.00 WITA**. Di jam biasa killer
+  adalah detektif biasa seperti pemain lain, dan pencurian ditolak server.
+- Saat aktif, killer bisa mencuri **10 poin** dari pemain yang sedang aktif
+  (heartbeat presence < 10 menit), maksimal sebesar poin efektif korban,
+  dan satu korban hanya bisa dicuri **sekali per malam** (tanggal WITA).
+- Poin curian disimpan sebagai `scores.points_adjustment`. Poin efektif di
+  leaderboard = poin quest + `points_adjustment`, jadi hasil curian tidak
+  tertimpa sinkronisasi progres.
+- Identitas killer rahasia: tabel undian dan riwayat curian tidak bisa dibaca
+  dari browser; semua aturan divalidasi fungsi server (RPC).
+
+### Setup sekali
+
+1. Pastikan `supabase/schema.sql` sudah dijalankan.
+2. Di dashboard Supabase, buka **SQL Editor**, tempel seluruh isi
+   `supabase/schema-killer.sql`, lalu **Run**. Aman dijalankan ulang.
+
+### Undian dan undangan email tiap minggu
+
+Pengiriman email otomatis membutuhkan service role / Edge Function dan
+**tidak boleh** dilakukan dari browser game, jadi undangan dikirim manual
+oleh pemilik situs:
+
+1. Tiap awal minggu, buka **SQL Editor** di dashboard Supabase dan jalankan:
+
+   ```sql
+   select * from draw_weekly_killer();
+   ```
+
+   Hasilnya satu baris berisi `week_start`, `user_id`, `email`,
+   `detective_name`, dan `status`. Fungsi ini hanya bisa dijalankan dari
+   SQL Editor / service role, tidak bisa dipanggil pemain dari browser.
+   - Bila statusnya `accepted`, killer minggu ini sudah menerima; jangan
+     diundi ulang.
+   - Bila statusnya `invited`, undangan masih menunggu jawaban; kirim email
+     ke alamat itu (atau ingatkan lagi).
+   - Bila killer menolak (`declined`), jalankan fungsi yang sama lagi untuk
+     mengundi member lain.
+2. Kirim email undangan ke `email` yang kembali. Templat bahasa Indonesia:
+
+   > **Subjek: Undangan rahasia — kamu terpilih menjadi Killer Mingguan DeadQuery**
+   >
+   > Halo, Detektif.
+   >
+   > Minggu ini kamu terpilih secara acak menjadi **Killer Mingguan** di
+   > DeadQuery. Ini rahasia — pemain lain tidak tahu siapa killer-nya.
+   >
+   > Buka https://deadquery.vercel.app, masuk dengan akunmu, lalu buka menu
+   > **Profil & online** untuk menerima atau menolak undangan ini.
+   >
+   > Status killer hanya aktif pukul **20.00–05.00 WITA**. Di jam biasa kamu
+   > detektif biasa seperti pemain lain. Saat status killer aktif, kamu bisa
+   > mencuri 10 poin dari pemain yang sedang aktif, sekali per korban per
+   > malam, langsung dari panel Killer Mingguan.
+   >
+   > Selamat berburu, dan jangan sampai ketahuan.
+   >
+   > — DeadQuery
+
+3. Killer menerima undangan di dalam game. Setelah itu panel Killer Mingguan
+   menampilkan daftar pemain aktif pada jam 20.00–05.00 WITA.
+
+### Opsi otomatisasi undian (hati-hati)
+
+Undian bisa dijadwalkan dengan ekstensi `pg_cron` Supabase (Database →
+Extensions → aktifkan `pg_cron`), misalnya tiap Senin 00.05 WITA
+(16.05 UTC hari Minggu):
+
+```sql
+-- Opsional, jalankan manual hanya bila paham konsekuensinya:
+-- select cron.schedule(
+--   'deadquery-draw-weekly-killer',
+--   '5 16 * * 0',
+--   $$select public.draw_weekly_killer()$$
+-- );
+```
+
+Perhatian: `pg_cron` hanya menjalankan undiannya, **email undangan tetap
+harus dikirim manual** (atau lewat Edge Function dengan service role yang
+disimpan sebagai secret server, tidak pernah di browser/repository). Tanpa
+email, killer terpilih mungkin tidak tahu ia terpilih, jadi cara manual di
+atas adalah cara yang disarankan.

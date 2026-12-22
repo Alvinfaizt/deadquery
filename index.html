@@ -61,9 +61,11 @@
         <p class="ldesc">Belajar SQL dengan menyelidiki kasus fiktif. Baca petunjuk, analisis data, dan ungkap cerita di balik setiap bukti.</p>
         <div class="lcta">
           <button class="btn primary" id="lStart" type="button">Mulai investigasi &rarr;</button>
+          <button class="btn" id="btnLandingGoogle" type="button">Masuk dengan Google</button>
           <button class="btn" id="lMap" type="button">Leaderboard</button>
         </div>
         <p class="lfoot" id="lFoot"></p>
+        <p class="note">Masuk dengan akun Google untuk mulai bermain. Progres, cloud save, dan leaderboard terikat pada akunmu.</p>
       </div>
       <div class="lfile">
         <span class="tab">BERKAS KBFC-01</span><span class="rahasia">RAHASIA</span>
@@ -447,7 +449,8 @@
       </label>
     </div>
     <div class="runrow">
-      <button class="btn primary" type="button" id="btnSignIn">Masuk</button>
+      <button class="btn primary" type="button" id="btnGoogle">Masuk dengan Google</button>
+      <button class="btn" type="button" id="btnSignIn">Masuk</button>
       <button class="btn" type="button" id="btnSignUp">Daftar</button>
       <button class="btn" type="button" id="btnSignOut">Keluar</button>
       <button class="btn" type="button" id="btnRecover">Lupa kata sandi</button>
@@ -458,6 +461,9 @@
       </label>
       <div class="runrow"><button class="btn primary" type="button" id="btnResetPassword">Simpan kata sandi baru</button></div>
     </div>
+
+    <p class="label" style="margin-top:20px">Killer Mingguan</p>
+    <div id="killerPanel"><p class="note">Memuat status killer...</p></div>
 
     <p class="label" style="margin-top:20px">Sinkronisasi cloud</p>
     <p class="note" id="syncStatus">Masuk untuk mengaktifkan cloud save.</p>

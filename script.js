@@ -1937,11 +1937,13 @@ $('paneDash').addEventListener('click',e=>{
 })();
 $('btnExit').addEventListener('click',()=>showView('landing'));
 function enterGame(){
+  /* Pemain wajib login dulu: belum masuk -> langsung ke login Google. */
+  if(typeof onlineConfigured==='function'&&onlineConfigured()&&!onlineUser()){signInWithGoogle();return;}
   if(!S.warnSeen){openModal('mWarn');return;}
   showView('home');
 }
 $('lStart').addEventListener('click',enterGame);
-$('lMasuk').addEventListener('click',enterGame);
+$('lMasuk').addEventListener('click',()=>{if(typeof onlineUser==='function'&&onlineUser())enterGame();else signInWithGoogle();});
 $('btnWarnGo').addEventListener('click',()=>{S.warnSeen=true;save();closeModals();showView('home');});
 $('btnWarnCalm').addEventListener('click',()=>{S.warnSeen=true;S.scare=false;S.sound=false;save();syncSettings();closeModals();showView('home');});
 $('lMap').addEventListener('click',openBoard);
@@ -2137,8 +2139,9 @@ function renderOnline(){
     (installPrompt?'Aplikasi siap dipasang dari tombol Pasang aplikasi.':'')
   );
   renderProfileLine();
+  renderLandingAuth();
 }
-function openOnline(){renderOnline();openModal('mOnline');}
+function openOnline(){renderOnline();openModal('mOnline');refreshWeeklyKiller();}
 function saveProfile(){
   S.profile={name:$('profileName').value.trim().slice(0,40),badge:$('profileBadge').value};
   save();renderAll();renderOnline();
@@ -2211,6 +2214,7 @@ async function authRequest(mode){
     if(storeSession(data)){
       $('onlinePassword').value='';
       renderOnline();
+      startPresenceHeartbeat();refreshWeeklyKiller();
       setOnlineStatus('Berhasil masuk sebagai '+email+'. Memeriksa progres cloud...');
       await afterSignIn();
     }else{
@@ -2237,8 +2241,9 @@ async function afterSignIn(){
 async function signOut(){
   try{if(onlineConfigured()&&onlineSession)await supabaseFetch('/auth/v1/logout',{method:'POST',body:'{}'});}catch(e){}
   onlineSession=null;
+  stopPresenceHeartbeat();
   try{localStorage.removeItem(ONLINE_SESSION_KEY);}catch(e){}
-  renderOnline();
+  renderOnline();refreshWeeklyKiller();
   setOnlineStatus('Kamu sudah keluar. Progres lokal di perangkat ini tetap aman.');
 }
 async function recoverPassword(){
@@ -2263,10 +2268,39 @@ async function resetPassword(){
     renderOnline();
   }catch(e){setOnlineStatus('Gagal mengganti kata sandi: '+e.message);}
 }
+function signInWithGoogle(){
+  if(!onlineConfigured()){openOnline();setOnlineStatus('Server online belum dikonfigurasi oleh pemilik situs. Kamu tetap bisa bermain dalam mode lokal.');return;}
+  setOnlineStatus('Mengalihkan ke Google...');
+  const redirectTo=location.origin+location.pathname;
+  location.href=onlineConfig.url+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(redirectTo);
+}
+async function completeOAuthSignIn(){
+  try{
+    const user=await supabaseFetch('/auth/v1/user');
+    if(user&&user.id){
+      onlineSession.user=user;
+      try{localStorage.setItem(ONLINE_SESSION_KEY,JSON.stringify(onlineSession));}catch(e){}
+    }
+  }catch(e){}
+  renderOnline();
+  if(onlineUser()){
+    startPresenceHeartbeat();refreshWeeklyKiller();
+    setOnlineStatus('Berhasil masuk sebagai '+(onlineUser().email||'pengguna Google')+'. Memeriksa progres cloud...');
+    await afterSignIn();
+  }else{
+    setOnlineStatus('Masuk dengan Google belum selesai. Coba lagi dari tombol Masuk dengan Google.');
+  }
+}
 function handleRecoveryHash(){
   if(!location.hash.includes('access_token='))return;
   const params=new URLSearchParams(location.hash.slice(1));
-  if(params.get('type')!=='recovery')return;
+  if(params.get('type')!=='recovery'){
+    /* Balik dari login Google / konfirmasi email: simpan sesi lalu lengkapi data pengguna. */
+    storeSession({access_token:params.get('access_token'),refresh_token:params.get('refresh_token')||'',user:null});
+    history.replaceState(null,'',location.pathname+location.search);
+    setTimeout(()=>{completeOAuthSignIn().then(()=>{if(onlineUser())enterGame();});},300);
+    return;
+  }
   storeSession({access_token:params.get('access_token'),refresh_token:params.get('refresh_token')||'',user:null});
   history.replaceState(null,'',location.pathname+location.search);
   setTimeout(()=>{
@@ -2275,11 +2309,12 @@ function handleRecoveryHash(){
     setOnlineStatus('Tautan reset diterima. Isi kata sandi baru untuk menyelesaikan pemulihan akun.');
   },300);
 }
-function scorePayload(){
+function scorePayload(pointsAdjustment){
   return{
     user_id:onlineUser().id,
     detective_name:detectiveName(),
     points:totalPoints(),
+    points_adjustment:pointsAdjustment||0,
     accusation_score:S.accusation?S.accusation.score:0,
     quests_solved:solvedCount(),
     clean_quests:cleanCount(),
@@ -2306,12 +2341,34 @@ async function syncUp(manual){
         quests_solved:solvedCount(),updated_at:now
       })
     });
-    await supabaseFetch('/rest/v1/scores?on_conflict=user_id',{
-      method:'POST',
-      headers:{'Prefer':'resolution=merge-duplicates,return=minimal'},
-      body:JSON.stringify(scorePayload())
-    });
-    setSyncStatus('Progres tersinkron ke cloud pada '+new Date().toLocaleTimeString('id-ID')+'.');
+    /* Poin curian Killer Mingguan hidup di scores.points_adjustment.
+       Baca nilai server dulu dan sertakan apa adanya supaya sinkronisasi
+       progres quest tidak menghapus hasil curian/kehilangan poin. */
+    let adjustment=null,adjustmentKnown=false,legacyScores=false;
+    try{
+      const adjRows=await supabaseFetch('/rest/v1/scores?select=points_adjustment&user_id=eq.'+encodeURIComponent(onlineUser().id));
+      adjustment=adjRows&&adjRows.length?(adjRows[0].points_adjustment||0):0;
+      adjustmentKnown=true;
+    }catch(adjErr){
+      if(/points_adjustment/.test(adjErr.message))legacyScores=true;
+    }
+    let scoreSkipped=false;
+    if(adjustmentKnown||legacyScores){
+      const payload=scorePayload(adjustment||0);
+      if(legacyScores)delete payload.points_adjustment;
+      await supabaseFetch('/rest/v1/scores?on_conflict=user_id',{
+        method:'POST',
+        headers:{'Prefer':'resolution=merge-duplicates,return=minimal'},
+        body:JSON.stringify(payload)
+      });
+    }else{
+      /* Adjustment tidak terbaca (mis. jaringan putus): lewati bagian skor
+         daripada menimpa poin curian dengan 0. Profil & progres tetap naik. */
+      scoreSkipped=true;
+    }
+    setSyncStatus(scoreSkipped
+      ?'Progres tersinkron, tetapi skor leaderboard dilewati sekali ini agar poin Killer Mingguan tidak tertimpa. Sinkronkan lagi nanti.'
+      :'Progres tersinkron ke cloud pada '+new Date().toLocaleTimeString('id-ID')+'.');
     renderProfileLine();
   }catch(e){
     setSyncStatus('Sinkronisasi gagal: '+e.message+' Progres lokal tetap aman; coba lagi saat online.');
@@ -2348,18 +2405,146 @@ async function openLead(){
   }
   $('leadBody').innerHTML='<p class="note">Memuat leaderboard online...</p>';
   try{
-    const rows=await supabaseFetch('/rest/v1/scores?select=user_id,detective_name,points,accusation_score,quests_solved&order=points.desc,accusation_score.desc,quests_solved.desc&limit=20');
+    let rows;
+    try{
+      rows=await supabaseFetch('/rest/v1/scores?select=user_id,detective_name,points,points_adjustment,accusation_score,quests_solved&order=points.desc,accusation_score.desc,quests_solved.desc&limit=50');
+    }catch(colErr){
+      if(!/points_adjustment/.test(colErr.message))throw colErr;
+      rows=await supabaseFetch('/rest/v1/scores?select=user_id,detective_name,points,accusation_score,quests_solved&order=points.desc,accusation_score.desc,quests_solved.desc&limit=50');
+    }
+    rows=(rows||[]).map(r=>Object.assign({},r,{effective_points:(r.points||0)+(r.points_adjustment||0)}))
+      .sort((a,b)=>b.effective_points-a.effective_points||(b.accusation_score||0)-(a.accusation_score||0)||(b.quests_solved||0)-(a.quests_solved||0))
+      .slice(0,20);
     if(!rows||!rows.length){
       $('leadBody').innerHTML=table(localRow)+'<p class="note" style="margin-top:10px">Belum ada skor online. Masuk lalu unggah progres untuk menjadi detektif pertama di leaderboard.</p>';
       return;
     }
     const me=onlineUser()&&onlineUser().id;
     $('leadBody').innerHTML=table(rows.map((r,i)=>
-      '<tr'+(r.user_id===me?' class="cur"':'')+'><td>'+(i+1)+'</td><td>'+esc(r.detective_name||'Detektif')+(r.user_id===me?' (kamu)':'')+'</td><td>'+r.quests_solved+' / '+QUESTS.length+'</td><td>'+r.points+'</td><td>'+(r.accusation_score?r.accusation_score+'/100':'-')+'</td></tr>'
-    ).join(''))+'<p class="note" style="margin-top:10px">Leaderboard online dari server Supabase, diurutkan dari poin quest lalu skor deduksi.</p>';
+      '<tr'+(r.user_id===me?' class="cur"':'')+'><td>'+(i+1)+'</td><td>'+esc(r.detective_name||'Detektif')+(r.user_id===me?' (kamu)':'')+'</td><td>'+r.quests_solved+' / '+QUESTS.length+'</td><td>'+r.effective_points+'</td><td>'+(r.accusation_score?r.accusation_score+'/100':'-')+'</td></tr>'
+    ).join(''))+'<p class="note" style="margin-top:10px">Leaderboard online dari server Supabase, diurutkan dari poin efektif (poin quest ditambah/dikurangi hasil Killer Mingguan) lalu skor deduksi.</p>';
   }catch(e){
     $('leadBody').innerHTML=table(localRow)+'<p class="note" style="margin-top:10px">Leaderboard online tidak bisa dimuat: '+esc(e.message)+' Menampilkan skor lokal sementara.</p>';
   }
+}
+/* ---------- Killer Mingguan ----------
+   Satu member diundi random tiap minggu menjadi killer. Undangan dikirim
+   lewat email oleh pemilik situs; status killer hanya aktif pukul
+   20.00–05.00 WITA, di luar itu ia detektif biasa. Killer bisa mencuri
+   10 poin dari pemain yang sedang aktif, sekali per korban per malam.
+   Semua aturan divalidasi server (supabase/schema-killer.sql). */
+let presenceTimer=null;
+let weeklyKillerStatus=null;
+function renderLandingAuth(){
+  const btn=$('btnLandingGoogle'),nav=$('lMasuk');
+  const user=onlineUser();
+  if(btn)btn.textContent=user?('Masuk sebagai '+(user.email||'pengguna terdaftar')):'Masuk dengan Google';
+  if(nav)nav.textContent=user?'Masuk':'Masuk dengan Google';
+}
+async function supabaseRpc(name,args){
+  return supabaseFetch('/rest/v1/rpc/'+name,{method:'POST',body:JSON.stringify(args||{})});
+}
+function killerSchemaMissing(e){
+  return /my_killer_status|respond_killer_invite|steal_points|active_players|player_presence|killer_weeks|schema cache|PGRST202|does not exist|Could not find the function/i.test((e&&e.message)||'');
+}
+async function sendPresence(){
+  if(!onlineConfigured()||!onlineUser()||!navigator.onLine)return;
+  try{
+    await supabaseFetch('/rest/v1/player_presence?on_conflict=user_id',{
+      method:'POST',
+      headers:{'Prefer':'resolution=merge-duplicates,return=minimal'},
+      body:JSON.stringify({user_id:onlineUser().id,detective_name:detectiveName(),last_seen:new Date().toISOString()})
+    });
+  }catch(e){/* schema-killer.sql belum dijalankan / offline: diam saja */}
+}
+function startPresenceHeartbeat(){
+  stopPresenceHeartbeat();
+  if(!onlineConfigured()||!onlineUser())return;
+  sendPresence();
+  presenceTimer=setInterval(sendPresence,60000);
+}
+function stopPresenceHeartbeat(){
+  if(presenceTimer){clearInterval(presenceTimer);presenceTimer=null;}
+}
+function killerPanelHtml(html){const el=$('killerPanel');if(el)el.innerHTML=html;}
+async function refreshWeeklyKiller(){
+  const panel=$('killerPanel');
+  if(!panel)return;
+  if(!onlineConfigured()){
+    killerPanelHtml('<p class="note">Killer Mingguan butuh server online. Mode lokal tetap bisa dimainkan penuh.</p>');
+    return;
+  }
+  if(!onlineUser()){
+    killerPanelHtml('<p class="note">Masuk terlebih dahulu untuk melihat status killer. Killer minggu ini diundi random dari member dan undangannya dikirim lewat email; status killer hanya aktif pukul 20.00–05.00 WITA.</p>');
+    return;
+  }
+  killerPanelHtml('<p class="note">Memuat status killer...</p>');
+  try{
+    const rows=await supabaseRpc('my_killer_status');
+    const st=(rows&&rows[0])||{status:'none',is_active_hours:false,stolen_points:0};
+    weeklyKillerStatus=st;
+    if(st.status==='invited'){
+      killerPanelHtml(
+        '<p class="note"><b>Kamu terpilih menjadi Killer Mingguan.</b> Undangan ini rahasia. '+
+        'Status killer hanya aktif pukul 20.00–05.00 WITA; di jam biasa kamu detektif biasa seperti pemain lain. '+
+        'Saat aktif, kamu bisa mencuri 10 poin dari pemain yang sedang aktif, sekali per korban per malam.</p>'+
+        '<div class="runrow"><button class="btn primary" type="button" data-killer-respond="accept">Terima undangan killer</button>'+
+        '<button class="btn" type="button" data-killer-respond="decline">Tolak</button></div>');
+      return;
+    }
+    if(st.status==='accepted'&&!st.is_active_hours){
+      killerPanelHtml(
+        '<p class="note"><b>Kamu killer minggu ini</b>, tetapi sekarang jam biasa: statusmu detektif biasa seperti pemain lain sampai pukul 20.00 WITA. '+
+        'Poin yang sudah kamu curi minggu ini: <b>'+(st.stolen_points||0)+'</b>.</p>');
+      return;
+    }
+    if(st.status==='accepted'&&st.is_active_hours){
+      const players=await supabaseRpc('active_players');
+      const list=(players||[]).map(pl=>
+        '<div class="runrow" style="justify-content:space-between;align-items:center">'+
+        '<span>'+esc(pl.detective_name||'Detektif')+' · '+pl.effective_points+' poin</span>'+
+        '<button class="btn small" type="button" data-steal="'+esc(pl.user_id)+'"'+(pl.effective_points>0?'':' disabled')+'>Curi 10 poin</button></div>'
+      ).join('');
+      killerPanelHtml(
+        '<p class="note"><b>Status killer aktif</b> sampai pukul 05.00 WITA. Poin yang sudah kamu curi minggu ini: <b>'+(st.stolen_points||0)+'</b>. '+
+        'Pilih pemain yang sedang aktif untuk mencuri 10 poin (sekali per korban per malam).</p>'+
+        (list||'<p class="note">Belum ada pemain lain yang aktif saat ini.</p>'));
+      return;
+    }
+    if(st.status==='declined'){
+      killerPanelHtml('<p class="note">Kamu menolak undangan killer minggu ini. Undian diulang untuk member lain; minggu depan killer diundi lagi secara random.</p>');
+      return;
+    }
+    killerPanelHtml('<p class="note">Killer minggu ini diundi random dari member yang sudah pernah mengunggah skor, dan undangannya dikirim lewat email. Status killer hanya aktif pukul 20.00–05.00 WITA; di luar jam itu killer adalah detektif biasa. Periksa emailmu tiap awal minggu.</p>');
+  }catch(e){
+    if(killerSchemaMissing(e)){
+      killerPanelHtml('<p class="note">Fitur Killer Mingguan belum diaktifkan pemilik situs. Pemilik situs perlu menjalankan <code>supabase/schema-killer.sql</code> sekali di SQL Editor Supabase (panduan di README-online.md).</p>');
+    }else{
+      killerPanelHtml('<p class="note">Status killer tidak bisa dimuat: '+esc(e.message)+'</p>');
+    }
+  }
+}
+async function respondWeeklyKiller(accept){
+  try{
+    await supabaseRpc('respond_killer_invite',{accept:!!accept});
+    showToast('Killer Mingguan',accept?'Undangan diterima':'Undangan ditolak',
+      accept?'Status killer aktif pukul 20.00–05.00 WITA. Di jam biasa kamu detektif biasa.':'Undian killer minggu ini diulang untuk member lain.');
+  }catch(e){
+    showToast('Killer Mingguan','Gagal menjawab undangan',e.message);
+  }
+  refreshWeeklyKiller();
+}
+async function stealWeeklyPoints(victimId,btn){
+  if(btn)btn.disabled=true;
+  try{
+    const rows=await supabaseRpc('steal_points',{victim:victimId});
+    const r=(rows&&rows[0])||{};
+    showToast('Killer Mingguan','Berhasil mencuri '+(r.stolen_points||10)+' poin',
+      'Poin '+(r.victim_name||'korban')+' berkurang. Sisa poin efektifnya '+(r.victim_effective_points??'-')+'.');
+  }catch(e){
+    showToast('Killer Mingguan','Pencurian gagal',e.message);
+  }
+  refreshWeeklyKiller();
 }
 async function installApp(){
   if(installPrompt){
@@ -2397,12 +2582,22 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
 }
 $('btnProfileSave').addEventListener('click',saveProfile);
 $('btnOnlineConfig').addEventListener('click',saveOnlineConfig);
+$('btnGoogle').addEventListener('click',signInWithGoogle);
+$('btnLandingGoogle').addEventListener('click',()=>{if(onlineUser())enterGame();else signInWithGoogle();});
+$('killerPanel').addEventListener('click',e=>{
+  const respond=e.target.closest('[data-killer-respond]');
+  if(respond){respondWeeklyKiller(respond.dataset.killerRespond==='accept');return;}
+  const steal=e.target.closest('[data-steal]');
+  if(steal)stealWeeklyPoints(steal.dataset.steal,steal);
+});
 $('btnSignIn').addEventListener('click',()=>authRequest('signin'));
 $('btnSignUp').addEventListener('click',()=>authRequest('signup'));
 $('btnSignOut').addEventListener('click',signOut);
 $('btnRecover').addEventListener('click',recoverPassword);
 $('btnResetPassword').addEventListener('click',resetPassword);
 handleRecoveryHash();
+renderLandingAuth();
+startPresenceHeartbeat();
 $('btnSyncUp').addEventListener('click',()=>syncUp(true));
 $('btnSyncDown').addEventListener('click',()=>syncDown(true));
 $('btnInstall').addEventListener('click',installApp);

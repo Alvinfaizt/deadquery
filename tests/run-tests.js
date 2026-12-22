@@ -374,7 +374,7 @@ test('ikon PWA adalah PNG dengan ukuran benar', () => {
 });
 test('service worker menyimpan app shell dan melewati API Supabase', () => {
   const sw = readFile('sw.js');
-  ['deadquery-v2', './index.html', './style.css', './script.js', 'manifest.webmanifest',
+  ['deadquery-v4', './index.html', './style.css', './script.js', 'manifest.webmanifest',
    'supabase.co', "req.mode === 'navigate'", 'skipWaiting', 'clients.claim']
     .forEach(text => assert.ok(sw.includes(text), text + ' hilang dari sw.js'));
   assert.ok(js.includes("navigator.serviceWorker.register('sw.js')"));
@@ -433,10 +433,10 @@ test('konfigurasi publik dan pemulihan kata sandi siap', () => {
   assert.ok(config.includes('publishableKey'));
   assert.ok(!config.includes('service_role key di file ini') === false);
   assert.ok(html.includes('src="config.js"'));
-  ['btnRecover', 'resetPasswordBox', 'newPassword', 'btnResetPassword']
+  ['btnGoogle', 'btnRecover', 'resetPasswordBox', 'newPassword', 'btnResetPassword']
     .forEach(id => assert.ok(html.includes('id="' + id + '"'), id + ' hilang dari index.html'));
   ['function defaultOnlineConfig', 'function recoverPassword', 'function resetPassword',
-   'function handleRecoveryHash', '/auth/v1/recover']
+   'function handleRecoveryHash', 'function signInWithGoogle', 'provider=google', '/auth/v1/recover']
     .forEach(text => assert.ok(js.includes(text), text + ' hilang dari script.js'));
   assert.ok(readFile('sw.js').includes('./config.js'));
 });
@@ -448,4 +448,44 @@ test('publishable key Supabase tidak dikirim sebagai Bearer JWT', () => {
   assert.ok(html.includes('sb_publishable_...'));
 });
 
+
+test('killer mingguan dan tombol masuk google di landing siap', () => {
+  ['btnLandingGoogle', 'killerPanel']
+    .forEach(id => assert.ok(html.includes('id="' + id + '"'), id + ' hilang dari index.html'));
+  assert.ok(html.includes('Killer Mingguan'), 'panel Killer Mingguan hilang dari index.html');
+  ['function signInWithGoogle', 'function renderLandingAuth', 'function refreshWeeklyKiller',
+   'function respondWeeklyKiller', 'function stealWeeklyPoints', 'function startPresenceHeartbeat',
+   'my_killer_status', 'respond_killer_invite', 'steal_points', 'active_players',
+   'player_presence', 'points_adjustment', 'effective_points',
+   '20.00–05.00 WITA', 'Curi 10 poin', 'Terima undangan killer']
+    .forEach(text => assert.ok(js.includes(text), text + ' hilang dari script.js'));
+  assert.ok(js.includes("$('btnLandingGoogle').addEventListener('click'"), 'tombol landing Google belum terikat');
+  assert.ok(js.includes('scorePayload(adjustment||0)'), 'syncUp belum mempertahankan points_adjustment');
+  const killer = readFile('supabase/schema-killer.sql');
+  ['points_adjustment', 'player_presence', 'killer_weeks', 'killer_steals',
+   'draw_weekly_killer', 'my_killer_status', 'respond_killer_invite',
+   'steal_points', 'active_players', 'Asia/Makassar',
+   "extract(hour from (now() at time zone 'Asia/Makassar')) >= 20",
+   "extract(hour from (now() at time zone 'Asia/Makassar')) < 5",
+   'security definer', 'enable row level security',
+   'revoke execute on function public.draw_weekly_killer() from public, anon, authenticated',
+   'grant execute on function public.draw_weekly_killer() to service_role',
+   'unique (week_start, killer_id, victim_id, stolen_on)',
+   "interval '10 minutes'", 'least(10, v_victim_effective)']
+    .forEach(text => assert.ok(killer.includes(text), text + ' hilang dari schema-killer.sql'));
+  assert.ok(!/create policy[^;]*killer_weeks/i.test(killer), 'killer_weeks tidak boleh punya policy publik');
+  assert.ok(!/create policy[^;]*killer_steals/i.test(killer), 'killer_steals tidak boleh punya policy publik');
+  const guide = readFile('README-online.md');
+  ['Killer Mingguan', 'schema-killer.sql', 'draw_weekly_killer', '20.00–05.00 WITA']
+    .forEach(text => assert.ok(guide.includes(text), text + ' hilang dari README-online.md'));
+});
+
+
+test('pemain wajib login sebelum main', () => {
+  assert.ok(js.includes('Pemain wajib login dulu'));
+  assert.ok(js.includes("onlineConfigured()&&!onlineUser()"));
+  assert.ok(html.includes('Masuk dengan akun Google untuk mulai bermain'));
+});
+
 console.log('\nSemua ' + passed + ' tes lulus.');
+
