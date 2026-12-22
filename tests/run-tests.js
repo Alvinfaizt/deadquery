@@ -374,7 +374,7 @@ test('ikon PWA adalah PNG dengan ukuran benar', () => {
 });
 test('service worker menyimpan app shell dan melewati API Supabase', () => {
   const sw = readFile('sw.js');
-  ['deadquery-v5', './index.html', './style.css', './script.js', 'manifest.webmanifest',
+  ['deadquery-v6', './index.html', './style.css', './script.js', 'manifest.webmanifest',
    'supabase.co', "req.mode === 'navigate'", 'skipWaiting', 'clients.claim']
     .forEach(text => assert.ok(sw.includes(text), text + ' hilang dari sw.js'));
   assert.ok(js.includes("navigator.serviceWorker.register('sw.js')"));
@@ -517,7 +517,16 @@ test('tema killer aktif dan halaman login CCTV', () => {
   assert.ok(!html.includes('Crimson') && !html.includes('Unismuh') && !html.includes('SSO'), 'merek referensi tidak boleh ikut');
   assert.ok(css.includes('.login-grid') && css.includes('#btnLoginGoogle'));
   const sw = readFile('sw.js');
-  assert.ok(sw.includes('deadquery-v5'), 'versi cache sw.js belum naik');
+  assert.ok(sw.includes('deadquery-v6'), 'versi cache sw.js belum naik');
+});
+
+
+test('kebijakan privasi untuk Google OAuth', () => {
+  const privacy = readFile('privacy.html');
+  ['Kebijakan Privasi','masuk dengan Google','Supabase','Vercel','Killer Mingguan','penghapusan data']
+    .forEach(text => assert.ok(privacy.includes(text), text + ' hilang dari privacy.html'));
+  assert.ok(html.includes('href="privacy.html"'), 'tautan privasi hilang dari footer');
+  assert.ok(readFile('sw.js').includes("'./privacy.html'"), 'privacy.html belum masuk app shell');
 });
 
 console.log('\nSemua ' + passed + ' tes lulus.');
