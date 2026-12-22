@@ -333,16 +333,40 @@ function tick(){
 }
 function addMeter(n){
   if(!active())return;
+  const before=S.meter;
   S.meter=Math.max(0,Math.min(100,S.meter+n));
   if(S.meter>=100){S.lockUntil=nextFive(Date.now());}
   save();renderKiller();renderLock();
+  if(n>0&&[50,75,100].some(x=>before<x&&S.meter>=x))setTimeout(()=>jumpscare(),60);
 }
 function whisper(t){whisperText=t;const w=$('whisper');w.textContent=t;w.classList.remove('pulse');void w.offsetWidth;w.classList.add('pulse');}
 function randomMsg(){let i;do{i=Math.floor(Math.random()*MSGS.length);}while(i===lastMsg&&MSGS.length>1);lastMsg=i;return MSGS[i];}
 let actx=null;
 function getCtx(){actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();return actx;}
+function unlockAudio(){if(!S.sound)return;try{getCtx();}catch(e){}}
+document.addEventListener('pointerdown',unlockAudio,{passive:true});
+document.addEventListener('keydown',unlockAudio);
+function bell(kind){
+  if(!S.sound)return;
+  try{
+    const c=getCtx(),t=c.currentTime+.02;
+    const notes=kind==='wrong'?[392,311]:kind==='alert'?[880,659,880]:[784,1047];
+    notes.forEach((freq,i)=>{
+      const o=c.createOscillator(),g=c.createGain(),start=t+i*.16;
+      o.type='sine';o.frequency.setValueAtTime(freq,start);
+      g.gain.setValueAtTime(0,start);
+      g.gain.linearRampToValueAtTime(.16,start+.012);
+      g.gain.exponentialRampToValueAtTime(.0001,start+1.15);
+      o.connect(g);g.connect(c.destination);o.start(start);o.stop(start+1.2);
+      const harm=c.createOscillator(),hg=c.createGain();
+      harm.type='sine';harm.frequency.setValueAtTime(freq*2.76,start);
+      hg.gain.setValueAtTime(.035,start);hg.gain.exponentialRampToValueAtTime(.0001,start+.45);
+      harm.connect(hg);hg.connect(c.destination);harm.start(start);harm.stop(start+.5);
+    });
+  }catch(e){}
+}
 function thump(){
-  if(!S.sound||!active())return;
+  if(!S.sound)return;
   try{
     const c=getCtx(),t=c.currentTime;
     [0,.28].forEach((d,i)=>{
@@ -362,15 +386,24 @@ function detectiveName(){return (S.profile&&S.profile.name.trim())||'Kamu';}
 function detectiveLabel(){return detectiveName()+' ('+rankName()+')';}
 function rankName(){let r=RANKS[0][1];RANKS.forEach(x=>{if(solvedCount()>=x[0])r=x[1];});return r;}
 
+function renderRoleStatus(){
+  const pill=$('rolePill');if(!pill)return;
+  const killer=typeof weeklyKillerStatus!=='undefined'&&weeklyKillerStatus&&weeklyKillerStatus.status==='accepted';
+  const killerActive=killer&&weeklyKillerStatus.is_active_hours;
+  pill.textContent=IS_ADMIN?'Admin':(killerActive?'Killer':'Detektif');
+  pill.className='btn role-pill'+(IS_ADMIN?' admin':(killerActive?' killer':''));
+  pill.title=IS_ADMIN?'Admin/pemilik situs · buka profil':(killer?(killerActive?'Killer Mingguan aktif sampai 05.00 WITA · buka profil':'Killer minggu ini, sekarang detektif biasa · buka profil'):'Detektif · buka profil');
+  const sub=$('brandSub');
+  if(sub)sub.textContent=detectiveName()+(typeof onlineUser==='function'&&onlineUser()&&onlineUser().email?' · '+onlineUser().email:' · '+rankName());
+}
 function renderStats(){
   $('stats').innerHTML=
-   '<div class="stat"><small>Pangkat</small><b>'+esc(rankName())+'</b></div>'+
-   '<div class="stat"><small>Poin</small><b>'+totalPoints()+'</b></div>'+
+   '<div class="stat"><small>Total poin</small><b>'+totalPoints()+'</b><em>Poin investigasi</em></div>'+
+   '<div class="stat"><small>Quest selesai</small><b>'+solvedCount()+' / '+QUESTS.length+'</b><em>'+(QUESTS.length-solvedCount())+' quest tersisa</em></div>'+
    '<div class="stat"><small>Nilai</small><b>'+gradeInfo().g+'</b><em>'+gradeInfo().pct+'% dari poin quest selesai</em></div>'+
-   '<div class="stat"><small>Quest selesai</small><b>'+solvedCount()+' / '+QUESTS.length+'</b></div>'+
-   '<div class="stat"><small>Rantai bersih</small><b>'+S.streak+'</b><em>terbaik '+S.best+'</em></div>'+
-   '<div class="stat"><small>Petunjuk hari ini</small><b>'+hintsLeft()+' / '+DAILY+'</b><em>tersisa</em></div>';
-  $('stageSub').textContent='Selamat datang, '+detectiveName()+'. '+rankName()+' · '+totalPoints()+' poin.';
+   '<div class="stat"><small>Peringkat</small><b style="font-size:1.08rem">'+esc(rankName())+'</b><em>Rantai bersih '+S.streak+' · terbaik '+S.best+'</em></div>';
+  $('stageSub').textContent='Selamat datang, '+detectiveName()+'. Lanjutkan dari petunjuk terakhir Anda.';
+  renderRoleStatus();
 }
 /* Tema Jam Pembunuh: killer aktif 20.00-05.00 WITA, tampilan web berubah ala CCTV merah. */
 function renderKillerTheme(){
@@ -850,7 +883,7 @@ $('sandboxTables').addEventListener('click',e=>{
   ta.value='SELECT * FROM '+b.dataset.sandboxTable+';';
   S.sandboxDraft=ta.value;save();syncSqlEditor(ta);ta.focus();
 });
-$('svBack').addEventListener('click',()=>showView('home'));
+$('svBack').addEventListener('click',()=>{if(avail(S.current))openQuest(S.current);else showView('home');});
 $('btnSandboxRun').addEventListener('click',runSandbox);
 $('btnSandboxClear').addEventListener('click',()=>{
   const ta=$('sandboxSql');ta.value='SELECT * FROM ';S.sandboxDraft=ta.value;save();syncSqlEditor(ta);ta.focus();
@@ -897,13 +930,13 @@ function run(){
       txt='Kasus bergerak maju. +'+pts+' poin'+(isClean?' dan rantai bersih bertambah.':'. Rantai bersih kembali ke 0 karena ada percobaan atau petunjuk sebelumnya.');
     }else txt='Quest ini sudah pernah kamu selesaikan, jadi poin tidak ditambah lagi.';
     if(active()){addMeter(-RIGHT);whisper(GOOD[Math.floor(Math.random()*GOOD.length)]);}
-    celebrate();
+    celebrate();bell('correct');
   }else{
     cls='warn';
     if(st==='kolom'){label='Kolom belum sesuai';txt='Kolom hasilmu: '+(r.cols.join(', ')||'(kosong)')+'. Cocokkan dengan daftar Kolom hasil di atas, termasuk alias.';}
     if(st==='baris'){label='Jumlah baris belum sesuai';txt='Hasilmu '+(r.truncated?'lebih dari '+MAX_ROWS:r.rows.length)+' baris. Periksa kondisi WHERE, JOIN, GROUP BY, atau LIMIT.';}
     if(st==='nilai'){label='Nilai belum sesuai';txt='Kolom dan jumlah baris sudah pas, tapi ada isi atau urutan yang berbeda.';}
-    if(active()){addMeter(WRONG);if(locked())jumpscare();else{whisper(randomMsg());maybeScare();}}
+    bell('wrong');if(active()){addMeter(WRONG);if(locked())jumpscare();else{whisper(randomMsg());maybeScare();}}
   }
   save();
   let extra='';
@@ -924,7 +957,7 @@ function openHint(){
   const q=cur(),n=S.hints[q.id]||0;
   if(n>=3||hintsLeft()<=0)return;
   S.hints[q.id]=n+1;S.hintDay.n++;
-  if(active()){addMeter(HINTC);thump();}
+  bell('alert');if(active()){addMeter(HINTC);thump();}
   save();renderAll();
 }
 function selectQuest(id){
@@ -955,8 +988,8 @@ function openQuest(id){
 const SCARE_MSGS=['AKU SUDAH DI SINI','JANGAN MENOLEH','KAMU TERLAMBAT','AKU MELIHATMU'];
 let scareLast=0,scareTimer=0;
 function maybeScare(){
-  if(!S.scare||Date.now()-scareLast<45000)return;
-  if(Math.random()<Math.min(.6,.15+S.meter/200))jumpscare();
+  if(!S.scare||Date.now()-scareLast<20000)return;
+  if(Math.random()<Math.min(.85,.35+S.meter/150))jumpscare();
 }
 function scareSound(){
   if(!S.sound)return;
@@ -1411,6 +1444,7 @@ function badgeStates(){
   ];
 }
 function showToast(label,title,desc){
+  bell('alert');
   const wrap=$('toastWrap');if(!wrap)return;
   const el=document.createElement('div');
   el.className='toast';el.setAttribute('role','status');
@@ -1700,24 +1734,35 @@ function renderDash(){
        :(!S.accusation
           ?'<p class="dline"><b>Semua quest Sesi 1 selesai.</b></p><p class="note">Satu babak tersisa: susun Tuduhan Akhirmu sebelum koran penutup terbit dan Sesi 2 terbuka.</p><button class="btn primary small" type="button" id="btnAccuse" style="margin-top:10px">Buat Tuduhan Akhir</button>'
           :'<p class="dline"><b>Kedua kasus ditutup.</b></p><p class="note">Skor deduksi Sesi 1 '+S.accusation.score+'/100 · '+esc(S.accusation.ending)+'.</p><button class="btn primary small" type="button" id="btnNews2" style="margin-top:10px">Baca koran Sesi 2</button>'));
-  const rowsFor=qs=>qs.map(q=>{
-    const ok=avail(q.id),done=!!S.solved[q.id],kn=known(q);
-    const ttl=kn?esc(q.title):(ok?'Judul terbuka saat quest dibuka':(q.id===9?'Selesaikan Tuduhan Akhir dulu':'Judul terkunci'));
-    const st=done?'<span class="qs done">selesai</span>':(ok?'<span class="qs">'+(kn?'terbuka':'belum dibuka')+'</span>':'<span class="qs">terkunci</span>');
-    return '<button class="qrow'+(q.id===S.current&&kn?' cur':'')+'" type="button" data-q="'+q.id+'"'+(ok?'':' disabled')+'><span class="qn">'+q.id+'</span><span class="qtt'+(kn?'':' hid')+'">'+ttl+'</span>'+st+'</button>';
-  }).join('');
+  const chipsFor=qs=>'<div class="quest-chips" aria-label="Pilih quest">'+qs.map(q=>{
+    const ok=avail(q.id),done=!!S.solved[q.id];
+    return '<button class="quest-chip'+(done?' done':'')+(q.id===S.current?' cur':'')+'" type="button" data-q="'+q.id+'"'+(ok?'':' disabled')+' title="Quest '+q.id+(known(q)?' · '+esc(q.title):'')+'">'+q.id+'</button>';
+  }).join('')+'</div>';
   const block=(n,title)=>{
     const done=sessionSolved(n),locked=n===2&&!S.accusation,finished=done===8;
-    return '<div class="sess'+(locked?' dim':'')+'"'+(n===2?' style="margin-top:14px"':'')+'><div><small>SESI '+n+'</small><b>'+title+'</b></div><span class="pillsoft'+(finished?' okp':'')+'">'+(locked?'Terkunci':(finished?'Selesai':'Berjalan'))+'</span></div>'+
-     '<div class="progbar"><i style="width:'+(done/8*100)+'%"></i></div><p class="note" style="margin-top:4px">'+done+' / 8 quest'+(locked?' · terbuka setelah Tuduhan Akhir Sesi 1':'')+'</p>'+rowsFor(sessionQuests(n));
+    return '<div class="sess-card'+(locked?' dim':'')+'"><div class="sess"><div><small>SESI '+n+'</small><b>'+title+'</b></div><span class="pillsoft'+(finished?' okp':'')+'">'+(locked?'Terkunci':(finished?'Selesai':'Berjalan'))+'</span></div>'+
+     '<div class="progbar"><i style="width:'+(done/8*100)+'%"></i></div><p class="note" style="margin-top:5px">'+done+' / 8 quest'+(locked?' · terbuka setelah Tuduhan Akhir Sesi 1':' · klik nomor untuk masuk quest')+'</p>'+chipsFor(sessionQuests(n))+'</div>';
   };
   $('sessions').innerHTML='<div class="dhead"><b>Sesi investigasi</b></div>'+
     block(1,'Kasus Ruang Ganti Karang Biru FC')+
     block(2,'Kasus Peta yang Hilang di Museum');
-  $('badges').innerHTML=badgeStates().map(b=>'<div class="bd'+(b.on?' on':'')+'"><b>'+esc(b.title)+'</b><small>'+esc(b.desc)+'</small></div>').join('')+
-    (S.bestResult?'<p class="note bestline">Hasil terbaik: '+S.bestResult.points+' poin · deduksi '+S.bestResult.accusationScore+'/100 · '+S.bestResult.clean+' quest bersih.</p>':'');
+  $('badges').innerHTML=badgeStates().map(b=>'<div class="bd'+(b.on?' on':'')+'"><b>'+esc(b.title)+'</b><small>'+esc(b.desc)+'</small></div>').join('');
+  const best=$('achievementBest');
+  if(best)best.textContent=S.bestResult?('Hasil terbaik: '+S.bestResult.points+' poin · deduksi '+S.bestResult.accusationScore+'/100 · '+S.bestResult.clean+' quest bersih.'):'Selesaikan quest untuk membuka achievement pertamamu.';
   checkBadgeUnlocks();
-  if(typeof renderProfileLine==='function')renderProfileLine();
+}
+function openBestiary(){
+  const killer=typeof weeklyKillerStatus!=='undefined'&&weeklyKillerStatus&&weeklyKillerStatus.status==='accepted';
+  const entries=[
+    ['👁️','Sang Pengintai',S.enabled?'Aktif pukul 20.00–05.00 WITA. Kesalahan membuat meter kedekatan naik; pada 50, 75, dan 100 ia muncul sebagai jumpscare.':'Sedang dimatikan oleh admin.'],
+    ['🔪','Killer Mingguan',killer?'Kamu killer minggu ini. Status killer hanya aktif pukul 20.00–05.00 WITA; di luar jam itu kamu detektif biasa.':'Satu member diundi random tiap minggu dan menerima undangan lewat email. Identitasnya rahasia.'],
+    ['🛡️','Admin',IS_ADMIN?'Kamu admin/pemilik situs. Hanya kamu yang dapat mengubah pengaturan global dan memakai Mode uji coba.':'Pemilik situs yang mengatur Sang Pengintai, bunyi, dan jumpscare untuk semua player.'],
+    ['🕵️','Detektif',detectiveLabel()+' · '+solvedCount()+'/'+QUESTS.length+' quest selesai · '+totalPoints()+' poin.'],
+    ['⚽','Berkas Stadion Karang Biru',sessionSolved(1)===8?'Kasus Sesi 1 selesai. Rantai racun di Ruang Ganti Utama sudah terungkap.':'Korban, tersangka, lokasi, dan bukti Sesi 1 tersimpan di Papan investigasi.'],
+    ['🏛️','Berkas Museum Karang Biru',S.accusation?'Sesi 2 terbuka: telusuri artefak, pengunjung, akses, dan pinjaman museum.':'Terkunci sampai Tuduhan Akhir Sesi 1 dikirim.']
+  ];
+  $('bestiaryBody').innerHTML=entries.map((e,i)=>'<article class="beast'+(i===5&&!S.accusation?' locked':'')+'"><div class="beast-icon" aria-hidden="true">'+e[0]+'</div><h3>'+esc(e[1])+'</h3><p>'+esc(e[2])+'</p></article>').join('');
+  openModal('mBestiary');
 }
 function openClue(room){
   clueRoom=room;
@@ -1831,8 +1876,7 @@ $('notesBody').addEventListener('input',e=>{
   save();
   const st=$('notesStatus');if(st)st.textContent='Catatan tersimpan otomatis.';
   checkBadgeUnlocks();
-  $('badges').innerHTML=badgeStates().map(b=>'<div class="bd'+(b.on?' on':'')+'"><b>'+esc(b.title)+'</b><small>'+esc(b.desc)+'</small></div>').join('')+
-    (S.bestResult?'<p class="note bestline">Hasil terbaik: '+S.bestResult.points+' poin · deduksi '+S.bestResult.accusationScore+'/100 · '+S.bestResult.clean+' quest bersih.</p>':'');
+  renderDash();
 });
 $('introGo').addEventListener('click',()=>{S.introSeen=true;save();closeModals();});
 $('dtRes').addEventListener('click',()=>doneTab('res'));
@@ -1862,6 +1906,8 @@ $('paneDash').addEventListener('click',e=>{
     else if(k==='glossary')openGlossary();
     else if(k==='accuse')openAccuse();
     else if(k==='cert')openCert();
+    else if(k==='achievement'){renderDash();openModal('mAchievement');}
+    else if(k==='bestiary')openBestiary();
     else if(k==='replay')replaySession();
     else if(k==='news'){
       if(S.accusation)openNews();
@@ -1968,7 +2014,7 @@ $('bvBack').addEventListener('click',()=>showView('home'));
 $('qvMap').addEventListener('click',()=>{setMode('map');showView('home');});
 
 /* ---------- Modal, mode, schema ---------- */
-const MODALS=['mSchema','mSet','mIntro','mDone','mNews','mNewsLock','mNav','mNotes','mClue','mLead','mWarn','mCert','mGlossary','mHistory','mOnline'];
+const MODALS=['mSchema','mSet','mIntro','mDone','mNews','mNewsLock','mNav','mNotes','mClue','mLead','mWarn','mCert','mGlossary','mHistory','mOnline','mAchievement','mBestiary'];
 let lastFocused=null;
 const FOCUSABLE='button:not([disabled]),input:not([disabled]),textarea:not([disabled]),a[href],[tabindex]:not([tabindex="-1"])';
 function focusablesIn(el){return [...el.querySelectorAll(FOCUSABLE)].filter(n=>n.getClientRects().length>0);}
@@ -2080,6 +2126,8 @@ $('btnRun').addEventListener('click',()=>{if(!db){if(sqlState==='failed')loadSql
 $('btnClear').addEventListener('click',()=>{const t=$('sql');t.value=DEFQ;S.drafts[S.current]=DEFQ;save();syncSqlEditor(t);t.focus();});
 $('btnHistory').addEventListener('click',openHistory);
 $('btnGlossary').addEventListener('click',openGlossary);
+$('btnQuestSandbox').addEventListener('click',openSandbox);
+$('btnQuestNotes').addEventListener('click',openNotes);
 $('sql').addEventListener('input',e=>{S.drafts[S.current]=e.target.value;save();});
 $('sql').addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();run();}});
 $('qpanel').addEventListener('click',e=>{
@@ -2095,6 +2143,8 @@ $('qpanel').addEventListener('click',e=>{
 $('result').addEventListener('click',e=>{if(e.target.id==='btnNext'){selectQuest(Math.min(QUESTS.length,S.current+1));$('result').innerHTML='<div class="empty">Quest baru terbuka. Baca ceritanya, lalu tulis query.</div>';$('stamp').classList.remove('show');window.scrollTo({top:0,behavior:calm?'auto':'smooth'});}});
 $('btnNav').addEventListener('click',openNav);
 $('btnNotes').addEventListener('click',openNotes);
+$('rolePill').addEventListener('click',openOnline);
+$('btnSoundTest').addEventListener('click',()=>{unlockAudio();bell('alert');showToast('Suara','Lonceng DeadQuery berbunyi','Suara ini juga berbunyi saat jawaban benar, salah, petunjuk dibuka, dan notifikasi penting muncul.');});
 $('btnSet').addEventListener('click',()=>{if(!IS_ADMIN)return;syncSettings();openModal('mSet');});
 $('tabMap').addEventListener('click',()=>setMode('map'));
 $('tabDash').addEventListener('click',()=>setMode('dash'));
@@ -2234,7 +2284,7 @@ async function loadAdminSettings(){
     try{IS_ADMIN=(await supabaseFetch('/rest/v1/rpc/is_admin',{method:'POST',body:'{}'}))===true;}
     catch(e){IS_ADMIN=false;}
   }
-  applyGlobalSettings();renderSettingsAccess();
+  applyGlobalSettings();renderSettingsAccess();renderRoleStatus();
   if(IS_ADMIN)adminSettingsMsg(ADMIN_SETTINGS_READY?'Kamu masuk sebagai admin. Sang Pengintai, bunyi, dan jumpscare yang diubah di sini berlaku untuk semua player. Mode uji coba hanya berlaku untuk akun admin di perangkat ini.':'Akun admin terdeteksi, tetapi tabel pengaturan belum siap. Jalankan supabase/schema-admin.sql di Supabase.');
 }
 async function saveGlobalSettings(){
@@ -2283,7 +2333,12 @@ async function authRequest(mode,src){
     }else{
       setOnlineStatus('Pendaftaran diterima. Periksa email untuk konfirmasi, lalu kembali dan tekan Masuk.');
     }
-  }catch(e){setOnlineStatus('Gagal: '+e.message);}
+  }catch(e){
+    if(src==='login'&&mode==='signin'&&/invalid|credentials|password|kata sandi/i.test(e.message||'')){
+      $('btnLoginRecover').hidden=false;
+      setOnlineStatus('Email atau kata sandi salah. Periksa lagi, atau tekan Lupa kata sandi.');
+    }else setOnlineStatus('Gagal: '+e.message);
+  }
 }
 async function afterSignIn(){
   try{
@@ -2306,7 +2361,7 @@ async function signOut(){
   if(!window.confirm('Log out dari DeadQuery? Progres lokal tetap aman di perangkat ini.'))return;
   try{await syncUp(false);}catch(e){}
   try{if(onlineConfigured()&&onlineSession)await supabaseFetch('/auth/v1/logout',{method:'POST',body:'{}'});}catch(e){}
-  onlineSession=null;IS_ADMIN=false;S.test=false;
+  onlineSession=null;IS_ADMIN=false;S.test=false;weeklyKillerStatus=null;
   stopPresenceHeartbeat();
   try{localStorage.removeItem(ONLINE_SESSION_KEY);}catch(e){}
   renderOnline();renderSettingsAccess();refreshWeeklyKiller();loadAdminSettings();
@@ -2503,11 +2558,11 @@ async function openLead(){
 let presenceTimer=null;
 let weeklyKillerStatus=null;
 function renderLandingAuth(){
-  const btn=$('btnLandingGoogle'),nav=$('lMasuk');
+  const nav=$('lMasuk');
   const user=onlineUser();
-  if(btn)btn.textContent=user?('Masuk sebagai '+(user.email||'pengguna terdaftar')):'Masuk dengan Google';
-  if(nav)nav.textContent=user?'Masuk':'Masuk dengan Google';
+  if(nav)nav.textContent=user?'Masuk':'Masuk / Daftar';
   const logoutBtn=$('btnLogout');if(logoutBtn)logoutBtn.hidden=!user;
+  renderRoleStatus();
 }
 async function supabaseRpc(name,args){
   return supabaseFetch('/rest/v1/rpc/'+name,{method:'POST',body:JSON.stringify(args||{})});
@@ -2550,7 +2605,7 @@ async function refreshWeeklyKiller(){
   try{
     const rows=await supabaseRpc('my_killer_status');
     const st=(rows&&rows[0])||{status:'none',is_active_hours:false,stolen_points:0};
-    weeklyKillerStatus=st;
+    weeklyKillerStatus=st;renderRoleStatus();
     if(st.status==='invited'){
       killerPanelHtml(
         '<p class="note"><b>Kamu terpilih menjadi Killer Mingguan.</b> Undangan ini rahasia. '+
@@ -2651,13 +2706,13 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
 $('btnProfileSave').addEventListener('click',saveProfile);
 $('btnOnlineConfig').addEventListener('click',saveOnlineConfig);
 $('btnGoogle').addEventListener('click',signInWithGoogle);
-$('btnLandingGoogle').addEventListener('click',()=>{if(onlineUser())enterGame();else showView('login');});
 $('btnLoginGoogle').addEventListener('click',signInWithGoogle);
 $('btnLoginSignIn').addEventListener('click',()=>authRequest('signin','login'));
 $('btnLoginSignUp').addEventListener('click',()=>authRequest('signup','login'));
 $('btnLoginRecover').addEventListener('click',()=>recoverPassword('login'));
 $('btnLoginBack').addEventListener('click',()=>showView('landing'));
 $('loginPassword').addEventListener('keydown',e=>{if(e.key==='Enter')authRequest('signin','login');});
+['loginEmail','loginPassword'].forEach(id=>$(id).addEventListener('input',()=>{$('btnLoginRecover').hidden=true;}));
 $('killerPanel').addEventListener('click',e=>{
   const respond=e.target.closest('[data-killer-respond]');
   if(respond){respondWeeklyKiller(respond.dataset.killerRespond==='accept');return;}
@@ -2676,6 +2731,8 @@ renderLandingAuth();
 startPresenceHeartbeat();
 $('btnSyncUp').addEventListener('click',()=>syncUp(true));
 $('btnSyncDown').addEventListener('click',()=>syncDown(true));
+$('btnIntroAgain').addEventListener('click',()=>openModal('mIntro'));
+$('btnReplay').addEventListener('click',replaySession);
 $('btnInstall').addEventListener('click',installApp);
 $('autoSync').addEventListener('change',e=>{S.autoSync=e.target.checked;save();scheduleAutoSync();});
 

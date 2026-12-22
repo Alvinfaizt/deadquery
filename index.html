@@ -45,9 +45,11 @@
   <header class="top" id="topbar" hidden>
     <div class="brand">
       <h1>Dead<span>Query</span></h1>
-      <p>Detektif SQL · Sesi 1 · Kasus Ruang Ganti Karang Biru FC</p>
+      <p id="brandSub">Detektif SQL</p>
     </div>
     <div class="tools">
+      <button class="btn iconbtn" id="btnSoundTest" type="button" aria-label="Tes suara lonceng" title="Tes suara lonceng">&#128266;</button>
+      <button class="btn role-pill" id="rolePill" type="button" title="Buka profil dan status akun">Detektif</button>
       <button class="btn" id="btnSet" type="button" hidden>Pengaturan Admin</button>
       <button class="btn" id="btnExit" type="button">Beranda</button>
       <button class="btn" id="btnLogout" type="button" hidden>Log out</button>
@@ -70,11 +72,10 @@
         <p class="ldesc">Belajar SQL dengan menyelidiki kasus fiktif. Baca petunjuk, analisis data, dan ungkap cerita di balik setiap bukti.</p>
         <div class="lcta">
           <button class="btn primary" id="lStart" type="button">Mulai investigasi &rarr;</button>
-          <button class="btn" id="btnLandingGoogle" type="button">Masuk / Daftar</button>
           <button class="btn" id="lMap" type="button">Leaderboard</button>
         </div>
         <p class="lfoot" id="lFoot"></p>
-        <p class="note">Masuk dengan akun Google untuk mulai bermain. Progres, cloud save, dan leaderboard terikat pada akunmu.</p>
+        <p class="note">Masuk dengan akun Google atau email untuk mulai bermain. Progres, cloud save, dan leaderboard terikat pada akunmu.</p>
       </div>
       <div class="lfile">
         <span class="tab">BERKAS KBFC-01</span><span class="rahasia">RAHASIA</span>
@@ -145,7 +146,7 @@
             <button class="btn primary" id="btnLoginSignIn" type="button">Masuk</button>
             <button class="btn" id="btnLoginSignUp" type="button">Daftar akun baru</button>
           </div>
-          <button class="btn small login-recover" id="btnLoginRecover" type="button">Lupa kata sandi</button>
+          <button class="btn small login-recover" id="btnLoginRecover" type="button" hidden>Lupa kata sandi?</button>
           <p class="note login-status" id="loginStatus" role="status"></p>
         </div>
         <button class="login-back" id="btnLoginBack" type="button">&larr; Kembali ke Beranda</button>
@@ -212,24 +213,13 @@
           <section class="dsec" id="contCard"></section>
           <section class="dsec" id="archive">
             <div class="dhead"><b>Arsip &amp; pencapaian</b></div>
-            <p class="note" id="profileLine" style="margin-bottom:12px"></p>
-            <div class="arc">
+            <div class="arc" aria-label="Arsip dan pencapaian">
               <button class="btn" type="button" data-act="board">Papan investigasi</button>
-              <button class="btn" type="button" data-act="pinned">Bukti tersemat</button>
-              <button class="btn" type="button" data-act="accuse">Tuduhan akhir</button>
-              <button class="btn" type="button" data-act="news">Koran penutup</button>
-              <button class="btn" type="button" data-act="news2">Koran Sesi 2</button>
-              <button class="btn" type="button" data-act="cert">Sertifikat</button>
-              <button class="btn" type="button" data-act="intro">Intro cerita</button>
-              <button class="btn" type="button" data-act="sandbox">Latihan bebas</button>
-              <button class="btn" type="button" data-act="glossary">Glosarium SQL</button>
               <button class="btn" type="button" data-act="lead">Leaderboard</button>
-              <button class="btn" type="button" data-act="online">Profil &amp; online</button>
-              <button class="btn" type="button" data-act="install">Pasang aplikasi</button>
-              <button class="btn" type="button" data-act="replay">Main ulang dari Sesi 1</button>
+              <button class="btn" type="button" data-act="achievement">Achievement</button>
+              <button class="btn" type="button" data-act="cert">Sertifikat</button>
+              <button class="btn" type="button" data-act="bestiary">Bestiari</button>
             </div>
-            <p class="label" style="margin-top:18px">Lencana</p>
-            <div class="badges" id="badges"></div>
           </section>
         </div>
         <section class="dsec" id="sessions"></section>
@@ -259,6 +249,8 @@
             <button class="btn" id="btnClear" type="button">Kosongkan</button>
             <button class="btn" id="btnHistory" type="button">Riwayat</button>
             <button class="btn" id="btnGlossary" type="button">Glosarium</button>
+            <button class="btn" id="btnQuestSandbox" type="button">Latihan bebas</button>
+            <button class="btn" id="btnQuestNotes" type="button">Catatan</button>
             <span class="hintkey">Ctrl + Enter untuk menjalankan</span>
           </div>
         </section>
@@ -314,7 +306,7 @@
 
   <main id="vSandbox" hidden>
     <div class="viewbar">
-      <button class="btn small" id="svBack" type="button">&larr; Beranda</button>
+      <button class="btn small" id="svBack" type="button">&larr; Kembali ke quest</button>
       <span class="crumb">Latihan bebas · Sandbox SQL</span>
     </div>
     <section class="card accuse-card">
@@ -520,7 +512,25 @@
       <button class="btn primary" type="button" id="btnSyncUp">Unggah progres ke cloud</button>
       <button class="btn" type="button" id="btnSyncDown">Unduh progres dari cloud</button>
       <button class="btn" type="button" id="btnInstall">Pasang aplikasi</button>
+      <button class="btn" type="button" id="btnIntroAgain">Intro cerita</button>
+      <button class="btn" type="button" id="btnReplay">Main ulang dari Sesi 1</button>
     </div>
+  </div>
+</div>
+
+<div class="modal" id="mAchievement" hidden role="dialog" aria-modal="true" aria-label="Achievement">
+  <div class="box wide">
+    <div class="boxhead"><h2>Achievement</h2><button class="btn small" type="button" data-close>Tutup</button></div>
+    <div class="badges" id="badges"></div>
+    <p class="note bestline" id="achievementBest"></p>
+  </div>
+</div>
+
+<div class="modal" id="mBestiary" hidden role="dialog" aria-modal="true" aria-label="Bestiari">
+  <div class="box wide">
+    <div class="boxhead"><h2>Bestiari</h2><button class="btn small" type="button" data-close>Tutup</button></div>
+    <p class="note" style="margin-bottom:14px">Catatan makhluk, peran, dan tokoh yang mengintai di balik berkas DeadQuery.</p>
+    <div class="bestiary-grid" id="bestiaryBody"></div>
   </div>
 </div>
 

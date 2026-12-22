@@ -264,7 +264,7 @@ test('status gameplay tersanitasi untuk ekspor/impor', () => {
 test('antarmuka gameplay lengkap', () => {
   ['vAccuse', 'accuseBody', 'avBack', 'mCert', 'certBody', 'btnCertCopy', 'btnCertShare', 'btnCertDownload', 'toastWrap']
     .forEach(id => assert.ok(html.includes('id="' + id + '"'), id + ' hilang dari index.html'));
-  ['accuse', 'cert', 'replay'].forEach(act =>
+  ['board', 'lead', 'achievement', 'cert', 'bestiary'].forEach(act =>
     assert.ok(html.includes('data-act="' + act + '"'), 'tombol arsip ' + act + ' hilang'));
   ['function renderAccuse', 'function submitAccuse', 'function checkBadgeUnlocks', 'function openCert',
    'function downloadCert', 'function replaySession', 'generalNote', 'Deduksi Sempurna', 'Pencatat Ulung']
@@ -340,8 +340,10 @@ test('antarmuka belajar lengkap', () => {
    'sandboxHighlight', 'sandboxComplete', 'btnSandboxRun', 'mGlossary', 'glossarySearch',
    'glossaryBody', 'mHistory', 'historyBody', 'doneRecap', 'lc2List', 'lc2Pill']
     .forEach(id => assert.ok(html.includes('id="' + id + '"'), id + ' hilang dari index.html'));
-  ['sandbox', 'glossary', 'news2'].forEach(act =>
-    assert.ok(html.includes('data-act="' + act + '"'), 'tombol arsip ' + act + ' hilang'));
+  ['btnQuestSandbox', 'btnQuestNotes'].forEach(id =>
+    assert.ok(html.includes('id="' + id + '"'), id + ' hilang dari quest'));
+  assert.ok(!html.includes('data-act="sandbox"') && !html.includes('data-act="glossary"'),
+    'latihan bebas/glosarium tidak boleh lagi di arsip');
   ['function highlightSql', 'function explainSqlError', 'function autocompleteSuggestions',
    'function setupSqlEditor', 'function recordHistory', 'function openGlossary',
    'function recapForConcept', 'function runSandbox', 'function openNews2', 'Kasus Peta yang Hilang di Museum',
@@ -374,7 +376,7 @@ test('ikon PWA adalah PNG dengan ukuran benar', () => {
 });
 test('service worker menyimpan app shell dan melewati API Supabase', () => {
   const sw = readFile('sw.js');
-  ['deadquery-v7', './index.html', './style.css', './script.js', 'manifest.webmanifest',
+  ['deadquery-v8', './index.html', './style.css', './script.js', 'manifest.webmanifest',
    'supabase.co', "req.mode === 'navigate'", 'skipWaiting', 'clients.claim']
     .forEach(text => assert.ok(sw.includes(text), text + ' hilang dari sw.js'));
   assert.ok(js.includes("navigator.serviceWorker.register('sw.js')"));
@@ -405,12 +407,12 @@ test('profil detektif tersanitasi', () => {
   assert.deepStrictEqual(invalid.profile, { name: '', badge: 'Q' });
 });
 test('antarmuka online lengkap', () => {
-  ['profileLine', 'mOnline', 'profileName', 'profileBadge', 'btnProfileSave',
+  ['rolePill', 'btnSoundTest', 'mOnline', 'profileName', 'profileBadge', 'btnProfileSave',
    'onlineUrl', 'onlineKey', 'btnOnlineConfig', 'onlineEmail', 'onlinePassword',
    'btnSignIn', 'btnSignUp', 'btnSignOut', 'autoSync', 'btnSyncUp', 'btnSyncDown', 'btnInstall']
     .forEach(id => assert.ok(html.includes('id="' + id + '"'), id + ' hilang dari index.html'));
-  ['online', 'install'].forEach(act =>
-    assert.ok(html.includes('data-act="' + act + '"'), 'tombol arsip ' + act + ' hilang'));
+  ['btnIntroAgain', 'btnReplay'].forEach(id =>
+    assert.ok(html.includes('id="' + id + '"'), id + ' hilang dari profil'));
   ['function openOnline', 'function saveProfile', 'function authRequest',
    'function syncUp', 'function syncDown', 'function scheduleAutoSync',
    'async function openLead', 'function installApp', '/rest/v1/scores', '/auth/v1/token']
@@ -449,8 +451,8 @@ test('publishable key Supabase tidak dikirim sebagai Bearer JWT', () => {
 });
 
 
-test('killer mingguan dan tombol masuk google di landing siap', () => {
-  ['btnLandingGoogle', 'killerPanel']
+test('killer mingguan siap dan tombol Google landing dihapus', () => {
+  ['killerPanel', 'btnLoginGoogle']
     .forEach(id => assert.ok(html.includes('id="' + id + '"'), id + ' hilang dari index.html'));
   assert.ok(html.includes('Killer Mingguan'), 'panel Killer Mingguan hilang dari index.html');
   ['function signInWithGoogle', 'function renderLandingAuth', 'function refreshWeeklyKiller',
@@ -459,7 +461,7 @@ test('killer mingguan dan tombol masuk google di landing siap', () => {
    'player_presence', 'points_adjustment', 'effective_points',
    '20.00–05.00 WITA', 'Curi 10 poin', 'Terima undangan killer']
     .forEach(text => assert.ok(js.includes(text), text + ' hilang dari script.js'));
-  assert.ok(js.includes("$('btnLandingGoogle').addEventListener('click'"), 'tombol landing Google belum terikat');
+  assert.ok(!html.includes('btnLandingGoogle'), 'tombol Google duplikat di landing harus dihapus');
   assert.ok(js.includes('scorePayload(adjustment||0)'), 'syncUp belum mempertahankan points_adjustment');
   const killer = readFile('supabase/schema-killer.sql');
   ['points_adjustment', 'player_presence', 'killer_weeks', 'killer_steals',
@@ -484,7 +486,7 @@ test('killer mingguan dan tombol masuk google di landing siap', () => {
 test('pemain wajib login sebelum main', () => {
   assert.ok(js.includes('Pemain wajib login dulu'));
   assert.ok(js.includes("onlineConfigured()&&!onlineUser()"));
-  assert.ok(html.includes('Masuk dengan akun Google untuk mulai bermain'));
+  assert.ok(html.includes('Masuk dengan akun Google atau email untuk mulai bermain'));
 });
 
 
@@ -517,7 +519,7 @@ test('tema killer aktif dan halaman login CCTV', () => {
   assert.ok(!html.includes('Crimson') && !html.includes('Unismuh') && !html.includes('SSO'), 'merek referensi tidak boleh ikut');
   assert.ok(css.includes('.login-grid') && css.includes('#btnLoginGoogle'));
   const sw = readFile('sw.js');
-  assert.ok(sw.includes('deadquery-v7'), 'versi cache sw.js belum naik');
+  assert.ok(sw.includes('deadquery-v8'), 'versi cache sw.js belum naik');
 });
 
 
@@ -545,6 +547,19 @@ test('pengaturan dan mode uji coba khusus admin', () => {
   assert.ok(html.includes('id="btnLogout"') && html.includes('>Log out</button>'), 'tombol Log out hilang');
   assert.ok(js.includes("$('btnLogout').addEventListener('click',signOut)"), 'tombol Log out belum terhubung');
   assert.ok(js.includes("window.confirm('Log out dari DeadQuery?"), 'log out harus meminta konfirmasi');
+});
+
+
+test('ruang investigasi ringkas, login minimalis, lonceng dan jumpscare', () => {
+  ['rolePill', 'btnSoundTest', 'mAchievement', 'mBestiary', 'btnQuestSandbox']
+    .forEach(id => assert.ok(html.includes('id="' + id + '"'), id + ' hilang'));
+  assert.ok(html.includes('id="btnLoginRecover" type="button" hidden'), 'lupa sandi harus sembunyi sebelum sandi salah');
+  assert.ok(js.includes("$('btnLoginRecover').hidden=false"), 'lupa sandi harus muncul saat sandi salah');
+  ['Total poin', 'Quest selesai', 'Nilai', 'Peringkat', 'function bell', "bell('correct')", "bell('wrong')",
+   '[50,75,100]', 'function renderRoleStatus', 'function openBestiary', 'quest-chips']
+    .forEach(text => assert.ok(js.includes(text), text + ' hilang'));
+  assert.ok(css.includes('grid-template-columns:repeat(5,minmax(0,1fr))'), 'arsip harus satu baris lima tombol');
+  assert.ok(css.includes('#btnLoginGoogle{padding:11px 14px'), 'tombol login belum minimalis');
 });
 
 console.log('\nSemua ' + passed + ' tes lulus.');

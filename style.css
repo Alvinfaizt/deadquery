@@ -667,3 +667,67 @@ body.killer-calm .kfx-rec i,body.killer-calm .kfx-eyes{animation:none}
   .kfx-scrawl{top:46px;font-size:1.35rem}
   .kfx-eyes{top:50px;left:auto;right:8%}
 }
+
+/* Tata letak Ruang investigasi ringkas seperti referensi:
+   status di kanan atas, 4 statistik sejajar, arsip satu baris. */
+.top{padding:16px 0 14px;margin-bottom:16px;flex-wrap:nowrap}
+.brand h1{font-size:clamp(1.35rem,3vw,1.8rem)}
+.tools{align-items:center;flex-wrap:nowrap}
+.tools .btn{white-space:nowrap;padding:7px 12px}
+.iconbtn{width:38px;padding-inline:0!important;text-align:center}
+.role-pill{border-radius:999px;font-weight:600}
+.role-pill.admin{border-color:#e3b24f;color:#f2cf7a}
+.role-pill.killer{border-color:var(--red);color:#ff8a96;background:var(--red-soft)}
+.homehead{align-items:center;margin-bottom:14px}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.stat{border-radius:10px;padding:14px 16px;min-height:92px}
+.stat b{font:700 1.45rem/1.25 var(--f-body)}
+.stats+.stalker{margin-top:12px}
+.stalker{grid-template-columns:minmax(190px,.8fr) minmax(220px,1.2fr) minmax(220px,1fr);padding:10px 14px}
+.stalker .whisper{grid-column:auto;margin:0}
+.dgrid{grid-template-columns:minmax(0,1.55fr) minmax(320px,.95fr);gap:14px;margin-top:14px}
+.dcol{gap:14px}
+.dsec{border-radius:12px;padding:16px}
+.arc{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;flex-wrap:nowrap}
+.arc .btn{padding:8px 6px;font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sess-card{border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:10px;background:var(--panel)}
+.sess-card:first-of-type{margin-top:4px}
+.sess-card .sess{margin:0 0 8px}
+.quest-chips{display:flex;gap:6px;flex-wrap:nowrap;margin-top:10px}
+.quest-chip{flex:1 1 0;min-width:0;padding:7px 0;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--mute);font:600 .82rem var(--f-mono)}
+.quest-chip.done{color:var(--ok);border-color:rgba(108,211,154,.55)}
+.quest-chip.cur{color:#fff;border-color:var(--red);background:var(--red-soft)}
+.quest-chip:disabled{opacity:.38;cursor:not-allowed}
+.bestiary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.beast{border:1px solid var(--line);border-radius:12px;background:var(--panel2);padding:16px}
+.beast .beast-icon{font-size:1.7rem;line-height:1}
+.beast h3{font:700 1rem var(--f-body);margin:10px 0 6px}
+.beast p{color:var(--mute);font-size:.88rem;line-height:1.55;margin:0}
+.beast.locked{opacity:.55}
+/* Login lebih minimalis */
+.login-card{padding:28px 30px;border-radius:12px}
+.login-card-eyebrow{margin-bottom:8px;font-size:.72rem}
+.login-card-title{font-size:clamp(1.45rem,2.4vw,1.75rem);margin-bottom:8px}
+.login-card-desc{font-size:.92rem;line-height:1.5;margin-bottom:18px}
+#btnLoginGoogle{padding:11px 14px;font-size:.95rem;border-radius:8px}
+.login-or{margin:16px 0 14px}
+.login-card .search-input{padding:10px 12px;margin-bottom:11px;border-radius:8px}
+.login-row{gap:8px}
+.login-row .btn{padding:10px 12px;border-radius:8px}
+.login-recover{margin-top:10px;padding:4px 0;background:none;border:0;color:#ffb3ba;text-decoration:underline}
+.login-status{margin-top:10px}
+@media(max-width:900px){
+  .top{align-items:flex-start}
+  .tools{justify-content:flex-end;flex-wrap:wrap}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stalker{grid-template-columns:minmax(0,1fr)}
+  .stalker .whisper{grid-column:auto}
+  .dgrid{grid-template-columns:minmax(0,1fr)}
+  .arc{display:flex;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+  .arc .btn{flex:0 0 auto;padding-inline:14px}
+}
+@media(max-width:560px){
+  .brand p{display:none}
+  .tools .btn{padding:6px 9px;font-size:.82rem}
+  .login-card{padding:24px 20px}
+}
