@@ -376,7 +376,7 @@ test('ikon PWA adalah PNG dengan ukuran benar', () => {
 });
 test('service worker menyimpan app shell dan melewati API Supabase', () => {
   const sw = readFile('sw.js');
-  ['deadquery-v14', './index.html', './style.css', './script.js', 'manifest.webmanifest',
+  ['deadquery-v15', './index.html', './style.css', './script.js', 'manifest.webmanifest',
    'supabase.co', "req.mode === 'navigate'", 'skipWaiting', 'clients.claim']
     .forEach(text => assert.ok(sw.includes(text), text + ' hilang dari sw.js'));
   assert.ok(js.includes("navigator.serviceWorker.register('sw.js')"));
@@ -518,7 +518,7 @@ test('tema killer aktif dan halaman login CCTV', () => {
   assert.ok(!html.includes('Crimson') && !html.includes('Unismuh') && !html.includes('SSO'), 'merek referensi tidak boleh ikut');
   assert.ok(css.includes('.login-grid') && css.includes('#btnLoginGoogle'));
   const sw = readFile('sw.js');
-  assert.ok(sw.includes('deadquery-v14'), 'versi cache sw.js belum naik');
+  assert.ok(sw.includes('deadquery-v15'), 'versi cache sw.js belum naik');
 });
 
 
@@ -602,6 +602,7 @@ test('sesi malam bersih dan dasbor bawah alur belajar peringkat', () => {
   assert.ok(html.includes('Peringkat teratas'));
   assert.ok(html.includes('id="sessions"'), 'Ruang investigasi harus tetap seperti semula');
   assert.ok(html.includes('id="landingTopLead"'));
+  assert.ok(js.includes('renderKillerTheme();\nsetInterval(renderKillerTheme,1000);'));
 });
 
 console.log('\nSemua ' + passed + ' tes lulus.');

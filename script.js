@@ -418,6 +418,8 @@ function renderKillerTheme(){
   const clock=$('killerClock');
   if(clock)clock.textContent=pad(w.h)+':'+pad(w.mi)+':'+pad(new Date(now+OFF).getUTCSeconds())+' WITA';
 }
+renderKillerTheme();
+setInterval(renderKillerTheme,1000);
 function renderKiller(){
   const on=active(), now=Date.now(), w=wita(now);
   document.body.classList.toggle('night',on);
@@ -2848,7 +2850,7 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
     }).catch(()=>{});
   });
 }
-$('btnProfileSave').addEventListener('click',saveProfile);
+$('btnProfileSave')?.addEventListener('click',saveProfile);
 $('btnLoginGoogle').addEventListener('click',signInWithGoogle);
 $('btnLoginSignIn').addEventListener('click',()=>authRequest('signin','login'));
 $('btnLoginSignUp').addEventListener('click',()=>authRequest('signup','login'));
@@ -2863,9 +2865,9 @@ $('killerPanel').addEventListener('click',e=>{
   if(steal)stealWeeklyPoints(steal.dataset.steal,steal);
 });
 $('btnSignOut').addEventListener('click',signOut);
-$('avatarBtn').addEventListener('click',openOnline);
-$('btnLeadRefresh').addEventListener('click',openLead);
-$('btnLandingLead').addEventListener('click',openLead);
+$('avatarBtn')?.addEventListener('click',openOnline);
+$('btnLeadRefresh')?.addEventListener('click',openLead);
+$('btnLandingLead')?.addEventListener('click',openLead);
 document.querySelectorAll('[data-home]').forEach(b=>b.addEventListener('click',()=>showView('home')));
 $('confirmOk').addEventListener('click',()=>settleConfirm(true));
 $('confirmCancel').addEventListener('click',()=>settleConfirm(false));
@@ -2876,9 +2878,9 @@ handleRecoveryHash();
 loadAdminSettings();
 renderLandingAuth();
 startPresenceHeartbeat();
-$('btnSyncUp').addEventListener('click',()=>syncUp(true));
-$('btnReplay').addEventListener('click',replaySession);
-$('btnInstall').addEventListener('click',installApp);
+$('btnSyncUp')?.addEventListener('click',()=>syncUp(true));
+$('btnReplay')?.addEventListener('click',replaySession);
+$('btnInstall')?.addEventListener('click',installApp);
 
 /* ---------- Mulai ---------- */
 setupSqlEditor('sql','sqlHighlight','sqlComplete',null);
