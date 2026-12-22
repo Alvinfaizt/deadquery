@@ -1979,7 +1979,7 @@ $('paneDash').addEventListener('click',e=>{
     }
     const W=document.documentElement.clientWidth,H=window.innerHeight;
     const others=eyes.filter(o=>o!==e&&o.classList.contains('on')).map(o=>[parseFloat(o.style.left),parseFloat(o.style.top)]);
-    const blocks=[...document.querySelectorAll('#wall .wtext span,.lbrand,.lnav .homectl,.lhero h2,.lhero p,.lcta,.lfile h3,.lfile pre,.lfile .bh,.lsec h2,.lsec p,.lstep h3,.lstep,.lcase,.lnote,.lfile,.sitefoot')].map(n=>n.getBoundingClientRect());
+    const blocks=[...document.querySelectorAll('#wall .wtext span,.lbrand,.lnav .homectl,.lhero h2,.lhero p,.lcta,.lfile h3,.lfile pre,.lfile .bh,.lsec h2,.lsec p,.lstep h3,.lstep,.dash-ranking,.lnote,.lfile,.sitefoot')].map(n=>n.getBoundingClientRect());
     let best=null,score=-1;
     for(let k=0;k<200;k++){
       const x=14+Math.random()*(W-70),y=16+Math.random()*(H-44);
@@ -2027,7 +2027,7 @@ $('paneDash').addEventListener('click',e=>{
     const b=document.querySelector('.lfile .box').getBoundingClientRect();
     T[0].style.left=T[1].style.left=(b.left+b.width/2)+'px';
     T[1].style.top=(b.bottom+16)+'px';
-    const last=document.querySelector('.lcase').getBoundingClientRect().bottom,foot=document.querySelector('.sitefoot').getBoundingClientRect().top;
+    const rank=document.querySelector('.dash-ranking'),last=rank?rank.getBoundingClientRect().bottom:document.documentElement.scrollHeight,foot=document.querySelector('.sitefoot').getBoundingClientRect().top;
     T[2].style.top=(last+foot)/2+'px';
   }
   stage();window.addEventListener('scroll',stage,{passive:true});window.addEventListener('resize',stage);L.addEventListener('pointerenter',stage);
@@ -2051,8 +2051,8 @@ function enterGame(){
 $('lStart').addEventListener('click',enterGame);
 $('lMasuk').addEventListener('click',()=>{if(typeof onlineUser==='function'&&onlineUser())enterGame();else showView('login');});
 $('btnWarnGo').addEventListener('click',()=>{S.warnSeen=true;save();closeModals();showView('home');});
-$('lMap').addEventListener('click',openBoard);
-$('lPeta').addEventListener('click',openBoard);
+$('lMap').addEventListener('click',openLead);
+$('lPeta').addEventListener('click',openLead);
 $('qvBack').addEventListener('click',()=>showView('home'));
 $('bvBack').addEventListener('click',()=>showView('home'));
 $('qvMap').addEventListener('click',()=>{setMode('map');showView('home');});
