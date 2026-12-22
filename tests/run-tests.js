@@ -376,7 +376,7 @@ test('ikon PWA adalah PNG dengan ukuran benar', () => {
 });
 test('service worker menyimpan app shell dan melewati API Supabase', () => {
   const sw = readFile('sw.js');
-  ['deadquery-v8', './index.html', './style.css', './script.js', 'manifest.webmanifest',
+  ['deadquery-v9', './index.html', './style.css', './script.js', 'manifest.webmanifest',
    'supabase.co', "req.mode === 'navigate'", 'skipWaiting', 'clients.claim']
     .forEach(text => assert.ok(sw.includes(text), text + ' hilang dari sw.js'));
   assert.ok(js.includes("navigator.serviceWorker.register('sw.js')"));
@@ -519,7 +519,7 @@ test('tema killer aktif dan halaman login CCTV', () => {
   assert.ok(!html.includes('Crimson') && !html.includes('Unismuh') && !html.includes('SSO'), 'merek referensi tidak boleh ikut');
   assert.ok(css.includes('.login-grid') && css.includes('#btnLoginGoogle'));
   const sw = readFile('sw.js');
-  assert.ok(sw.includes('deadquery-v8'), 'versi cache sw.js belum naik');
+  assert.ok(sw.includes('deadquery-v9'), 'versi cache sw.js belum naik');
 });
 
 
@@ -544,9 +544,9 @@ test('pengaturan dan mode uji coba khusus admin', () => {
   ['admin_emails','app_settings','public.is_admin()','app_settings_update_admin','revoke all on public.admin_emails']
     .forEach(text => assert.ok(admin.includes(text), text + ' hilang dari schema-admin.sql'));
   assert.ok(readFile('README-online.md').includes('Pengaturan khusus admin'));
-  assert.ok(html.includes('id="btnLogout"') && html.includes('>Log out</button>'), 'tombol Log out hilang');
-  assert.ok(js.includes("$('btnLogout').addEventListener('click',signOut)"), 'tombol Log out belum terhubung');
-  assert.ok(js.includes("window.confirm('Log out dari DeadQuery?"), 'log out harus meminta konfirmasi');
+  assert.ok(html.includes('id="avatarBtn"') && html.includes('id="btnSignOut"') && html.includes('Keluar'), 'profil bulat/tombol Keluar hilang');
+  assert.ok(!html.includes('id="btnLogout"'), 'tombol keluar tidak boleh lagi di header');
+  assert.ok(js.includes("closeModals();showView('login');"), 'Keluar harus langsung ke halaman login');
 });
 
 
@@ -560,6 +560,19 @@ test('ruang investigasi ringkas, login minimalis, lonceng dan jumpscare', () => 
     .forEach(text => assert.ok(js.includes(text), text + ' hilang'));
   assert.ok(css.includes('grid-template-columns:repeat(5,minmax(0,1fr))'), 'arsip harus satu baris lima tombol');
   assert.ok(css.includes('#btnLoginGoogle{padding:11px 14px'), 'tombol login belum minimalis');
+});
+
+
+test('username wajib dan leaderboard polaroid', () => {
+  ['mUsername', 'usernameInput', 'btnUsernameSave', 'avatarBtn', 'profileAvatar', 'btnLeadRefresh']
+    .forEach(id => assert.ok(html.includes('id="' + id + '"'), id + ' hilang'));
+  assert.ok(!html.includes('brandSub'), 'teks Kamu/email di header harus dihapus');
+  ['function validUsername', 'function ensureUsername', 'function claimUsername', 'claim_username',
+   'Tiga detektif teratas', 'Skor komposit', 'data-lead-filter', 'leadSearch', 'polaroid']
+    .forEach(text => assert.ok(js.includes(text) || css.includes(text), text + ' hilang'));
+  const usernameSql = readFile('supabase/schema-username.sql');
+  assert.ok(usernameSql.includes('profiles_username_unique_idx'));
+  assert.ok(usernameSql.includes('public.claim_username'));
 });
 
 console.log('\nSemua ' + passed + ' tes lulus.');

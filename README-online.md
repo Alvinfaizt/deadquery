@@ -214,3 +214,14 @@ disimpan di tabel `app_settings` dan berlaku global untuk semua player.
 Hanya admin yang dapat mengubahnya karena policy update memeriksa
 `public.is_admin()`. **Mode uji coba** hanya tersedia untuk akun admin
 di perangkat admin dan tidak mengaktifkan Sang Pengintai untuk player lain.
+
+
+## Username leaderboard
+
+Setelah login pertama, player wajib membuat username unik. Username itu
+dipakai sebagai nama detektif di leaderboard, sertifikat, dan koran quest.
+
+Jalankan `supabase/schema-username.sql` sekali di SQL Editor Supabase agar
+username benar-benar unik di server lewat fungsi `claim_username`.
+Tanpa file itu game memakai pemeriksaan cadangan dari nama yang sudah
+tampil di leaderboard.

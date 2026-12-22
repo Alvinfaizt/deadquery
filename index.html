@@ -45,14 +45,13 @@
   <header class="top" id="topbar" hidden>
     <div class="brand">
       <h1>Dead<span>Query</span></h1>
-      <p id="brandSub">Detektif SQL</p>
     </div>
     <div class="tools">
       <button class="btn iconbtn" id="btnSoundTest" type="button" aria-label="Tes suara lonceng" title="Tes suara lonceng">&#128266;</button>
       <button class="btn role-pill" id="rolePill" type="button" title="Buka profil dan status akun">Detektif</button>
       <button class="btn" id="btnSet" type="button" hidden>Pengaturan Admin</button>
       <button class="btn" id="btnExit" type="button">Beranda</button>
-      <button class="btn" id="btnLogout" type="button" hidden>Log out</button>
+      <button class="avatar-btn" id="avatarBtn" type="button" hidden aria-label="Buka profil" title="Profil">DQ</button>
     </div>
   </header>
 
@@ -411,7 +410,27 @@
   </div>
 </div>
 
-<div class="modal" id="mLead" hidden><div class="box" role="dialog" aria-modal="true" aria-label="Leaderboard"><div class="boxhead"><h2>Leaderboard</h2><button class="btn small" type="button" data-close>Tutup</button></div><div id="leadBody"></div></div></div>
+<div class="modal" id="mLead" hidden role="dialog" aria-modal="true" aria-label="Leaderboard">
+  <div class="box wide leaderboard-box">
+    <div class="lead-head">
+      <div><p class="label">Papan peringkat</p><h2>Leaderboard</h2><p class="note">Lihat perkembangan investigasi berdasarkan hasil belajar. Gunakan filter untuk menelusuri peringkat.</p></div>
+      <div class="lead-head-actions"><button class="btn small" type="button" id="btnLeadRefresh">&#8635; Perbarui</button><button class="btn small" type="button" data-close>Tutup</button></div>
+    </div>
+    <div id="leadBody"></div>
+  </div>
+</div>
+
+<div class="modal" id="mUsername" hidden role="dialog" aria-modal="true" aria-label="Buat username">
+  <div class="box username-box">
+    <p class="label">Profil detektif</p>
+    <h2>Buat username</h2>
+    <p class="note" style="margin:8px 0 16px">Username ini yang akan dipajang di leaderboard. Pakai 3–24 karakter: huruf, angka, titik, atau garis bawah.</p>
+    <label class="label" for="usernameInput">Username</label>
+    <input id="usernameInput" class="search-input" type="text" maxlength="24" placeholder="misalnya escape_sql" autocomplete="username">
+    <p class="note" id="usernameStatus" role="status" aria-live="polite"></p>
+    <div class="runrow" style="justify-content:flex-end"><button class="btn primary" type="button" id="btnUsernameSave">Simpan username</button></div>
+  </div>
+</div>
 <div class="modal" id="mNotes" hidden role="dialog" aria-modal="true" aria-label="Catatan investigasi">
   <div class="box wide">
     <div class="boxhead"><h2>Catatan investigasi</h2><button class="btn small" type="button" data-close>Tutup</button></div>
@@ -449,12 +468,17 @@
 <div class="modal" id="mOnline" hidden role="dialog" aria-modal="true" aria-label="Profil detektif dan fitur online">
   <div class="box wide">
     <div class="boxhead"><h2>Profil &amp; Online</h2><button class="btn small" type="button" data-close>Tutup</button></div>
+    <div class="profile-summary">
+      <div class="profile-avatar" id="profileAvatar">DQ</div>
+      <div class="profile-summary-text"><b id="profileUsername">Detektif</b><span id="profileRole">Detektif</span></div>
+      <button class="btn btn-exit" type="button" id="btnSignOut"><span aria-hidden="true">&#8618;</span> Keluar</button>
+    </div>
     <p class="note" id="onlineStatus" role="status" aria-live="polite"></p>
 
     <p class="label" style="margin-top:16px">Profil detektif</p>
     <div class="online-grid">
-      <label>Nama detektif
-        <input id="profileName" class="search-input" type="text" maxlength="40" placeholder="Misalnya Detektif Escape" autocomplete="nickname">
+      <label>Username detektif
+        <input id="profileName" class="search-input" type="text" maxlength="40" placeholder="misalnya escape_sql" autocomplete="nickname">
       </label>
       <label>Lencana profil
         <select id="profileBadge" class="search-input">
@@ -492,7 +516,6 @@
       <button class="btn primary" type="button" id="btnGoogle">Masuk dengan Google</button>
       <button class="btn" type="button" id="btnSignIn">Masuk</button>
       <button class="btn" type="button" id="btnSignUp">Daftar</button>
-      <button class="btn" type="button" id="btnSignOut">Log out</button>
       <button class="btn" type="button" id="btnRecover">Lupa kata sandi</button>
     </div>
     <div id="resetPasswordBox" hidden>

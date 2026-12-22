@@ -731,3 +731,55 @@ body.killer-calm .kfx-rec i,body.killer-calm .kfx-eyes{animation:none}
   .tools .btn{padding:6px 9px;font-size:.82rem}
   .login-card{padding:24px 20px}
 }
+
+/* Tombol selaras + profil bulat + leaderboard polaroid */
+.btn{min-height:38px;display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:9px;line-height:1.15;text-align:center}
+.btn.small{min-height:32px}
+.tabs button{min-height:32px}
+.avatar-btn,.profile-avatar{border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:linear-gradient(145deg,#7a1020,#d90429);border:2px solid rgba(255,255,255,.28);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.avatar-btn{width:40px;height:40px;flex:none;font-size:.82rem}
+.avatar-btn:hover{border-color:#fff}
+.profile-summary{display:flex;align-items:center;gap:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel2);padding:14px;margin-bottom:14px}
+.profile-avatar{width:56px;height:56px;font-size:1rem;flex:none}
+.profile-summary-text{display:grid;gap:2px;min-width:0;flex:1}
+.profile-summary-text b{font-size:1.05rem;overflow-wrap:anywhere}
+.profile-summary-text span{color:var(--mute);font-size:.85rem}
+.btn-exit{margin-left:auto;background:#17171f}
+.username-box{width:min(460px,100%)!important}
+.leaderboard-box{width:min(1080px,100%)!important}
+.lead-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:16px}
+.lead-head h2{font:700 clamp(1.7rem,4vw,2.4rem)/1.1 var(--f-body)}
+.lead-head-actions{display:flex;gap:8px;flex:none}
+.lead-own{display:grid;grid-template-columns:1.4fr repeat(4,1fr);gap:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);padding:16px;margin-bottom:14px}
+.lead-own small{display:block;color:var(--mute);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase}
+.lead-own b{display:block;font-size:1.25rem;margin-top:4px}
+.lead-filters{border:1px solid var(--line);border-radius:12px;background:var(--panel2);padding:14px;margin-bottom:14px}
+.lead-filter-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.lead-filter-row .btn{min-height:34px;padding:7px 14px}
+.lead-filter-row .btn[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+.lead-search{margin:0!important}
+.lead-top3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:18px 4px 22px}
+.polaroid{background:#f4efe6;color:#211d1a;padding:12px 12px 16px;box-shadow:0 16px 34px rgba(0,0,0,.45);transform:rotate(-1.2deg)}
+.polaroid:nth-child(2){transform:rotate(.6deg) translateY(8px)}
+.polaroid:nth-child(3){transform:rotate(1.1deg)}
+.polaroid-photo{aspect-ratio:1.25;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#3a332d,#171310 72%);color:#f4efe6;font:700 clamp(2rem,6vw,3.4rem) Georgia,serif;letter-spacing:.08em}
+.polaroid figcaption{padding-top:12px}
+.polaroid small{display:block;color:#8a1c2c;font:700 .72rem var(--f-mono);letter-spacing:.08em}
+.polaroid b{display:block;margin:3px 0;overflow-wrap:anywhere}
+.polaroid span{color:#665d55;font-size:.82rem}
+.lead-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.lead-table{width:100%;border-collapse:collapse;min-width:760px}
+.lead-table th,.lead-table td{padding:13px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.lead-table th{color:var(--mute);font-size:.78rem;background:var(--panel2)}
+.lead-table tr.cur td{background:var(--red-soft)}
+.lead-rank{font-weight:800}
+.lead-role{display:block;color:var(--red);font:700 .68rem var(--f-mono);letter-spacing:.1em;margin-top:2px}
+.lead-grade{display:inline-grid;place-items:center;width:28px;height:28px;border:1px solid var(--line);border-radius:7px;background:var(--panel2);font-weight:700}
+.lead-detail td{background:rgba(255,255,255,.025);color:var(--mute)}
+@media(max-width:760px){
+  .lead-own{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .lead-top3{grid-template-columns:minmax(0,1fr);max-width:360px;margin-inline:auto}
+  .lead-head{flex-direction:column}
+  .profile-summary{align-items:flex-start;flex-wrap:wrap}
+  .btn-exit{margin-left:70px}
+}

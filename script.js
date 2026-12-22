@@ -382,7 +382,9 @@ function thump(){
 function totalPoints(){return Object.values(S.solved).reduce((a,b)=>a+b.pts,0);}
 function solvedCount(){return Object.keys(S.solved).length;}
 function hintsLeft(){const k=dayKey(Date.now());if(S.hintDay.k!==k)S.hintDay={k,n:0};return DAILY-S.hintDay.n;}
-function detectiveName(){return (S.profile&&S.profile.name.trim())||'Kamu';}
+function validUsername(name){return /^[A-Za-z0-9_.]{3,24}$/.test(String(name||'').trim())&&!['kamu','detektif','admin','deadquery'].includes(String(name||'').trim().toLowerCase());}
+function detectiveName(){return validUsername(S.profile&&S.profile.name)?S.profile.name.trim():'Detektif';}
+function initials(name){const parts=String(name||'DQ').replace(/[^A-Za-z0-9 ]/g,' ').trim().split(/\s+/).filter(Boolean);return ((parts[0]||'D')[0]+((parts[1]||parts[0]||'Q')[parts[1]?0:1]||'Q')).toUpperCase();}
 function detectiveLabel(){return detectiveName()+' ('+rankName()+')';}
 function rankName(){let r=RANKS[0][1];RANKS.forEach(x=>{if(solvedCount()>=x[0])r=x[1];});return r;}
 
@@ -393,8 +395,11 @@ function renderRoleStatus(){
   pill.textContent=IS_ADMIN?'Admin':(killerActive?'Killer':'Detektif');
   pill.className='btn role-pill'+(IS_ADMIN?' admin':(killerActive?' killer':''));
   pill.title=IS_ADMIN?'Admin/pemilik situs · buka profil':(killer?(killerActive?'Killer Mingguan aktif sampai 05.00 WITA · buka profil':'Killer minggu ini, sekarang detektif biasa · buka profil'):'Detektif · buka profil');
-  const sub=$('brandSub');
-  if(sub)sub.textContent=detectiveName()+(typeof onlineUser==='function'&&onlineUser()&&onlineUser().email?' · '+onlineUser().email:' · '+rankName());
+  const avatar=$('avatarBtn');
+  if(avatar){avatar.textContent=initials(detectiveName());avatar.hidden=!(typeof onlineUser==='function'&&onlineUser());}
+  const pAvatar=$('profileAvatar');if(pAvatar)pAvatar.textContent=initials(detectiveName());
+  const pName=$('profileUsername');if(pName)pName.textContent=detectiveName();
+  const pRole=$('profileRole');if(pRole)pRole.textContent=pill.textContent+' · '+rankName();
 }
 function renderStats(){
   $('stats').innerHTML=
@@ -1997,8 +2002,12 @@ $('paneDash').addEventListener('click',e=>{
 })();
 $('btnExit').addEventListener('click',()=>showView('landing'));
 function enterGame(){
-  /* Pemain wajib login dulu: belum masuk -> langsung ke login Google. */
+  /* Pemain wajib login dulu: belum masuk -> langsung ke login. */
   if(typeof onlineConfigured==='function'&&onlineConfigured()&&!onlineUser()){showView('login');return;}
+  if(typeof onlineUser==='function'&&onlineUser()&&!validUsername(S.profile.name)){
+    ensureUsername().then(ok=>{if(ok)enterGame();});
+    return;
+  }
   if(!S.warnSeen){openModal('mWarn');return;}
   showView('home');
 }
@@ -2014,7 +2023,7 @@ $('bvBack').addEventListener('click',()=>showView('home'));
 $('qvMap').addEventListener('click',()=>{setMode('map');showView('home');});
 
 /* ---------- Modal, mode, schema ---------- */
-const MODALS=['mSchema','mSet','mIntro','mDone','mNews','mNewsLock','mNav','mNotes','mClue','mLead','mWarn','mCert','mGlossary','mHistory','mOnline','mAchievement','mBestiary'];
+const MODALS=['mSchema','mSet','mIntro','mDone','mNews','mNewsLock','mNav','mNotes','mClue','mLead','mWarn','mCert','mGlossary','mHistory','mOnline','mAchievement','mBestiary','mUsername'];
 let lastFocused=null;
 const FOCUSABLE='button:not([disabled]),input:not([disabled]),textarea:not([disabled]),a[href],[tabindex]:not([tabindex="-1"])';
 function focusablesIn(el){return [...el.querySelectorAll(FOCUSABLE)].filter(n=>n.getClientRects().length>0);}
@@ -2149,8 +2158,8 @@ $('btnSet').addEventListener('click',()=>{if(!IS_ADMIN)return;syncSettings();ope
 $('tabMap').addEventListener('click',()=>setMode('map'));
 $('tabDash').addEventListener('click',()=>setMode('dash'));
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',closeModals));
-MODALS.forEach(id=>$(id).addEventListener('click',e=>{if(e.target.id!==id)return;if(id==='mDone')closeDone(false);else closeModals();}));
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('mDone').hidden)closeDone(false);else closeModals();});
+MODALS.forEach(id=>$(id).addEventListener('click',e=>{if(e.target.id!==id||id==='mUsername')return;if(id==='mDone')closeDone(false);else closeModals();}));
+document.addEventListener('keydown',e=>{if(e.key!=='Escape'||!$('mUsername').hidden)return;if(!$('mDone').hidden)closeDone(false);else closeModals();});
 $('optEnabled').addEventListener('change',e=>{if(!IS_ADMIN){syncSettings();return;}GLOBAL_SETTINGS.enabled=e.target.checked;applyGlobalSettings();saveGlobalSettings();});
 $('optSound').addEventListener('change',e=>{if(!IS_ADMIN){syncSettings();return;}GLOBAL_SETTINGS.sound=e.target.checked;applyGlobalSettings();saveGlobalSettings();if(S.sound)thump();});
 $('optTest').addEventListener('change',e=>{if(!IS_ADMIN){S.test=false;syncSettings();return;}S.test=e.target.checked;if(!S.test&&!inWindow(Date.now())){S.meter=0;S.lockUntil=0;whisperText='';}save();tick();renderAll();if(S.test&&S.enabled)whisper('Mode uji coba menyala. Aku terbangun lebih awal.');});
@@ -2204,7 +2213,7 @@ function renderOnline(){
   $('onlineKey').value=onlineConfig.key||'';
   $('autoSync').checked=!!S.autoSync;
   $('btnSignOut').disabled=!onlineUser();
-  const logoutBtn=$('btnLogout');if(logoutBtn)logoutBtn.hidden=!onlineUser();
+  renderRoleStatus();
   $('btnSyncUp').disabled=!onlineUser();
   $('btnSyncDown').disabled=!onlineUser();
   $('btnInstall').disabled=false;
@@ -2219,8 +2228,18 @@ function renderOnline(){
   renderLandingAuth();
 }
 function openOnline(){renderOnline();openModal('mOnline');refreshWeeklyKiller();}
-function saveProfile(){
-  S.profile={name:$('profileName').value.trim().slice(0,40),badge:$('profileBadge').value};
+async function saveProfile(){
+  const name=$('profileName').value.trim();
+  if(onlineUser()&&name!==S.profile.name){
+    const ok=await claimUsername(name,'onlineStatus');
+    if(!ok)return;
+  }else if(name&&!validUsername(name)){
+    setOnlineStatus('Username harus 3–24 karakter: huruf, angka, titik, atau garis bawah.');
+    return;
+  }else{
+    S.profile={name:name,badge:$('profileBadge').value};
+  }
+  S.profile.badge=$('profileBadge').value;
   save();renderAll();renderOnline();
   showToast('Profil detektif','Profil tersimpan',detectiveLabel()+' akan tampil di sertifikat dan leaderboard.');
   scheduleAutoSync();
@@ -2311,6 +2330,77 @@ function storeSession(data){
   }
   return false;
 }
+function usernameSuggestion(){
+  const user=onlineUser()||{};
+  const meta=user.user_metadata||{};
+  const raw=meta.full_name||meta.name||String(user.email||'').split('@')[0]||'';
+  let name=String(raw).normalize('NFKD').replace(/[^A-Za-z0-9_.]+/g,'_').replace(/^_+|_+$/g,'').slice(0,24);
+  if(name.length<3)name=(name+'_sql').slice(0,24);
+  return validUsername(name)?name:'detektif_sql';
+}
+function openUsername(){
+  const input=$('usernameInput');
+  if(input&&!input.value)input.value=usernameSuggestion();
+  $('usernameStatus').textContent='';
+  openModal('mUsername');
+  setTimeout(()=>{if(input){input.focus();input.select();}},50);
+}
+async function ensureUsername(){
+  if(!onlineUser())return false;
+  if(validUsername(S.profile.name))return true;
+  try{
+    const rows=await supabaseFetch('/rest/v1/profiles?select=detective_name,username,badge&id=eq.'+encodeURIComponent(onlineUser().id));
+    const row=rows&&rows[0];
+    const name=row&&(row.username||row.detective_name);
+    if(validUsername(name)){
+      S.profile={name:name.trim(),badge:(row&&row.badge)||S.profile.badge||'Q'};
+      save();renderAll();renderOnline();
+      return true;
+    }
+  }catch(e){/* kolom username mungkin belum ada; modal tetap dibuka */}
+  openUsername();
+  return false;
+}
+async function claimUsername(name,statusId){
+  const username=String(name||'').trim();
+  const setStatus=t=>{const el=$(statusId||'usernameStatus');if(el)el.textContent=t;};
+  if(!validUsername(username)){
+    setStatus('Username harus 3–24 karakter: huruf, angka, titik, atau garis bawah. Nama “Kamu”, “Detektif”, dan “Admin” tidak bisa dipakai.');
+    return false;
+  }
+  if(!onlineUser()){setStatus('Login terlebih dahulu untuk membuat username.');return false;}
+  setStatus('Memeriksa username...');
+  try{
+    await supabaseRpc('claim_username',{p_username:username});
+  }catch(e){
+    if(/claim_username|schema cache|PGRST202|Could not find the function/i.test(e.message||'')){
+      /* Cadangan sebelum schema-username.sql dijalankan: cek nama publik
+         yang sudah tampil di leaderboard, lalu simpan profil sendiri. */
+      try{
+        const rows=await supabaseFetch('/rest/v1/scores?select=user_id,detective_name&limit=100');
+        if((rows||[]).some(r=>r.user_id!==onlineUser().id&&String(r.detective_name||'').toLowerCase()===username.toLowerCase())){
+          setStatus('Username sudah dipakai player lain. Pilih username lain.');
+          return false;
+        }
+        await supabaseFetch('/rest/v1/profiles?on_conflict=id',{
+          method:'POST',
+          headers:{'Prefer':'resolution=merge-duplicates,return=minimal'},
+          body:JSON.stringify({id:onlineUser().id,detective_name:username,badge:S.profile.badge,updated_at:new Date().toISOString()})
+        });
+      }catch(fallbackError){
+        setStatus('Gagal menyimpan username: '+fallbackError.message);
+        return false;
+      }
+    }else{
+      setStatus(e.message||'Username tidak bisa dipakai.');
+      return false;
+    }
+  }
+  S.profile.name=username;
+  save();renderAll();renderOnline();
+  setStatus('Username tersimpan.');
+  return true;
+}
 async function authRequest(mode,src){
   const p=src==='login'?'login':'online';
   const email=$(p+'Email').value.trim(),password=$(p+'Password').value;
@@ -2326,10 +2416,13 @@ async function authRequest(mode,src){
     if(storeSession(data)){
       $(p+'Password').value='';
       renderOnline();await loadAdminSettings();
-      if(src==='login')enterGame();
       startPresenceHeartbeat();refreshWeeklyKiller();
-      setOnlineStatus('Berhasil masuk sebagai '+email+'. Memeriksa progres cloud...');
-      await afterSignIn();
+      const hasUsername=await ensureUsername();
+      if(hasUsername){
+        if(src==='login')enterGame();
+        setOnlineStatus('Berhasil masuk. Memeriksa progres cloud...');
+        await afterSignIn();
+      }
     }else{
       setOnlineStatus('Pendaftaran diterima. Periksa email untuk konfirmasi, lalu kembali dan tekan Masuk.');
     }
@@ -2341,6 +2434,7 @@ async function authRequest(mode,src){
   }
 }
 async function afterSignIn(){
+  if(!(await ensureUsername()))return;
   try{
     const rows=await supabaseFetch('/rest/v1/progress?select=updated_at,points,quests_solved&user_id=eq.'+encodeURIComponent(onlineUser().id));
     if(rows&&rows.length){
@@ -2357,16 +2451,15 @@ async function afterSignIn(){
   }
 }
 async function signOut(){
-  if(!onlineUser())return;
-  if(!window.confirm('Log out dari DeadQuery? Progres lokal tetap aman di perangkat ini.'))return;
+  if(!onlineUser()){showView('login');return;}
   try{await syncUp(false);}catch(e){}
   try{if(onlineConfigured()&&onlineSession)await supabaseFetch('/auth/v1/logout',{method:'POST',body:'{}'});}catch(e){}
   onlineSession=null;IS_ADMIN=false;S.test=false;weeklyKillerStatus=null;
   stopPresenceHeartbeat();
   try{localStorage.removeItem(ONLINE_SESSION_KEY);}catch(e){}
   renderOnline();renderSettingsAccess();refreshWeeklyKiller();loadAdminSettings();
-  setOnlineStatus('Kamu sudah keluar. Progres lokal di perangkat ini tetap aman.');
-  closeModals();showView('landing');
+  closeModals();showView('login');
+  setOnlineStatus('Kamu sudah keluar. Login lagi untuk melanjutkan investigasi.');
 }
 async function recoverPassword(src){
   const email=$(src==='login'?'loginEmail':'onlineEmail').value.trim();
@@ -2407,8 +2500,10 @@ async function completeOAuthSignIn(){
   renderOnline();await loadAdminSettings();
   if(onlineUser()){
     startPresenceHeartbeat();refreshWeeklyKiller();
-    setOnlineStatus('Berhasil masuk sebagai '+(onlineUser().email||'pengguna Google')+'. Memeriksa progres cloud...');
-    await afterSignIn();
+    if(await ensureUsername()){
+      setOnlineStatus('Berhasil masuk. Memeriksa progres cloud...');
+      await afterSignIn();
+    }
   }else{
     setOnlineStatus('Masuk dengan Google belum selesai. Coba lagi dari tombol Masuk dengan Google.');
   }
@@ -2445,6 +2540,7 @@ function scorePayload(pointsAdjustment){
 }
 async function syncUp(manual){
   if(!onlineUser()){if(manual)setSyncStatus('Masuk terlebih dahulu untuk mengunggah progres.');return;}
+  if(!validUsername(S.profile.name)){openUsername();return;}
   if(syncing)return;
   syncing=true;setSyncStatus('Mengunggah progres ke cloud...');
   try{
@@ -2517,38 +2613,81 @@ function scheduleAutoSync(){
   clearTimeout(syncTimer);
   syncTimer=setTimeout(()=>{syncUp(false);},2500);
 }
+let leadRows=[],leadFilter='all',leadSearch='';
+function leadComposite(r){
+  const effective=(r.points||0)+(r.points_adjustment||0);
+  return Math.round(((effective/3550)*70+((r.accusation_score||0)/100)*20+((r.clean_quests||0)/16)*10)*10)/10;
+}
+function leadGrade(score){return score>=85?'A':score>=70?'B':score>=55?'C':score>=40?'D':'E';}
+function leadName(r){return validUsername(r.detective_name)?r.detective_name:'Detektif';}
+function renderLead(){
+  const now=Date.now();
+  const days=leadFilter==='week'?7:leadFilter==='month'?30:0;
+  let rows=leadRows.filter(r=>!days||(r.updated_at&&now-new Date(r.updated_at).getTime()<=days*864e5));
+  const allRanked=[...rows].sort((a,b)=>leadComposite(b)-leadComposite(a)||((b.points||0)+(b.points_adjustment||0))-((a.points||0)+(a.points_adjustment||0)));
+  const me=onlineUser()&&onlineUser().id;
+  const myIndex=allRanked.findIndex(r=>r.user_id===me);
+  const mine=myIndex>=0?allRanked[myIndex]:{detective_name:detectiveName(),points:totalPoints(),points_adjustment:0,accusation_score:S.accusation?S.accusation.score:0,quests_solved:solvedCount(),clean_quests:cleanCount()};
+  const myScore=leadComposite(mine);
+  if(leadSearch)rows=allRanked.filter(r=>leadName(r).toLowerCase().includes(leadSearch));
+  else rows=allRanked;
+  const top=allRanked.slice(0,3);
+  const topHtml=top.length?'<h3 style="margin:4px 0 0">Tiga detektif teratas</h3><div class="lead-top3">'+top.map((r,i)=>
+    '<figure class="polaroid"><div class="polaroid-photo">'+esc(initials(leadName(r)))+'</div><figcaption><small>#'+(i+1)+' · DETEKTIF</small><b>'+esc(leadName(r))+'</b><span>'+((r.points||0)+(r.points_adjustment||0))+' poin · '+r.quests_solved+' quest · nilai '+leadGrade(leadComposite(r))+'</span></figcaption></figure>'
+  ).join('')+'</div>':'';
+  const tableRows=rows.map(r=>{
+    const rank=allRanked.indexOf(r)+1,score=leadComposite(r),effective=(r.points||0)+(r.points_adjustment||0);
+    return '<tr'+(r.user_id===me?' class="cur"':'')+'><td class="lead-rank">#'+rank+'<span class="lead-role">DETEKTIF</span></td><td><b>'+esc(leadName(r))+'</b>'+(r.user_id===me?' <span class="note">(kamu)</span>':'')+'</td><td>'+r.quests_solved+' / '+QUESTS.length+'</td><td>'+effective+'</td><td><span class="lead-grade">'+leadGrade(score)+'</span></td><td>'+score.toFixed(1)+'</td><td><button class="btn small" type="button" data-lead-detail="'+esc(r.user_id)+'" aria-label="Detail '+esc(leadName(r))+'">&#8964;</button></td></tr>'+
+      '<tr class="lead-detail" id="leadDetail-'+esc(r.user_id)+'" hidden><td colspan="7">Quest bersih: '+(r.clean_quests||0)+' · Skor deduksi: '+(r.accusation_score?r.accusation_score+'/100':'belum ada')+' · Terakhir sinkron: '+(r.updated_at?new Date(r.updated_at).toLocaleString('id-ID'):'-')+'</td></tr>';
+  }).join('');
+  $('leadBody').innerHTML=
+    '<section class="lead-own"><div><small>'+esc(detectiveName())+' · '+(leadFilter==='week'?'Minggu Ini':leadFilter==='month'?'Bulan Ini':'Semua Waktu')+'</small><b>'+esc(rankName())+'</b></div>'+
+    '<div><small>Peringkat</small><b>'+(myIndex>=0?'#'+(myIndex+1):'-')+'</b></div>'+
+    '<div><small>Quest selesai</small><b>'+mine.quests_solved+'</b></div>'+
+    '<div><small>Total poin</small><b>'+((mine.points||0)+(mine.points_adjustment||0))+'</b></div>'+
+    '<div><small>Skor komposit</small><b>'+myScore.toFixed(1)+'</b></div></section>'+
+    '<section class="lead-filters"><div class="lead-filter-row">'+
+      [['all','Semua Waktu'],['week','Minggu Ini'],['month','Bulan Ini']].map(f=>'<button class="btn" type="button" data-lead-filter="'+f[0]+'" aria-pressed="'+(leadFilter===f[0])+'">'+f[1]+'</button>').join('')+
+    '</div><label class="label" for="leadSearch">Cari username</label><input id="leadSearch" class="search-input lead-search" type="search" placeholder="Cari username..." value="'+esc(leadSearch)+'"></section>'+
+    topHtml+
+    (rows.length?'<div class="lead-table-wrap"><table class="lead-table"><thead><tr><th>Peringkat</th><th>Username</th><th>Quest</th><th>Poin</th><th>Grade</th><th>Skor komposit</th><th></th></tr></thead><tbody>'+tableRows+'</tbody></table></div>'
+      :'<p class="note">Belum ada detektif pada filter ini. Selesaikan quest dan sinkronkan progres untuk tampil di leaderboard.</p>')+
+    '<p class="note" style="margin-top:10px">Skor komposit dihitung dari poin efektif, skor deduksi, dan quest bersih. Filter minggu/bulan memakai waktu sinkronisasi terakhir.</p>';
+}
 async function openLead(){
   openModal('mLead');
-  const localRow='<tr><td>1</td><td>'+esc(detectiveLabel())+'</td><td>'+solvedCount()+' / '+QUESTS.length+'</td><td>'+totalPoints()+'</td><td>'+(S.accusation?S.accusation.score+'/100':'-')+'</td></tr>';
-  const table=rows=>'<div class="tablewrap"><table><tr><th>Peringkat</th><th>Detektif</th><th>Quest</th><th>Poin</th><th>Deduksi</th></tr>'+rows+'</table></div>';
+  $('leadBody').innerHTML='<p class="note">Memuat leaderboard online...</p>';
   if(!onlineConfigured()){
-    $('leadBody').innerHTML=table(localRow)+'<p class="note" style="margin-top:10px">Leaderboard antar-pemain belum aktif. Buka Profil &amp; online, ikuti panduan Supabase di README-online.md, lalu masuk untuk tampil di papan peringkat bersama.</p>';
+    leadRows=[];renderLead();
     return;
   }
-  $('leadBody').innerHTML='<p class="note">Memuat leaderboard online...</p>';
   try{
-    let rows;
     try{
-      rows=await supabaseFetch('/rest/v1/scores?select=user_id,detective_name,points,points_adjustment,accusation_score,quests_solved&order=points.desc,accusation_score.desc,quests_solved.desc&limit=50');
+      leadRows=await supabaseFetch('/rest/v1/scores?select=user_id,detective_name,points,points_adjustment,accusation_score,quests_solved,clean_quests,updated_at&limit=100');
     }catch(colErr){
-      if(!/points_adjustment/.test(colErr.message))throw colErr;
-      rows=await supabaseFetch('/rest/v1/scores?select=user_id,detective_name,points,accusation_score,quests_solved&order=points.desc,accusation_score.desc,quests_solved.desc&limit=50');
+      if(!/points_adjustment|clean_quests|updated_at/.test(colErr.message))throw colErr;
+      leadRows=await supabaseFetch('/rest/v1/scores?select=user_id,detective_name,points,accusation_score,quests_solved&limit=100');
     }
-    rows=(rows||[]).map(r=>Object.assign({},r,{effective_points:(r.points||0)+(r.points_adjustment||0)}))
-      .sort((a,b)=>b.effective_points-a.effective_points||(b.accusation_score||0)-(a.accusation_score||0)||(b.quests_solved||0)-(a.quests_solved||0))
-      .slice(0,20);
-    if(!rows||!rows.length){
-      $('leadBody').innerHTML=table(localRow)+'<p class="note" style="margin-top:10px">Belum ada skor online. Masuk lalu unggah progres untuk menjadi detektif pertama di leaderboard.</p>';
-      return;
-    }
-    const me=onlineUser()&&onlineUser().id;
-    $('leadBody').innerHTML=table(rows.map((r,i)=>
-      '<tr'+(r.user_id===me?' class="cur"':'')+'><td>'+(i+1)+'</td><td>'+esc(r.detective_name||'Detektif')+(r.user_id===me?' (kamu)':'')+'</td><td>'+r.quests_solved+' / '+QUESTS.length+'</td><td>'+r.effective_points+'</td><td>'+(r.accusation_score?r.accusation_score+'/100':'-')+'</td></tr>'
-    ).join(''))+'<p class="note" style="margin-top:10px">Leaderboard online dari server Supabase, diurutkan dari poin efektif (poin quest ditambah/dikurangi hasil Killer Mingguan) lalu skor deduksi.</p>';
+    leadRows=leadRows||[];
+    renderLead();
   }catch(e){
-    $('leadBody').innerHTML=table(localRow)+'<p class="note" style="margin-top:10px">Leaderboard online tidak bisa dimuat: '+esc(e.message)+' Menampilkan skor lokal sementara.</p>';
+    leadRows=[];renderLead();
+    $('leadBody').insertAdjacentHTML('afterbegin','<p class="note" style="margin-bottom:10px">Leaderboard online tidak bisa dimuat: '+esc(e.message)+'</p>');
   }
 }
+$('leadBody').addEventListener('click',e=>{
+  const f=e.target.closest('[data-lead-filter]');
+  if(f){leadFilter=f.dataset.leadFilter;renderLead();return;}
+  const d=e.target.closest('[data-lead-detail]');
+  if(d){const row=$('leadDetail-'+d.dataset.leadDetail);if(row)row.hidden=!row.hidden;}
+});
+$('leadBody').addEventListener('input',e=>{
+  if(e.target.id!=='leadSearch')return;
+  leadSearch=e.target.value.trim().toLowerCase();
+  const pos=e.target.selectionStart;
+  renderLead();
+  const input=$('leadSearch');input.focus();input.setSelectionRange(pos,pos);
+});
 /* ---------- Killer Mingguan ----------
    Satu member diundi random tiap minggu menjadi killer. Undangan dikirim
    lewat email oleh pemilik situs; status killer hanya aktif pukul
@@ -2561,7 +2700,6 @@ function renderLandingAuth(){
   const nav=$('lMasuk');
   const user=onlineUser();
   if(nav)nav.textContent=user?'Masuk':'Masuk / Daftar';
-  const logoutBtn=$('btnLogout');if(logoutBtn)logoutBtn.hidden=!user;
   renderRoleStatus();
 }
 async function supabaseRpc(name,args){
@@ -2722,7 +2860,10 @@ $('killerPanel').addEventListener('click',e=>{
 $('btnSignIn').addEventListener('click',()=>authRequest('signin'));
 $('btnSignUp').addEventListener('click',()=>authRequest('signup'));
 $('btnSignOut').addEventListener('click',signOut);
-$('btnLogout').addEventListener('click',signOut);
+$('avatarBtn').addEventListener('click',openOnline);
+$('btnLeadRefresh').addEventListener('click',openLead);
+$('btnUsernameSave').addEventListener('click',async()=>{if(await claimUsername($('usernameInput').value,'usernameStatus')){closeModals();enterGame();await afterSignIn();}});
+$('usernameInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('btnUsernameSave').click();});
 $('btnRecover').addEventListener('click',recoverPassword);
 $('btnResetPassword').addEventListener('click',resetPassword);
 handleRecoveryHash();
