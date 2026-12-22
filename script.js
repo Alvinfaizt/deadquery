@@ -207,13 +207,13 @@ const calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').mat
 
 /* ---------- Status tersimpan ---------- */
 const KEY='detektif-sql-v1';
-function defState(){return{solved:{},attempts:{},hints:{},hintDay:{k:'',n:0},streak:0,best:0,threads:[],enabled:true,sound:true,test:false,meter:0,lockUntil:0,current:1,drafts:{},scare:true,mode:'dash',pos:{room:'hall',x:10,y:6},seen:{},clues:{},notes:{},introSeen:false,newsSeen:false,nightSolved:false,warnSeen:false,generalNote:'',accuseDraft:{main:0,accomplices:[],motive:'',evidence:[]},accusation:null,badgesSeen:[],badgesInit:false,bestResult:null,queryHistory:[],sandboxDraft:'SELECT * FROM artifacts;',profile:{name:'',badge:'Q'},autoSync:true};}
+function defState(){return{solved:{},attempts:{},hints:{},hintDay:{k:'',n:0},streak:0,best:0,threads:[],enabled:true,sound:true,test:false,meter:0,lockUntil:0,current:1,drafts:{},scare:true,mode:'dash',pos:{room:'hall',x:10,y:6},seen:{},clues:{},notes:{},introSeen:false,intro2Seen:false,newsSeen:false,nightSolved:false,warnSeen:false,generalNote:'',accuseDraft:{main:0,accomplices:[],motive:'',evidence:[]},accusation:null,badgesSeen:[],badgesInit:false,bestResult:null,queryHistory:[],sandboxDraft:'SELECT * FROM artifacts;',profile:{name:'',badge:'Q'},autoSync:true};}
 const isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const num=(v,d,min,max)=>{const n=Number(v);return Number.isFinite(n)?Math.max(min,Math.min(max,n)):d;};
 function sanitizeState(input){
   const out=defState();
   if(!isObj(input))return out;
-  ['enabled','sound','test','scare','introSeen','newsSeen','nightSolved','warnSeen','badgesInit','autoSync'].forEach(k=>{if(typeof input[k]==='boolean')out[k]=input[k];});
+  ['enabled','sound','test','scare','introSeen','intro2Seen','newsSeen','nightSolved','warnSeen','badgesInit','autoSync'].forEach(k=>{if(typeof input[k]==='boolean')out[k]=input[k];});
   out.streak=num(input.streak,0,0,9999);out.best=num(input.best,0,0,9999);
   out.meter=num(input.meter,0,0,100);out.lockUntil=num(input.lockUntil,0,0,Number.MAX_SAFE_INTEGER);
   out.current=Math.round(num(input.current,1,1,QUESTS.length));
@@ -980,15 +980,18 @@ function fmtDate(t){const w=wita(t);return w.d+' '+BLN[w.m]+' '+w.y;}
 function showView(v){
   curView=v;
   $('vLand').hidden=v!=='landing';$('vLogin').hidden=v!=='login';$('topbar').hidden=v==='landing'||v==='login';
-  $('vHome').hidden=v!=='home';$('vQuest').hidden=v!=='quest';$('vBoard').hidden=v!=='board';$('vAccuse').hidden=v!=='accuse';$('vSandbox').hidden=v!=='sandbox';
+  $('vHome').hidden=v!=='home';$('vQuest').hidden=v!=='quest';$('vBoard').hidden=v!=='board';
+  $('vAccuse').hidden=v!=='accuse';$('vSandbox').hidden=v!=='sandbox';
+  $('vLead').hidden=v!=='lead';$('vAchievement').hidden=v!=='achievement';
+  $('vBestiary').hidden=v!=='bestiary';$('vCert').hidden=v!=='cert';
   window.scrollTo(0,0);
-  if(v==='home'&&!S.introSeen)openModal('mIntro');
 }
 function openQuest(id){
   if(!avail(id))return;
   selectQuest(id);showView('quest');
+  if(id===1&&!S.introSeen)setTimeout(()=>openModal('mIntro'),80);
+  if(id===9&&!S.intro2Seen)setTimeout(()=>openModal('mIntro2'),80);
 }
-
 /* ---------- Jumpscare ---------- */
 const SCARE_MSGS=['AKU SUDAH DI SINI','JANGAN MENOLEH','KAMU TERLAMBAT','AKU MELIHATMU'];
 let scareLast=0,scareTimer=0;
@@ -1448,6 +1451,20 @@ function badgeStates(){
    {id:'cte',title:'Ahli CTE',desc:'Selesaikan quest terakhir Sesi 2 dengan bersih',on:!!(S.solved[16]&&S.solved[16].clean)}
   ];
 }
+let confirmResolver=null;
+function askConfirm(title,text,okText){
+  return new Promise(resolve=>{
+    confirmResolver=resolve;
+    $('confirmTitle').textContent=title;
+    $('confirmText').textContent=text;
+    $('confirmOk').textContent=okText||'Lanjutkan';
+    openModal('mConfirm');
+  });
+}
+function settleConfirm(value){
+  $('mConfirm').hidden=true;
+  if(confirmResolver){const resolve=confirmResolver;confirmResolver=null;resolve(value);}
+}
 function showToast(label,title,desc){
   bell('alert');
   const wrap=$('toastWrap');if(!wrap)return;
@@ -1641,7 +1658,7 @@ function openCert(){
   $('certStatus').textContent='';
   if(!ready){
     body.innerHTML='<div class="accuse-result"><h3 class="qtitle">Sertifikat belum terbit</h3><p class="story">Selesaikan semua quest lalu kirim Tuduhan Akhir untuk menerbitkan sertifikat hasil investigasimu.</p></div>';
-    openModal('mCert');return;
+    showView('cert');return;
   }
   const a=S.accusation,g=gradeInfo();
   body.innerHTML='<div class="cert"><div class="seal">DQ</div><p class="label">Sertifikat Hasil Investigasi</p>'+
@@ -1653,7 +1670,7 @@ function openCert(){
     '<div class="scorepart"><small>Quest bersih</small><b>'+cleanCount()+' / '+QUESTS.length+'</b><br><span class="note">Benar pertama kali tanpa petunjuk</span></div>'+
     '<div class="scorepart"><small>Benang merah</small><b>'+S.threads.length+' / 4</b><br><span class="note">Sesi 2: '+sessionSolved(2)+'/8 quest</span></div>'+
    '</div><p class="note">Diterbitkan '+fmtDate(a.at)+' · Kasus dan tokoh bersifat fiktif untuk pembelajaran SQL.</p></div>';
-  openModal('mCert');
+  showView('cert');
 }
 async function copyCert(){
   const text=certSummaryText();
@@ -1716,11 +1733,11 @@ $('btnCertCopy').addEventListener('click',copyCert);
 $('btnCertShare').addEventListener('click',shareCert);
 $('btnCertDownload').addEventListener('click',downloadCert);
 
-function replaySession(){
-  if(!window.confirm('Main ulang dari Sesi 1? Progres quest kedua sesi, poin, benang merah, bukti peta, dan Tuduhan Akhir akan diulang dari awal. Catatan, pengaturan, lencana yang pernah terbuka, dan hasil terbaik tetap disimpan.'))return;
+async function replaySession(){
+  if(!(await askConfirm('Main ulang dari Sesi 1?','Progres quest kedua sesi, poin, benang merah, bukti peta, dan Tuduhan Akhir akan diulang dari awal. Catatan, achievement yang pernah terbuka, dan hasil terbaik tetap disimpan.','Main ulang')))return;
   const keep={
     enabled:S.enabled,sound:S.sound,test:S.test,scare:S.scare,mode:S.mode,
-    warnSeen:S.warnSeen,introSeen:S.introSeen,notes:S.notes,generalNote:S.generalNote,
+    warnSeen:S.warnSeen,introSeen:S.introSeen,intro2Seen:S.intro2Seen,notes:S.notes,generalNote:S.generalNote,
     badgesSeen:S.badgesSeen,badgesInit:S.badgesInit,bestResult:S.bestResult,profile:S.profile,autoSync:S.autoSync
   };
   S=Object.assign(defState(),keep);
@@ -1752,6 +1769,11 @@ function renderDash(){
     block(1,'Kasus Ruang Ganti Karang Biru FC')+
     block(2,'Kasus Peta yang Hilang di Museum');
   $('badges').innerHTML=badgeStates().map(b=>'<div class="bd'+(b.on?' on':'')+'"><b>'+esc(b.title)+'</b><small>'+esc(b.desc)+'</small></div>').join('');
+  const earned=badgeStates().filter(b=>b.on).length;
+  $('achievementAvatar').textContent=initials(detectiveName());
+  $('achievementName').textContent=detectiveName();
+  $('achievementSub').textContent=rankName()+' · '+totalPoints()+' poin · '+solvedCount()+'/'+QUESTS.length+' quest selesai';
+  $('achievementCount').textContent=earned+'/'+badgeStates().length;
   const best=$('achievementBest');
   if(best)best.textContent=S.bestResult?('Hasil terbaik: '+S.bestResult.points+' poin · deduksi '+S.bestResult.accusationScore+'/100 · '+S.bestResult.clean+' quest bersih.'):'Selesaikan quest untuk membuka achievement pertamamu.';
   checkBadgeUnlocks();
@@ -1767,7 +1789,7 @@ function openBestiary(){
     ['🏛️','Berkas Museum Karang Biru',S.accusation?'Sesi 2 terbuka: telusuri artefak, pengunjung, akses, dan pinjaman museum.':'Terkunci sampai Tuduhan Akhir Sesi 1 dikirim.']
   ];
   $('bestiaryBody').innerHTML=entries.map((e,i)=>'<article class="beast'+(i===5&&!S.accusation?' locked':'')+'"><div class="beast-icon" aria-hidden="true">'+e[0]+'</div><h3>'+esc(e[1])+'</h3><p>'+esc(e[2])+'</p></article>').join('');
-  openModal('mBestiary');
+  showView('bestiary');
 }
 function openClue(room){
   clueRoom=room;
@@ -1884,6 +1906,7 @@ $('notesBody').addEventListener('input',e=>{
   renderDash();
 });
 $('introGo').addEventListener('click',()=>{S.introSeen=true;save();closeModals();});
+$('intro2Go').addEventListener('click',()=>{S.intro2Seen=true;save();closeModals();});
 $('dtRes').addEventListener('click',()=>doneTab('res'));
 $('dtNote').addEventListener('click',()=>doneTab('note'));
 $('doneSkip').addEventListener('click',()=>closeDone(false));
@@ -1911,7 +1934,7 @@ $('paneDash').addEventListener('click',e=>{
     else if(k==='glossary')openGlossary();
     else if(k==='accuse')openAccuse();
     else if(k==='cert')openCert();
-    else if(k==='achievement'){renderDash();openModal('mAchievement');}
+    else if(k==='achievement'){renderDash();showView('achievement');}
     else if(k==='bestiary')openBestiary();
     else if(k==='replay')replaySession();
     else if(k==='news'){
@@ -2000,7 +2023,6 @@ $('paneDash').addEventListener('click',e=>{
   });
   L.addEventListener('pointerleave',()=>{w.style.setProperty('--mx','-999px');w.style.setProperty('--my','-999px');});
 })();
-$('btnExit').addEventListener('click',()=>showView('landing'));
 function enterGame(){
   /* Pemain wajib login dulu: belum masuk -> langsung ke login. */
   if(typeof onlineConfigured==='function'&&onlineConfigured()&&!onlineUser()){showView('login');return;}
@@ -2016,14 +2038,12 @@ $('lMasuk').addEventListener('click',()=>{if(typeof onlineUser==='function'&&onl
 $('btnWarnGo').addEventListener('click',()=>{S.warnSeen=true;save();closeModals();showView('home');});
 $('lMap').addEventListener('click',openBoard);
 $('lPeta').addEventListener('click',openBoard);
-document.querySelector('#topbar .brand').style.cursor='pointer';
-document.querySelector('#topbar .brand').addEventListener('click',()=>showView('landing'));
 $('qvBack').addEventListener('click',()=>showView('home'));
 $('bvBack').addEventListener('click',()=>showView('home'));
 $('qvMap').addEventListener('click',()=>{setMode('map');showView('home');});
 
 /* ---------- Modal, mode, schema ---------- */
-const MODALS=['mSchema','mSet','mIntro','mDone','mNews','mNewsLock','mNav','mNotes','mClue','mLead','mWarn','mCert','mGlossary','mHistory','mOnline','mAchievement','mBestiary','mUsername'];
+const MODALS=['mSchema','mSet','mIntro','mDone','mNews','mNewsLock','mNav','mNotes','mClue','mWarn','mGlossary','mHistory','mOnline','mIntro2','mConfirm','mUsername'];
 let lastFocused=null;
 const FOCUSABLE='button:not([disabled]),input:not([disabled]),textarea:not([disabled]),a[href],[tabindex]:not([tabindex="-1"])';
 function focusablesIn(el){return [...el.querySelectorAll(FOCUSABLE)].filter(n=>n.getClientRects().length>0);}
@@ -2114,7 +2134,7 @@ async function importProgress(file){
     const next=sanitizeState(payload.state);
     const count=Object.keys(next.solved).length;
     const pts=Object.values(next.solved).reduce((a,b)=>a+b.pts,0);
-    if(!window.confirm('Impor progres dengan '+count+' quest selesai dan '+pts+' poin? Progres saat ini akan ditimpa.')){
+    if(!(await askConfirm('Impor progres?','File berisi '+count+' quest selesai dan '+pts+' poin. Progres saat ini akan ditimpa.','Impor'))){
       transferMsg('Impor dibatalkan.');return;
     }
     S=next;S.enabled=GLOBAL_SETTINGS.enabled;S.sound=GLOBAL_SETTINGS.sound;S.scare=GLOBAL_SETTINGS.scare;if(!IS_ADMIN)S.test=false;
@@ -2208,22 +2228,17 @@ function renderProfileLine(){
 }
 function renderOnline(){
   $('profileName').value=S.profile.name||'';
-  $('profileBadge').value=S.profile.badge||'Q';
-  $('onlineUrl').value=onlineConfig.url||'';
-  $('onlineKey').value=onlineConfig.key||'';
-  $('autoSync').checked=!!S.autoSync;
   $('btnSignOut').disabled=!onlineUser();
-  renderRoleStatus();
   $('btnSyncUp').disabled=!onlineUser();
-  $('btnSyncDown').disabled=!onlineUser();
-  $('btnInstall').disabled=false;
-  setOnlineStatus(
-    (!navigator.onLine?'Kamu sedang offline. Progres tetap tersimpan lokal dan bisa disinkronkan saat online lagi. ':
-    onlineUser()?('Masuk sebagai '+(onlineUser().email||'pengguna terdaftar')+'. '):
-    onlineConfigured()?'Server terkonfigurasi. Masuk atau daftar untuk cloud save dan leaderboard. ':
-    'Mode lokal aktif. Isi konfigurasi Supabase untuk mengaktifkan akun, cloud save, dan leaderboard antar-pemain. ')+
-    (installPrompt?'Aplikasi siap dipasang dari tombol Pasang aplikasi.':'')
-  );
+  const earned=badgeStates().filter(b=>b.on);
+  $('profileStats').innerHTML=
+    '<div><small>Poin</small><b>'+totalPoints()+'</b></div>'+
+    '<div><small>Quest</small><b>'+solvedCount()+'/'+QUESTS.length+'</b></div>'+
+    '<div><small>Pangkat</small><b>'+esc(rankName())+'</b></div>';
+  $('profileAchievements').innerHTML=earned.length
+    ?earned.slice(0,6).map(b=>'<span>🏆 '+esc(b.title)+'</span>').join('')
+    :'<span class="locked">Belum ada achievement terbuka</span>';
+  setOnlineStatus(onlineUser()?'Username ini tampil di leaderboard.':'Login untuk memakai profil.');
   renderProfileLine();
   renderLandingAuth();
 }
@@ -2237,33 +2252,11 @@ async function saveProfile(){
     setOnlineStatus('Username harus 3–24 karakter: huruf, angka, titik, atau garis bawah.');
     return;
   }else{
-    S.profile={name:name,badge:$('profileBadge').value};
+    S.profile={name:name,badge:S.profile.badge||'Q'};
   }
-  S.profile.badge=$('profileBadge').value;
   save();renderAll();renderOnline();
   showToast('Profil detektif','Profil tersimpan',detectiveLabel()+' akan tampil di sertifikat dan leaderboard.');
   scheduleAutoSync();
-}
-function saveOnlineConfig(){
-  const url=$('onlineUrl').value.trim().replace(/\/+$/,'');
-  const key=$('onlineKey').value.trim();
-  if(url&&!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url)){
-    setOnlineStatus('Project URL harus berbentuk https://xxxx.supabase.co. Periksa kembali dari dashboard Supabase.');
-    return;
-  }
-  if(key&&key.length<20){
-    setOnlineStatus('Publishable key terlihat terlalu pendek. Salin publishable key (sb_publishable_...) dari Settings → API Keys di Supabase.');
-    return;
-  }
-  if(!url&&!key){
-    try{localStorage.removeItem(ONLINE_CONFIG_KEY);}catch(e){}
-    onlineConfig=defaultOnlineConfig();
-  }else{
-    onlineConfig={url,key};
-    try{localStorage.setItem(ONLINE_CONFIG_KEY,JSON.stringify(onlineConfig));}catch(e){}
-  }
-  renderOnline();
-  setOnlineStatus(onlineConfigured()?'Konfigurasi server tersimpan. Sekarang masuk atau daftar dengan email.':'Konfigurasi server dikosongkan. Mode lokal tetap aktif.');
 }
 async function supabaseFetch(path,options){
   if(!onlineConfigured())throw new Error('Server online belum dikonfigurasi.');
@@ -2440,7 +2433,7 @@ async function afterSignIn(){
     if(rows&&rows.length){
       const row=rows[0];
       const when=row.updated_at?new Date(row.updated_at).toLocaleString('id-ID'):'waktu tidak diketahui';
-      if(window.confirm('Ditemukan progres cloud ('+row.quests_solved+' quest, '+row.points+' poin, diperbarui '+when+'). Unduh dan pakai progres cloud? Pilih Batal untuk mengunggah progres lokal ini ke cloud.')){
+      if(await askConfirm('Progres cloud ditemukan','Ada progres cloud dengan '+row.quests_solved+' quest dan '+row.points+' poin, diperbarui '+when+'. Pakai progres cloud ini? Pilih Batal untuk mengunggah progres lokalmu ke cloud.','Pakai progres cloud')){
         await syncDown(false);
         return;
       }
@@ -2595,7 +2588,7 @@ async function syncUp(manual){
 }
 async function syncDown(manual){
   if(!onlineUser()){if(manual)setSyncStatus('Masuk terlebih dahulu untuk mengunduh progres.');return;}
-  if(manual&&!window.confirm('Unduh progres cloud dan timpa progres lokal di perangkat ini?'))return;
+  if(manual&&!(await askConfirm('Unduh progres cloud?','Progres lokal di perangkat ini akan ditimpa oleh progres cloud.','Unduh')))return;
   setSyncStatus('Mengunduh progres dari cloud...');
   try{
     const rows=await supabaseFetch('/rest/v1/progress?select=state,updated_at&user_id=eq.'+encodeURIComponent(onlineUser().id));
@@ -2655,7 +2648,7 @@ function renderLead(){
     '<p class="note" style="margin-top:10px">Skor komposit dihitung dari poin efektif, skor deduksi, dan quest bersih. Filter minggu/bulan memakai waktu sinkronisasi terakhir.</p>';
 }
 async function openLead(){
-  openModal('mLead');
+  showView('lead');
   $('leadBody').innerHTML='<p class="note">Memuat leaderboard online...</p>';
   if(!onlineConfigured()){
     leadRows=[];renderLead();
@@ -2842,8 +2835,6 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
   });
 }
 $('btnProfileSave').addEventListener('click',saveProfile);
-$('btnOnlineConfig').addEventListener('click',saveOnlineConfig);
-$('btnGoogle').addEventListener('click',signInWithGoogle);
 $('btnLoginGoogle').addEventListener('click',signInWithGoogle);
 $('btnLoginSignIn').addEventListener('click',()=>authRequest('signin','login'));
 $('btnLoginSignUp').addEventListener('click',()=>authRequest('signup','login'));
@@ -2857,25 +2848,22 @@ $('killerPanel').addEventListener('click',e=>{
   const steal=e.target.closest('[data-steal]');
   if(steal)stealWeeklyPoints(steal.dataset.steal,steal);
 });
-$('btnSignIn').addEventListener('click',()=>authRequest('signin'));
-$('btnSignUp').addEventListener('click',()=>authRequest('signup'));
 $('btnSignOut').addEventListener('click',signOut);
 $('avatarBtn').addEventListener('click',openOnline);
 $('btnLeadRefresh').addEventListener('click',openLead);
+document.querySelectorAll('[data-home]').forEach(b=>b.addEventListener('click',()=>showView('home')));
+$('confirmOk').addEventListener('click',()=>settleConfirm(true));
+$('confirmCancel').addEventListener('click',()=>settleConfirm(false));
 $('btnUsernameSave').addEventListener('click',async()=>{if(await claimUsername($('usernameInput').value,'usernameStatus')){closeModals();enterGame();await afterSignIn();}});
 $('usernameInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('btnUsernameSave').click();});
-$('btnRecover').addEventListener('click',recoverPassword);
 $('btnResetPassword').addEventListener('click',resetPassword);
 handleRecoveryHash();
 loadAdminSettings();
 renderLandingAuth();
 startPresenceHeartbeat();
 $('btnSyncUp').addEventListener('click',()=>syncUp(true));
-$('btnSyncDown').addEventListener('click',()=>syncDown(true));
-$('btnIntroAgain').addEventListener('click',()=>openModal('mIntro'));
 $('btnReplay').addEventListener('click',replaySession);
 $('btnInstall').addEventListener('click',installApp);
-$('autoSync').addEventListener('change',e=>{S.autoSync=e.target.checked;save();scheduleAutoSync();});
 
 /* ---------- Mulai ---------- */
 setupSqlEditor('sql','sqlHighlight','sqlComplete',null);

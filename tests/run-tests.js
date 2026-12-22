@@ -262,7 +262,7 @@ test('status gameplay tersanitasi untuk ekspor/impor', () => {
   assert.strictEqual(invalid.accusation, null);
 });
 test('antarmuka gameplay lengkap', () => {
-  ['vAccuse', 'accuseBody', 'avBack', 'mCert', 'certBody', 'btnCertCopy', 'btnCertShare', 'btnCertDownload', 'toastWrap']
+  ['vAccuse', 'accuseBody', 'avBack', 'vCert', 'certBody', 'btnCertCopy', 'btnCertShare', 'btnCertDownload', 'toastWrap']
     .forEach(id => assert.ok(html.includes('id="' + id + '"'), id + ' hilang dari index.html'));
   ['board', 'lead', 'achievement', 'cert', 'bestiary'].forEach(act =>
     assert.ok(html.includes('data-act="' + act + '"'), 'tombol arsip ' + act + ' hilang'));
@@ -376,7 +376,7 @@ test('ikon PWA adalah PNG dengan ukuran benar', () => {
 });
 test('service worker menyimpan app shell dan melewati API Supabase', () => {
   const sw = readFile('sw.js');
-  ['deadquery-v9', './index.html', './style.css', './script.js', 'manifest.webmanifest',
+  ['deadquery-v10', './index.html', './style.css', './script.js', 'manifest.webmanifest',
    'supabase.co', "req.mode === 'navigate'", 'skipWaiting', 'clients.claim']
     .forEach(text => assert.ok(sw.includes(text), text + ' hilang dari sw.js'));
   assert.ok(js.includes("navigator.serviceWorker.register('sw.js')"));
@@ -407,11 +407,10 @@ test('profil detektif tersanitasi', () => {
   assert.deepStrictEqual(invalid.profile, { name: '', badge: 'Q' });
 });
 test('antarmuka online lengkap', () => {
-  ['rolePill', 'btnSoundTest', 'mOnline', 'profileName', 'profileBadge', 'btnProfileSave',
-   'onlineUrl', 'onlineKey', 'btnOnlineConfig', 'onlineEmail', 'onlinePassword',
-   'btnSignIn', 'btnSignUp', 'btnSignOut', 'autoSync', 'btnSyncUp', 'btnSyncDown', 'btnInstall']
+  ['rolePill', 'btnSoundTest', 'mOnline', 'profileName', 'btnProfileSave',
+   'btnSignOut', 'btnSyncUp', 'btnInstall', 'profileStats', 'profileAchievements']
     .forEach(id => assert.ok(html.includes('id="' + id + '"'), id + ' hilang dari index.html'));
-  ['btnIntroAgain', 'btnReplay'].forEach(id =>
+  ['btnReplay'].forEach(id =>
     assert.ok(html.includes('id="' + id + '"'), id + ' hilang dari profil'));
   ['function openOnline', 'function saveProfile', 'function authRequest',
    'function syncUp', 'function syncDown', 'function scheduleAutoSync',
@@ -435,7 +434,7 @@ test('konfigurasi publik dan pemulihan kata sandi siap', () => {
   assert.ok(config.includes('publishableKey'));
   assert.ok(!config.includes('service_role key di file ini') === false);
   assert.ok(html.includes('src="config.js"'));
-  ['btnGoogle', 'btnRecover', 'resetPasswordBox', 'newPassword', 'btnResetPassword']
+  ['btnLoginGoogle', 'btnLoginRecover', 'resetPasswordBox', 'newPassword', 'btnResetPassword']
     .forEach(id => assert.ok(html.includes('id="' + id + '"'), id + ' hilang dari index.html'));
   ['function defaultOnlineConfig', 'function recoverPassword', 'function resetPassword',
    'function handleRecoveryHash', 'function signInWithGoogle', 'provider=google', '/auth/v1/recover']
@@ -447,7 +446,7 @@ test('publishable key Supabase tidak dikirim sebagai Bearer JWT', () => {
   assert.ok(js.includes('c.publishableKey||c.anonKey'));
   assert.ok(js.includes("if(bearer)headers['Authorization']='Bearer '+bearer;"));
   assert.ok(!js.includes("'Authorization':'Bearer '+((onlineSession"));
-  assert.ok(html.includes('sb_publishable_...'));
+  assert.ok(!html.includes('sb_publishable_...'), 'konfigurasi server tidak boleh tampil di profil');
 });
 
 
@@ -514,12 +513,12 @@ test('tema killer aktif dan halaman login CCTV', () => {
   // halaman login dua kolom ala referensi, id lama dipertahankan
   ['btnLoginGoogle','loginEmail','loginPassword','btnLoginSignIn','btnLoginSignUp','btnLoginRecover','btnLoginBack','loginStatus']
     .forEach(id => assert.ok(html.includes('id="' + id + '"'), id + ' hilang dari halaman login'));
-  ['AKSES DETEKTIF','Masuk sebagai Detektif','Ia sedang berburu.','JAM PEMBUNUH','20.00&ndash;05.00 WITA','Kembali ke Beranda','login-grid','login-card','police-tape']
+  ['AKSES DETEKTIF','Masuk sebagai Detektif','Ia sedang berburu.','JAM PEMBUNUH','20.00&ndash;05.00 WITA','Kembali ke halaman awal','login-grid','login-card','police-tape']
     .forEach(text => assert.ok(html.includes(text), text + ' hilang dari halaman login'));
   assert.ok(!html.includes('Crimson') && !html.includes('Unismuh') && !html.includes('SSO'), 'merek referensi tidak boleh ikut');
   assert.ok(css.includes('.login-grid') && css.includes('#btnLoginGoogle'));
   const sw = readFile('sw.js');
-  assert.ok(sw.includes('deadquery-v9'), 'versi cache sw.js belum naik');
+  assert.ok(sw.includes('deadquery-v10'), 'versi cache sw.js belum naik');
 });
 
 
@@ -551,7 +550,7 @@ test('pengaturan dan mode uji coba khusus admin', () => {
 
 
 test('ruang investigasi ringkas, login minimalis, lonceng dan jumpscare', () => {
-  ['rolePill', 'btnSoundTest', 'mAchievement', 'mBestiary', 'btnQuestSandbox']
+  ['rolePill', 'btnSoundTest', 'vAchievement', 'vBestiary', 'btnQuestSandbox']
     .forEach(id => assert.ok(html.includes('id="' + id + '"'), id + ' hilang'));
   assert.ok(html.includes('id="btnLoginRecover" type="button" hidden'), 'lupa sandi harus sembunyi sebelum sandi salah');
   assert.ok(js.includes("$('btnLoginRecover').hidden=false"), 'lupa sandi harus muncul saat sandi salah');
@@ -573,6 +572,22 @@ test('username wajib dan leaderboard polaroid', () => {
   const usernameSql = readFile('supabase/schema-username.sql');
   assert.ok(usernameSql.includes('profiles_username_unique_idx'));
   assert.ok(usernameSql.includes('public.claim_username'));
+});
+
+
+test('notifikasi custom, intro per quest, halaman penuh, profil ringkas', () => {
+  ['vLead', 'vAchievement', 'vBestiary', 'vCert', 'mConfirm', 'mIntro2', 'profileStats']
+    .forEach(id => assert.ok(html.includes('id="' + id + '"'), id + ' hilang'));
+  assert.ok(!js.includes('window.confirm'), 'konfirmasi browser kaku masih dipakai');
+  assert.ok(js.includes('function askConfirm'));
+  assert.ok(js.includes("if(id===1&&!S.introSeen)"));
+  assert.ok(js.includes("if(id===9&&!S.intro2Seen)"));
+  assert.ok(!html.includes('id="btnExit"'), 'tombol Beranda harus dihapus');
+  assert.ok(!html.includes('Server online (Supabase)'));
+  assert.ok(!html.includes('Lencana profil'));
+  assert.ok(html.includes('Kembali ke halaman awal'));
+  assert.ok(css.includes('.badges.showcase'));
+  assert.ok(css.includes('.confirm-box'));
 });
 
 console.log('\nSemua ' + passed + ' tes lulus.');
