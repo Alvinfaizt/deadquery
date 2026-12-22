@@ -366,6 +366,14 @@ function renderStats(){
    '<div class="stat"><small>Petunjuk hari ini</small><b>'+hintsLeft()+' / '+DAILY+'</b><em>tersisa</em></div>';
   $('stageSub').textContent='Selamat datang, '+detectiveName()+'. '+rankName()+' · '+totalPoints()+' poin.';
 }
+/* Tema Jam Pembunuh: killer aktif 20.00-05.00 WITA, tampilan web berubah ala CCTV merah. */
+function renderKillerTheme(){
+  const now=Date.now(), w=wita(now);
+  document.body.classList.toggle('killer-active',inWindow(now));
+  document.body.classList.toggle('killer-calm',!S.scare);
+  const clock=$('killerClock');
+  if(clock)clock.textContent=pad(w.h)+':'+pad(w.mi)+':'+pad(new Date(now+OFF).getUTCSeconds())+' WITA';
+}
 function renderKiller(){
   const on=active(), now=Date.now(), w=wita(now);
   document.body.classList.toggle('night',on);
@@ -927,7 +935,7 @@ const BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','De
 function fmtDate(t){const w=wita(t);return w.d+' '+BLN[w.m]+' '+w.y;}
 function showView(v){
   curView=v;
-  $('vLand').hidden=v!=='landing';$('topbar').hidden=v==='landing';
+  $('vLand').hidden=v!=='landing';$('vLogin').hidden=v!=='login';$('topbar').hidden=v==='landing'||v==='login';
   $('vHome').hidden=v!=='home';$('vQuest').hidden=v!=='quest';$('vBoard').hidden=v!=='board';$('vAccuse').hidden=v!=='accuse';$('vSandbox').hidden=v!=='sandbox';
   window.scrollTo(0,0);
   if(v==='home'&&!S.introSeen)openModal('mIntro');
@@ -1938,12 +1946,12 @@ $('paneDash').addEventListener('click',e=>{
 $('btnExit').addEventListener('click',()=>showView('landing'));
 function enterGame(){
   /* Pemain wajib login dulu: belum masuk -> langsung ke login Google. */
-  if(typeof onlineConfigured==='function'&&onlineConfigured()&&!onlineUser()){signInWithGoogle();return;}
+  if(typeof onlineConfigured==='function'&&onlineConfigured()&&!onlineUser()){showView('login');return;}
   if(!S.warnSeen){openModal('mWarn');return;}
   showView('home');
 }
 $('lStart').addEventListener('click',enterGame);
-$('lMasuk').addEventListener('click',()=>{if(typeof onlineUser==='function'&&onlineUser())enterGame();else signInWithGoogle();});
+$('lMasuk').addEventListener('click',()=>{if(typeof onlineUser==='function'&&onlineUser())enterGame();else showView('login');});
 $('btnWarnGo').addEventListener('click',()=>{S.warnSeen=true;save();closeModals();showView('home');});
 $('btnWarnCalm').addEventListener('click',()=>{S.warnSeen=true;S.scare=false;S.sound=false;save();syncSettings();closeModals();showView('home');});
 $('lMap').addEventListener('click',openBoard);
@@ -2079,7 +2087,7 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('mDone'
 $('optEnabled').addEventListener('change',e=>{S.enabled=e.target.checked;if(!S.enabled){S.meter=0;S.lockUntil=0;whisperText='';}save();tick();renderAll();});
 $('optSound').addEventListener('change',e=>{S.sound=e.target.checked;save();if(S.sound)thump();});
 $('optTest').addEventListener('change',e=>{S.test=e.target.checked;if(!S.test&&!inWindow(Date.now())){S.meter=0;S.lockUntil=0;whisperText='';}save();tick();renderAll();if(S.test&&S.enabled)whisper('Mode uji coba menyala. Aku terbangun lebih awal.');});
-$('optScare').addEventListener('change',e=>{S.scare=e.target.checked;save();});
+$('optScare').addEventListener('change',e=>{S.scare=e.target.checked;save();renderKillerTheme();});
 $('btnScareTest').addEventListener('click',()=>{closeModals();jumpscare(true);});
 $('btnExport').addEventListener('click',exportProgress);
 $('btnImport').addEventListener('click',()=>$('importFile').click());
@@ -2112,7 +2120,7 @@ let onlineSession=loadJson(ONLINE_SESSION_KEY,null);
 let installPrompt=null,syncTimer=null,syncing=false;
 const onlineConfigured=()=>!!(onlineConfig.url&&onlineConfig.key);
 const onlineUser=()=>onlineSession&&onlineSession.user?onlineSession.user:null;
-function setOnlineStatus(msg){const el=$('onlineStatus');if(el)el.textContent=msg;}
+function setOnlineStatus(msg){['onlineStatus','loginStatus'].forEach(id=>{const el=$(id);if(el)el.textContent=msg;});}
 function setSyncStatus(msg){const el=$('syncStatus');if(el)el.textContent=msg;}
 function renderProfileLine(){
   const el=$('profileLine');if(!el)return;
@@ -2200,8 +2208,9 @@ function storeSession(data){
   }
   return false;
 }
-async function authRequest(mode){
-  const email=$('onlineEmail').value.trim(),password=$('onlinePassword').value;
+async function authRequest(mode,src){
+  const p=src==='login'?'login':'online';
+  const email=$(p+'Email').value.trim(),password=$(p+'Password').value;
   if(!onlineConfigured()){setOnlineStatus('Simpan konfigurasi server Supabase terlebih dahulu.');return;}
   if(!/^\S+@\S+\.\S+$/.test(email)||password.length<6){
     setOnlineStatus('Isi email yang valid dan kata sandi minimal 6 karakter.');return;
@@ -2212,8 +2221,9 @@ async function authRequest(mode){
       method:'POST',body:JSON.stringify({email,password})
     });
     if(storeSession(data)){
-      $('onlinePassword').value='';
+      $(p+'Password').value='';
       renderOnline();
+      if(src==='login')enterGame();
       startPresenceHeartbeat();refreshWeeklyKiller();
       setOnlineStatus('Berhasil masuk sebagai '+email+'. Memeriksa progres cloud...');
       await afterSignIn();
@@ -2245,9 +2255,10 @@ async function signOut(){
   try{localStorage.removeItem(ONLINE_SESSION_KEY);}catch(e){}
   renderOnline();refreshWeeklyKiller();
   setOnlineStatus('Kamu sudah keluar. Progres lokal di perangkat ini tetap aman.');
+  closeModals();showView('landing');
 }
-async function recoverPassword(){
-  const email=$('onlineEmail').value.trim();
+async function recoverPassword(src){
+  const email=$(src==='login'?'loginEmail':'onlineEmail').value.trim();
   if(!onlineConfigured()){setOnlineStatus('Server online belum dikonfigurasi oleh pemilik situs.');return;}
   if(!/^\S+@\S+\.\S+$/.test(email)){setOnlineStatus('Isi email akunmu terlebih dahulu, lalu tekan Lupa kata sandi.');return;}
   setOnlineStatus('Mengirim tautan reset kata sandi...');
@@ -2583,7 +2594,13 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
 $('btnProfileSave').addEventListener('click',saveProfile);
 $('btnOnlineConfig').addEventListener('click',saveOnlineConfig);
 $('btnGoogle').addEventListener('click',signInWithGoogle);
-$('btnLandingGoogle').addEventListener('click',()=>{if(onlineUser())enterGame();else signInWithGoogle();});
+$('btnLandingGoogle').addEventListener('click',()=>{if(onlineUser())enterGame();else showView('login');});
+$('btnLoginGoogle').addEventListener('click',signInWithGoogle);
+$('btnLoginSignIn').addEventListener('click',()=>authRequest('signin','login'));
+$('btnLoginSignUp').addEventListener('click',()=>authRequest('signup','login'));
+$('btnLoginRecover').addEventListener('click',()=>recoverPassword('login'));
+$('btnLoginBack').addEventListener('click',()=>showView('landing'));
+$('loginPassword').addEventListener('keydown',e=>{if(e.key==='Enter')authRequest('signin','login');});
 $('killerPanel').addEventListener('click',e=>{
   const respond=e.target.closest('[data-killer-respond]');
   if(respond){respondWeeklyKiller(respond.dataset.killerRespond==='accept');return;}
@@ -2612,6 +2629,9 @@ setMode(S.mode==='map'?'map':'dash');
 tick();renderAll();initMap();
 
 setInterval(()=>{tick();renderStats();},20000);
+renderKillerTheme();
+setInterval(renderKillerTheme,30000);
+setInterval(()=>{if(document.body.classList.contains('killer-active'))renderKillerTheme();},1000);
 if(typeof initSqlJs==='function')initDb();
 else sqlFailed();
 })();

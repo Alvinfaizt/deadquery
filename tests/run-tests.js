@@ -374,7 +374,7 @@ test('ikon PWA adalah PNG dengan ukuran benar', () => {
 });
 test('service worker menyimpan app shell dan melewati API Supabase', () => {
   const sw = readFile('sw.js');
-  ['deadquery-v4', './index.html', './style.css', './script.js', 'manifest.webmanifest',
+  ['deadquery-v5', './index.html', './style.css', './script.js', 'manifest.webmanifest',
    'supabase.co', "req.mode === 'navigate'", 'skipWaiting', 'clients.claim']
     .forEach(text => assert.ok(sw.includes(text), text + ' hilang dari sw.js'));
   assert.ok(js.includes("navigator.serviceWorker.register('sw.js')"));
@@ -485,6 +485,39 @@ test('pemain wajib login sebelum main', () => {
   assert.ok(js.includes('Pemain wajib login dulu'));
   assert.ok(js.includes("onlineConfigured()&&!onlineUser()"));
   assert.ok(html.includes('Masuk dengan akun Google untuk mulai bermain'));
+});
+
+
+test('halaman login email dan Google', () => {
+  ['vLogin','btnLoginGoogle','loginEmail','loginPassword','btnLoginSignIn','btnLoginSignUp','btnLoginRecover']
+    .forEach(id => assert.ok(html.includes('id="' + id + '"'), id + ' hilang'));
+  assert.ok(js.includes("showView('login')"));
+  assert.ok(js.includes("authRequest('signin','login')"));
+  assert.ok(html.includes('undangan killer dikirim ke email akun ini'));
+});
+
+
+test('tema killer aktif dan halaman login CCTV', () => {
+  // overlay seluruh web + header CCTV
+  ['killerFx','killerClock'].forEach(id => assert.ok(html.includes('id="' + id + '"'), id + ' hilang'));
+  ['CAM-02','PINTU MASUK','JANGAN MENOLEH','GARIS POLISI','REC'].forEach(text => assert.ok(html.includes(text), text + ' hilang'));
+  assert.ok(css.includes('body.killer-active #killerFx'));
+  assert.ok(css.includes('pointer-events:none'), 'overlay killer harus pointer-events none');
+  assert.ok(css.includes('prefers-reduced-motion'));
+  assert.ok(css.includes('body.killer-calm'));
+  // JS: class dari jendela 20.00-05.00 WITA, dicek berkala
+  assert.ok(js.includes("classList.toggle('killer-active',inWindow(now))"));
+  assert.ok(js.includes('setInterval(renderKillerTheme,30000)'));
+  assert.ok(js.includes('h>=20||h<5'), 'jendela killer 20.00-05.00 berubah');
+  // halaman login dua kolom ala referensi, id lama dipertahankan
+  ['btnLoginGoogle','loginEmail','loginPassword','btnLoginSignIn','btnLoginSignUp','btnLoginRecover','btnLoginBack','loginStatus']
+    .forEach(id => assert.ok(html.includes('id="' + id + '"'), id + ' hilang dari halaman login'));
+  ['AKSES DETEKTIF','Masuk sebagai Detektif','Ia sedang berburu.','JAM PEMBUNUH','20.00&ndash;05.00 WITA','Kembali ke Beranda','login-grid','login-card','police-tape']
+    .forEach(text => assert.ok(html.includes(text), text + ' hilang dari halaman login'));
+  assert.ok(!html.includes('Crimson') && !html.includes('Unismuh') && !html.includes('SSO'), 'merek referensi tidak boleh ikut');
+  assert.ok(css.includes('.login-grid') && css.includes('#btnLoginGoogle'));
+  const sw = readFile('sw.js');
+  assert.ok(sw.includes('deadquery-v5'), 'versi cache sw.js belum naik');
 });
 
 console.log('\nSemua ' + passed + ' tes lulus.');

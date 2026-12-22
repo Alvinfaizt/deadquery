@@ -33,6 +33,14 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div id="killerFx" aria-hidden="true">
+  <div class="kfx-vignette"></div>
+  <div class="kfx-scan"></div>
+  <div class="kfx-head"><span class="kfx-rec"><i></i>REC</span><span class="kfx-cam">CAM-02 &middot; PINTU MASUK</span><span class="kfx-clock" id="killerClock">--:--:-- WITA</span></div>
+  <div class="kfx-scrawl">JANGAN MENOLEH</div>
+  <div class="kfx-eyes"><b></b><b></b></div>
+  <div class="police-tape kfx-tape">GARIS POLISI &middot; DILARANG MELINTAS &middot; GARIS POLISI &middot; DILARANG MELINTAS &middot; GARIS POLISI &middot; DILARANG MELINTAS &middot; GARIS POLISI &middot; DILARANG MELINTAS &middot; GARIS POLISI &middot; DILARANG MELINTAS</div>
+</div>
 <div class="wrap">
   <header class="top" id="topbar" hidden>
     <div class="brand">
@@ -61,7 +69,7 @@
         <p class="ldesc">Belajar SQL dengan menyelidiki kasus fiktif. Baca petunjuk, analisis data, dan ungkap cerita di balik setiap bukti.</p>
         <div class="lcta">
           <button class="btn primary" id="lStart" type="button">Mulai investigasi &rarr;</button>
-          <button class="btn" id="btnLandingGoogle" type="button">Masuk dengan Google</button>
+          <button class="btn" id="btnLandingGoogle" type="button">Masuk / Daftar</button>
           <button class="btn" id="lMap" type="button">Leaderboard</button>
         </div>
         <p class="lfoot" id="lFoot"></p>
@@ -104,6 +112,45 @@
       <p><b>Dead<span>Query</span></b> &nbsp;Belajar SQL lewat kasus detektif fiktif.</p>
       <p>&copy; 2026</p>
     </footer>
+  </main>
+
+  <main id="vLogin" class="login-page" hidden>
+    <div class="login-scrawl" aria-hidden="true">JANGAN MENOLEH</div>
+    <div class="login-eyes" aria-hidden="true"><b></b><b></b></div>
+    <section class="login-grid">
+      <div class="login-left">
+        <div class="login-brand">
+          <span class="login-brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 3a7 7 0 0 1 7 7c0 3-.5 5-1 7"/><path d="M5 10a7 7 0 0 1 12-4.9"/><path d="M12 7a5 5 0 0 1 5 5c0 2.6-.4 4.6-1 6.5"/><path d="M7.6 8.6A5 5 0 0 0 7 12c0 2.4.3 4.2.8 6"/><path d="M12 10.5A2.5 2.5 0 0 1 14.5 13c0 2-.3 3.8-.8 5.5"/><path d="M9.7 11A2.5 2.5 0 0 0 9.5 13c0 1.8.2 3.4.6 5"/></svg></span>
+          <span class="login-brand-name">DEAD<span>QUERY</span></span>
+        </div>
+        <p class="login-badge">&#9888; JAM PEMBUNUH &middot; 20.00&ndash;05.00 WITA</p>
+        <h2 class="login-title">Ia sedang berburu.</h2>
+        <p class="login-sub">Masuk, selesaikan kasusmu, dan jangan tinggalkan jejak.</p>
+        <p class="login-foot">&#128196; Fokus pada bukti. Bangun pemahaman.</p>
+      </div>
+      <div class="login-right">
+        <div class="login-card">
+          <span class="corner tl" aria-hidden="true"></span><span class="corner tr" aria-hidden="true"></span><span class="corner bl" aria-hidden="true"></span><span class="corner br" aria-hidden="true"></span>
+          <p class="login-card-eyebrow">&#128737; AKSES DETEKTIF</p>
+          <h3 class="login-card-title">Masuk sebagai Detektif</h3>
+          <p class="login-card-desc">Gunakan akun Google atau email untuk melanjutkan investigasi. Progres, cloud save, dan leaderboard terikat pada akunmu &mdash; undangan killer dikirim ke email akun ini.</p>
+          <button class="btn primary" id="btnLoginGoogle" type="button">Masuk dengan Google</button>
+          <p class="login-or"><span>atau pakai email</span></p>
+          <label class="label" for="loginEmail">Email</label>
+          <input id="loginEmail" class="search-input" type="email" placeholder="detektif@contoh.id" autocomplete="email">
+          <label class="label" for="loginPassword">Kata sandi</label>
+          <input id="loginPassword" class="search-input" type="password" placeholder="Minimal 6 karakter" autocomplete="current-password">
+          <div class="login-row">
+            <button class="btn primary" id="btnLoginSignIn" type="button">Masuk</button>
+            <button class="btn" id="btnLoginSignUp" type="button">Daftar akun baru</button>
+          </div>
+          <button class="btn small login-recover" id="btnLoginRecover" type="button">Lupa kata sandi</button>
+          <p class="note login-status" id="loginStatus" role="status"></p>
+        </div>
+        <button class="login-back" id="btnLoginBack" type="button">&larr; Kembali ke Beranda</button>
+      </div>
+    </section>
+    <div class="police-tape login-tape" aria-hidden="true">GARIS POLISI &middot; DILARANG MELINTAS &middot; GARIS POLISI &middot; DILARANG MELINTAS &middot; GARIS POLISI &middot; DILARANG MELINTAS &middot; GARIS POLISI &middot; DILARANG MELINTAS &middot; GARIS POLISI &middot; DILARANG MELINTAS</div>
   </main>
 
   <main id="vHome" hidden>

@@ -586,3 +586,84 @@ body:has(#vLand:not([hidden])){padding-bottom:0}
 
 .quest-paper .np-title{font:700 1.7rem Georgia,serif;text-align:center;letter-spacing:.06em}
 .np-byline{text-align:center;color:var(--mute);font-size:.85rem;margin:0}
+
+/* ---------- Halaman login CCTV + tema Jam Pembunuh (killer aktif 20.00-05.00 WITA) ---------- */
+.police-tape{background:#f5c518;color:#141005;font:700 .8rem var(--f-mono);letter-spacing:.14em;white-space:nowrap;overflow:hidden;padding:7px 0;box-shadow:0 4px 18px rgba(0,0,0,.55)}
+
+/* halaman login: selalu bergaya referensi CCTV merah gelap */
+.login-page{position:relative;width:100vw;margin-left:calc(50% - 50vw);min-height:100vh;overflow:hidden;
+  background:radial-gradient(720px 460px at 0% 30%,rgba(160,10,32,.4),transparent 65%),radial-gradient(720px 460px at 100% 40%,rgba(160,10,32,.38),transparent 65%),radial-gradient(900px 320px at 50% 0%,rgba(120,6,24,.45),transparent 70%),#070203}
+.login-page::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px)}
+.login-page::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(ellipse at 50% 45%,transparent 52%,rgba(0,0,0,.72) 100%)}
+.login-grid{position:relative;z-index:1;max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:56px;align-items:center;padding:72px 32px 110px}
+.login-scrawl{position:absolute;z-index:1;top:34px;left:6%;font-family:'Reenie Beanie','Segoe Script',cursive;font-size:clamp(1.6rem,3.4vw,2.5rem);letter-spacing:.06em;color:rgba(196,38,58,.75);transform:rotate(-3deg);text-shadow:0 0 10px rgba(160,10,32,.45);pointer-events:none}
+.login-eyes{position:absolute;z-index:1;top:64px;left:50%;display:flex;gap:18px;pointer-events:none}
+.login-eyes b,.kfx-eyes b{width:14px;height:5px;border-radius:50%;background:#ff2438;box-shadow:0 0 12px 4px rgba(255,36,56,.75)}
+.login-brand{display:flex;align-items:center;gap:14px;margin-bottom:44px}
+.login-brand-icon{display:grid;place-items:center;width:52px;height:52px;border:1px solid rgba(226,59,78,.55);border-radius:14px;color:#ff7285;background:rgba(90,6,20,.35)}
+.login-brand-name{font:700 1.25rem var(--f-body);letter-spacing:.1em}
+.login-brand-name span{color:var(--mute)}
+.login-badge{display:inline-block;margin:0 0 26px;padding:7px 14px;border:1px solid rgba(226,59,78,.8);background:rgba(120,6,24,.4);color:#ffb3ba;font:600 .8rem var(--f-mono);letter-spacing:.14em}
+.login-title{font:700 clamp(2.6rem,5.6vw,4.1rem)/1.08 var(--f-body);letter-spacing:-.01em;margin:0 0 22px;color:#f7f1ea}
+.login-sub{font-size:clamp(1.05rem,2vw,1.3rem);line-height:1.55;color:#d8c9c9;max-width:38ch;margin:0 0 54px}
+.login-foot{border-top:1px solid rgba(226,59,78,.28);padding-top:24px;color:#cbb9b9;margin:0}
+.login-card{position:relative;background:rgba(26,9,12,.94);border:1px solid #4a1d24;border-radius:14px;padding:36px;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+.login-card .corner{position:absolute;width:20px;height:20px;border:0 solid #d8b7b7;opacity:.75}
+.login-card .corner.tl{top:10px;left:10px;border-top-width:2px;border-left-width:2px}
+.login-card .corner.tr{top:10px;right:10px;border-top-width:2px;border-right-width:2px}
+.login-card .corner.bl{bottom:10px;left:10px;border-bottom-width:2px;border-left-width:2px}
+.login-card .corner.br{bottom:10px;right:10px;border-bottom-width:2px;border-right-width:2px}
+.login-card-eyebrow{margin:0 0 14px;font:600 .8rem var(--f-mono);letter-spacing:.18em;color:#e8c9c9}
+.login-card-title{font:700 clamp(1.7rem,3vw,2.2rem)/1.15 var(--f-body);margin:0 0 14px;color:#f7f1ea}
+.login-card-desc{color:#cdbdbd;line-height:1.6;margin:0 0 26px}
+#btnLoginGoogle{width:100%;padding:16px;font-size:1.05rem;font-weight:700;border-radius:10px;background:#d90429;border-color:#d90429}
+#btnLoginGoogle:hover{background:#ef1239}
+.login-or{display:flex;align-items:center;gap:14px;margin:22px 0 18px;color:var(--mute);font-size:.85rem}
+.login-or::before,.login-or::after{content:"";flex:1;border-top:1px solid #4a1d24}
+.login-card .label{display:block;margin-bottom:6px}
+.login-card .search-input{background:#0d0507;border-color:#4a1d24}
+.login-row{display:flex;gap:10px}
+.login-row .btn{flex:1;padding:12px}
+.login-recover{margin-top:12px}
+.login-status{margin-top:14px;min-height:1.2em}
+.login-back{display:block;margin:22px auto 0;background:none;border:0;color:#cdbdbd;font-size:1rem;padding:6px 10px}
+.login-back:hover{color:#fff}
+.login-tape{position:absolute;z-index:1;left:-4%;bottom:26px;width:108%;transform:rotate(-2deg);pointer-events:none}
+@media(max-width:900px){
+  .login-grid{grid-template-columns:minmax(0,1fr);gap:40px;padding:84px 22px 110px}
+  .login-brand{margin-bottom:30px}
+  .login-sub{margin-bottom:30px}
+  .login-card{padding:28px 22px}
+  .login-eyes{display:none}
+}
+
+/* tema killer aktif di seluruh web: aksen CCTV, tidak menghalangi klik/isi */
+body.killer-active{--bg:#0d0205;--panel:#150a0d;--panel2:#1d0e12;--line:#3d1a20;
+  background-color:#0d0205;background-image:radial-gradient(1000px 420px at 50% -60px,rgba(190,10,36,.22),transparent 70%)}
+#killerFx{display:none}
+body.killer-active #killerFx{display:block;position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden}
+.kfx-vignette{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 54%,rgba(70,0,12,.5) 88%,rgba(20,0,5,.82) 100%),linear-gradient(90deg,rgba(140,4,26,.22),transparent 16%,transparent 84%,rgba(140,4,26,.22))}
+.kfx-scan{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.022) 0 1px,transparent 1px 3px)}
+.kfx-head{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:9px 18px;
+  font:500 .78rem var(--f-mono);letter-spacing:.22em;color:#eec3c7;background:linear-gradient(180deg,rgba(50,2,10,.82),rgba(50,2,10,0));border-top:2px solid rgba(190,10,36,.55)}
+.kfx-rec{display:flex;align-items:center;gap:7px;color:#ff5a68}
+.kfx-rec i{width:9px;height:9px;border-radius:50%;background:#ff2438;box-shadow:0 0 10px 2px rgba(255,36,56,.8);animation:kfxBlink 1.6s steps(1) infinite}
+@keyframes kfxBlink{0%,62%{opacity:1}63%,100%{opacity:.15}}
+.kfx-scrawl{position:absolute;top:52px;left:4%;font-family:'Reenie Beanie','Segoe Script',cursive;font-size:clamp(1.5rem,3vw,2.3rem);letter-spacing:.06em;color:rgba(196,38,58,.7);transform:rotate(-3deg);text-shadow:0 0 10px rgba(160,10,32,.45)}
+.kfx-eyes{position:absolute;top:58px;left:50%;display:flex;gap:18px;animation:kfxEyes 7s infinite}
+@keyframes kfxEyes{0%,92%,100%{transform:scaleY(1);opacity:1}95%{transform:scaleY(.12);opacity:.55}}
+.kfx-tape{position:absolute;left:-4%;bottom:14px;width:108%;transform:rotate(-2deg)}
+/* dekorasi login tidak dobel saat overlay killer menyala */
+body.killer-active .login-scrawl,body.killer-active .login-eyes,body.killer-active .login-tape{display:none}
+/* scare dimatikan pemain / reduced motion: tanpa kedip */
+body.killer-calm .kfx-rec i,body.killer-calm .kfx-eyes{animation:none}
+@media (prefers-reduced-motion:reduce){
+  .kfx-rec i,.kfx-eyes{animation:none}
+}
+@media(max-width:640px){
+  .kfx-cam{display:none}
+  .kfx-scrawl{top:46px;font-size:1.35rem}
+  .kfx-eyes{top:50px;left:auto;right:8%}
+}
