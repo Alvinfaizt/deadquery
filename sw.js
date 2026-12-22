@@ -1,5 +1,5 @@
 /* DeadQuery service worker: app shell offline + runtime cache CDN */
-const CACHE = 'deadquery-v20';
+const CACHE = 'deadquery-v21';
 const APP_SHELL = [
   './',
   './index.html',
@@ -53,7 +53,9 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Aset sendiri + CDN (sql.js, font): cache dulu, perbarui di latar.
+  // Aset sendiri: jaringan dulu agar HTML/CSS/JS tidak campur versi lama.
+  // CDN (sql.js, font): cache dulu, perbarui di latar.
+  const ownAsset = url.origin === self.location.origin;
   event.respondWith(
     caches.match(req).then(cached => {
       const network = fetch(req)
@@ -65,7 +67,7 @@ self.addEventListener('fetch', event => {
           return res;
         })
         .catch(() => cached);
-      return cached || network;
+      return ownAsset ? network : (cached || network);
     })
   );
 });
