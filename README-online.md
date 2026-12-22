@@ -18,12 +18,12 @@ Paket Online/PWA menambahkan profil detektif, akun, cloud save, leaderboard anta
    - `scores` — skor leaderboard, publik untuk dibaca, hanya pemilik yang bisa menulis skornya.
 4. Semua tabel memakai **Row Level Security (RLS)**, jadi pemain tidak bisa membaca atau mengubah progres pemain lain.
 
-## 3. Ambil Project URL dan anon key
+## 3. Ambil Project URL dan publishable key
 
-1. Di dashboard Supabase, buka **Settings → API** (atau **Project Settings → API Keys**).
+1. Di dashboard Supabase, buka **Settings → API Keys**.
 2. Salin **Project URL**, bentuknya `https://xxxx.supabase.co`.
-3. Salin **anon public key**.
-4. **Jangan pernah** memakai atau membagikan `service_role` key di game/browser. Kunci itu melewati semua RLS.
+3. Salin **publishable key** yang diawali `sb_publishable_`. (Project lama mungkin masih menampilkan **anon public key** lama berbentuk JWT `eyJ...`; keduanya didukung game.)
+4. **Jangan pernah** memakai atau membagikan **secret key** (`sb_secret_...`) atau `service_role` key lama di game/browser. Kunci itu melewati semua RLS.
 
 ## 4. Hubungkan dari dalam game
 
@@ -32,17 +32,17 @@ Untuk situs publik, isi konfigurasi sekali di file `config.js` sebelum deploy, s
 ```js
 window.DEADQUERY_SUPABASE = {
   url: 'https://xxxx.supabase.co',
-  anonKey: 'anon-public-key-kamu'
+  publishableKey: 'sb_publishable_...'
 };
 ```
 
-Anon key aman dipublikasikan selama RLS dari `supabase/schema.sql` aktif. Jangan pernah menaruh `service_role` key di `config.js`.
+Publishable key aman dipublikasikan selama RLS dari `supabase/schema.sql` aktif. Jangan pernah menaruh secret key / `service_role` key di `config.js`.
 
 Untuk pengujian pribadi, konfigurasi juga bisa ditempel dari dalam game:
 
 1. Buka DeadQuery, masuk ke ruang investigasi, lalu klik **Profil & online** di panel Arsip.
 2. Isi nama detektif dan lencana profil, lalu **Simpan profil**.
-3. Tempel Project URL dan anon public key, lalu **Simpan konfigurasi server**. Konfigurasi dari dalam game hanya tersimpan di browser itu dan menimpa `config.js`.
+3. Tempel Project URL dan publishable key, lalu **Simpan konfigurasi server**. Konfigurasi dari dalam game hanya tersimpan di browser itu dan menimpa `config.js`.
 4. Isi email dan kata sandi, lalu **Daftar** untuk akun baru atau **Masuk** untuk akun lama. Tombol **Lupa kata sandi** mengirim tautan reset email; pastikan alamat situs Vercel ditambahkan ke **Authentication → URL Configuration → Redirect URLs** di Supabase agar tautan reset kembali ke DeadQuery.
    - Jika konfirmasi email aktif di Supabase, periksa email untuk tautan konfirmasi sebelum masuk. Untuk pengujian cepat, konfirmasi email bisa dimatikan di **Authentication → Providers → Email → Confirm email** (tidak disarankan untuk publik).
 5. Setelah masuk, game memeriksa progres cloud:
@@ -51,7 +51,7 @@ Untuk pengujian pribadi, konfigurasi juga bisa ditempel dari dalam game:
 6. Aktifkan **Sinkronisasi otomatis** agar progres terunggah beberapa detik setelah berubah. Tombol **Unggah/Unduh progres** tetap tersedia untuk sinkronisasi manual.
 7. Buka **Leaderboard** untuk melihat peringkat antar-pemain. Skor terunggah bersamaan dengan cloud save.
 
-Konfigurasi server dan sesi masuk tersimpan hanya di browser perangkat itu. Ekspor progres JSON tidak ikut membawa kata sandi, token, atau anon key.
+Konfigurasi server dan sesi masuk tersimpan hanya di browser perangkat itu. Ekspor progres JSON tidak ikut membawa kata sandi, token, atau publishable key.
 
 ## 5. Pasang sebagai aplikasi (PWA) dan mode offline
 
@@ -77,7 +77,7 @@ Setelah dibuka dari HTTPS:
 
 ## Catatan keamanan dan batasan
 
-- Anon public key memang dirancang untuk dipakai di browser. Keamanan data dijaga oleh RLS di `supabase/schema.sql`, bukan oleh kerahasiaan kunci anon.
+- Publishable key memang dirancang untuk dipakai di browser. Keamanan data dijaga oleh RLS di `supabase/schema.sql`, bukan oleh kerahasiaan publishable key.
 - Skor leaderboard dikirim dari browser pemain, jadi pemain yang sangat niat masih bisa memalsukan skornya sendiri. Untuk kompetisi serius, tambahkan validasi server (misalnya Supabase Edge Function yang menghitung ulang skor dari progres) sebelum menerima skor.
 - Cloud save memakai strategi “yang terakhir diunggah menang”. Jika bermain bergantian di dua perangkat, unduh progres cloud sebelum melanjutkan di perangkat lain.
 - Hapus akun dan datanya bisa dilakukan dari dashboard Supabase (**Authentication → Users**); baris profil, progres, dan skor ikut terhapus karena `on delete cascade`.

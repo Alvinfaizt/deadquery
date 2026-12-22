@@ -9,9 +9,9 @@
   <meta property="og:title" content="DeadQuery — Detektif SQL">
   <meta property="og:description" content="Belajar SQL dengan menyelidiki kasus fiktif: baca petunjuk, tulis query, dan hubungkan bukti dengan benang merah.">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="https://deadquery.vercel.app/og-image.png">
   <meta property="og:url" content="https://deadquery.vercel.app/">
   <meta property="og:site_name" content="DeadQuery">
+  <meta property="og:image" content="https://deadquery.vercel.app/og-image.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -426,13 +426,13 @@
     <div class="runrow"><button class="btn primary" type="button" id="btnProfileSave">Simpan profil</button></div>
 
     <p class="label" style="margin-top:20px">Server online (Supabase)</p>
-    <p class="note">Fitur akun, cloud save, dan leaderboard antar-pemain memakai project Supabase milikmu sendiri. Ikuti <code>README-online.md</code>, jalankan <code>supabase/schema.sql</code>, lalu tempel Project URL dan anon public key di sini. Kunci anon aman dibagikan selama Row Level Security aktif; jangan pernah menempel service_role key.</p>
+    <p class="note">Fitur akun, cloud save, dan leaderboard antar-pemain memakai project Supabase milikmu sendiri. Ikuti <code>README-online.md</code>, jalankan <code>supabase/schema.sql</code>, lalu tempel Project URL dan publishable key di sini. Publishable key aman dibagikan selama Row Level Security aktif; jangan pernah menempel secret key atau service_role key.</p>
     <div class="online-grid">
       <label>Project URL
         <input id="onlineUrl" class="search-input" type="url" placeholder="https://xxxx.supabase.co" autocomplete="off">
       </label>
-      <label>Anon public key
-        <input id="onlineKey" class="search-input" type="text" placeholder="eyJ..." autocomplete="off">
+      <label>Publishable key
+        <input id="onlineKey" class="search-input" type="text" placeholder="sb_publishable_..." autocomplete="off">
       </label>
     </div>
     <div class="runrow"><button class="btn" type="button" id="btnOnlineConfig">Simpan konfigurasi server</button></div>

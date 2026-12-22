@@ -67,3 +67,9 @@ create policy "scores_update_own" on public.scores
 
 create index if not exists scores_leaderboard_idx
   on public.scores (points desc, accusation_score desc, quests_solved desc);
+
+-- Hak akses Data API (PostgREST). RLS di atas tetap membatasi baris per pemilik.
+grant select on public.scores to anon, authenticated;
+grant select, insert, update on public.profiles to authenticated;
+grant select, insert, update on public.progress to authenticated;
+grant insert, update on public.scores to authenticated;

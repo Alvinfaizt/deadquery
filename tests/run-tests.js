@@ -374,7 +374,7 @@ test('ikon PWA adalah PNG dengan ukuran benar', () => {
 });
 test('service worker menyimpan app shell dan melewati API Supabase', () => {
   const sw = readFile('sw.js');
-  ['deadquery-v1', './index.html', './style.css', './script.js', 'manifest.webmanifest',
+  ['deadquery-v2', './index.html', './style.css', './script.js', 'manifest.webmanifest',
    'supabase.co', "req.mode === 'navigate'", 'skipWaiting', 'clients.claim']
     .forEach(text => assert.ok(sw.includes(text), text + ' hilang dari sw.js'));
   assert.ok(js.includes("navigator.serviceWorker.register('sw.js')"));
@@ -394,7 +394,7 @@ test('skema Supabase memakai RLS dan memisahkan skor publik dari progres privat'
 });
 test('panduan setup online tersedia', () => {
   const guide = readFile('README-online.md');
-  ['Supabase', 'schema.sql', 'anon public key', 'service_role', 'HTTPS', 'Pasang aplikasi']
+  ['Supabase', 'schema.sql', 'publishable key', 'sb_publishable_', 'secret key', 'HTTPS', 'Pasang aplikasi']
     .forEach(text => assert.ok(guide.includes(text), text + ' hilang dari README-online.md'));
 });
 test('profil detektif tersanitasi', () => {
@@ -430,7 +430,7 @@ test('konfigurasi deploy Vercel siap', () => {
 test('konfigurasi publik dan pemulihan kata sandi siap', () => {
   const config = readFile('config.js');
   assert.ok(config.includes('DEADQUERY_SUPABASE'));
-  assert.ok(config.includes('anonKey'));
+  assert.ok(config.includes('publishableKey'));
   assert.ok(!config.includes('service_role key di file ini') === false);
   assert.ok(html.includes('src="config.js"'));
   ['btnRecover', 'resetPasswordBox', 'newPassword', 'btnResetPassword']
@@ -439,6 +439,13 @@ test('konfigurasi publik dan pemulihan kata sandi siap', () => {
    'function handleRecoveryHash', '/auth/v1/recover']
     .forEach(text => assert.ok(js.includes(text), text + ' hilang dari script.js'));
   assert.ok(readFile('sw.js').includes('./config.js'));
+});
+
+test('publishable key Supabase tidak dikirim sebagai Bearer JWT', () => {
+  assert.ok(js.includes('c.publishableKey||c.anonKey'));
+  assert.ok(js.includes("if(bearer)headers['Authorization']='Bearer '+bearer;"));
+  assert.ok(!js.includes("'Authorization':'Bearer '+((onlineSession"));
+  assert.ok(html.includes('sb_publishable_...'));
 });
 
 console.log('\nSemua ' + passed + ' tes lulus.');

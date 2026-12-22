@@ -2103,7 +2103,7 @@ function loadJson(key,fallback){
 }
 function defaultOnlineConfig(){
   const c=window.DEADQUERY_SUPABASE||{};
-  return{url:String(c.url||'').trim().replace(/\/+$/,''),key:String(c.anonKey||c.key||'').trim()};
+  return{url:String(c.url||'').trim().replace(/\/+$/,''),key:String(c.publishableKey||c.anonKey||c.key||'').trim()};
 }
 let onlineConfig=loadJson(ONLINE_CONFIG_KEY,null)||defaultOnlineConfig();
 let onlineSession=loadJson(ONLINE_SESSION_KEY,null);
@@ -2153,7 +2153,7 @@ function saveOnlineConfig(){
     return;
   }
   if(key&&key.length<20){
-    setOnlineStatus('Anon public key terlihat terlalu pendek. Salin anon public key dari Settings → API di Supabase.');
+    setOnlineStatus('Publishable key terlihat terlalu pendek. Salin publishable key (sb_publishable_...) dari Settings → API Keys di Supabase.');
     return;
   }
   if(!url&&!key){
@@ -2171,9 +2171,14 @@ async function supabaseFetch(path,options){
   const opts=options||{};
   const headers=Object.assign({
     'apikey':onlineConfig.key,
-    'Authorization':'Bearer '+((onlineSession&&onlineSession.access_token)||onlineConfig.key),
     'Content-Type':'application/json'
   },opts.headers||{});
+  /* Publishable key baru (sb_publishable_...) bukan JWT: kirim hanya lewat
+     header apikey. Authorization hanya untuk token sesi pengguna, atau
+     anon key lama berbentuk JWT demi kompatibilitas. */
+  const bearer=(onlineSession&&onlineSession.access_token)||
+    (/^eyJ[^.]+\.[^.]+\.[^.]+$/.test(onlineConfig.key)?onlineConfig.key:'');
+  if(bearer)headers['Authorization']='Bearer '+bearer;
   const res=await fetch(onlineConfig.url+path,Object.assign({},opts,{headers}));
   const text=await res.text();
   let data=null;

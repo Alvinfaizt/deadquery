@@ -63,10 +63,10 @@ Tanpa konfigurasi apa pun, game berjalan penuh dalam mode lokal. Untuk mengaktif
 
 1. Buat project di [supabase.com](https://supabase.com).
 2. Jalankan isi `supabase/schema.sql` di SQL Editor Supabase.
-3. Isi `url` dan `anonKey` di `config.js` dengan Project URL dan anon public key dari Settings → API.
+3. Isi `url` dan `publishableKey` di `config.js` dengan Project URL dan publishable key (`sb_publishable_...`) dari Settings → API Keys.
 4. Deploy ulang.
 
-Anon key aman dipublikasikan selama Row Level Security aktif. **Jangan pernah** menaruh `service_role` key di `config.js` atau file frontend mana pun. Panduan lengkap ada di `README-online.md`.
+Publishable key aman dipublikasikan selama Row Level Security aktif. **Jangan pernah** menaruh secret key / `service_role` key di `config.js` atau file frontend mana pun. Panduan lengkap ada di `README-online.md`.
 
 ## Struktur proyek
 
