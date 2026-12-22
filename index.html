@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="DeadQuery adalah game belajar SQL bergaya detektif dalam bahasa Indonesia. Pemain berjalan dengan senter di peta pixel yang gelap, membuka pintu quest, menulis query SQLite di browser, lalu menempel bukti di papan investigasi dengan benang merah. Tema gelap beraksen merah, mirip berkas kasus kriminal.">
+  <meta name="theme-color" content="#0a0a0d">
+  <meta name="color-scheme" content="dark">
+  <meta property="og:title" content="DeadQuery — Detektif SQL">
+  <meta property="og:description" content="Belajar SQL dengan menyelidiki kasus fiktif: baca petunjuk, tulis query, dan hubungkan bukti dengan benang merah.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="favicon.svg">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="DeadQuery — Detektif SQL">
+  <meta name="twitter:description" content="Belajar SQL dengan menyelidiki kasus fiktif: baca petunjuk, tulis query, dan hubungkan bukti dengan benang merah.">
+  <meta name="twitter:image" content="favicon.svg">
+  <title>DeadQuery</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="DeadQuery">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Cinzel:wght@600;700&family=Reenie+Beanie&family=Special+Elite&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top" id="topbar" hidden>
+    <div class="brand">
+      <h1>Dead<span>Query</span></h1>
+      <p>Detektif SQL · Sesi 1 · Kasus Ruang Ganti Karang Biru FC</p>
+    </div>
+    <div class="tools">
+      <button class="btn" id="btnSet" type="button">Pengaturan</button>
+      <button class="btn" id="btnExit" type="button">Keluar</button>
+    </div>
+  </header>
+
+  <main id="vLand" class="landing">
+    <div class="fx" aria-hidden="true"><i class="drip" style="left:4%;--h:130px;--dl:0s;--du:22s"></i><i class="drip" style="left:27%;--h:90px;--dl:8.8s;--du:22s"></i><i class="drip" style="left:50%;--h:110px;--dl:17.6s;--du:22s"></i><i class="drip" style="left:73%;--h:90px;--dl:4.4s;--du:22s"></i><i class="drip" style="left:96%;--h:130px;--dl:13.2s;--du:22s"></i></div>
+    <div class="eyewrap" id="eyeWrap" aria-hidden="true"><span class="eyes" aria-hidden="true"><b></b><b></b></span><span class="eyes" aria-hidden="true"><b></b><b></b></span><span class="eyes" aria-hidden="true"><b></b><b></b></span></div>
+    <div class="wall" id="wall" aria-hidden="true"><div class="wlight"></div><div class="wtext"><span class="on" style="top:84px;translate:-50% 0;--r:1.5deg;color:#a5a2ae;text-shadow:none">SELECT * FROM korban WHERE ... ?</span><span style="translate:-50% 0;--r:-2deg">siapa yang terakhir melihatnya?</span><span style="left:50%;translate:-50% -50%;--r:-2deg">ada yang berbohong.</span></div></div>
+    <nav class="lnav">
+      <div class="lbrand"><span class="lname">Dead<span>Query</span></span></div>
+      <div class="homectl"><button class="btn" id="lPeta" type="button">Leaderboard</button><button class="btn primary" id="lMasuk" type="button">Masuk</button></div>
+    </nav>
+    <section class="lhero">
+      <div>
+        <p class="leyebrow">Akademi investigasi SQL · Berkas malam</p>
+        <h2 class="lbig">Dead<span class="q">Query</span></h2>
+        <p class="ltag">Berkas lama dibuka kembali.<br>Ada yang tidak ingin kamu membacanya.</p>
+        <p class="ldesc">Belajar SQL dengan menyelidiki kasus fiktif. Baca petunjuk, analisis data, dan ungkap cerita di balik setiap bukti.</p>
+        <div class="lcta">
+          <button class="btn primary" id="lStart" type="button">Mulai investigasi &rarr;</button>
+          <button class="btn" id="lMap" type="button">Leaderboard</button>
+        </div>
+        <p class="lfoot" id="lFoot"></p>
+      </div>
+      <div class="lfile">
+        <span class="tab">BERKAS KBFC-01</span><span class="rahasia">RAHASIA</span>
+        <div class="box">
+          <div class="bh"><span>Meja investigasi</span><span class="pillsoft">Pratinjau</span></div>
+          <div class="bb">
+            <p class="label">Catatan investigasi</p>
+            <h3>Bukti yang tepat dimulai dari pertanyaan yang tepat.</h3>
+            <pre><b>SELECT</b> nama, status
+<b>FROM</b> korban
+<b>WHERE</b> status = 'Selamat';</pre>
+            <p class="note">Contoh bentuk query, bukan data kasus. Daftar tabel ada di Referensi kasus saat quest dibuka.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="lsec">
+      <p class="leyebrow">Alur belajar</p>
+      <h2>Dari petunjuk menjadi pemahaman.</h2>
+      <div class="lsteps">
+        <article class="lstep"><span class="sn">01</span><h3>Baca kasus</h3><p>Pahami cerita dan petunjuk, lalu tentukan data apa yang kamu cari.</p></article>
+        <article class="lstep"><span class="sn">02</span><h3>Telusuri dengan SQL</h3><p>Tulis query di editor, jalankan, dan periksa hasilnya terhadap kolom yang diminta.</p></article>
+        <article class="lstep"><span class="sn">03</span><h3>Hubungkan bukti</h3><p>Query JOIN yang tepat merentangkan benang merah di papan investigasi.</p></article>
+      </div>
+      <p class="lnote">Kasus dan tokoh bersifat fiktif untuk pembelajaran. Sebagian cerita bertema kejahatan. Sang Pengintai aktif pukul 20.00 sampai 05.00 WITA dan dapat memunculkan jumpscare, kilatan layar, suara keras, serta getaran. Kamu akan diberi pilihan untuk mematikannya sebelum masuk, dan bisa mengubahnya lagi di Pengaturan.</p>
+      <div class="lcase">
+        <div class="ch"><b>Kasus Sesi 1: Ruang Ganti Karang Biru FC</b><span class="pillsoft" id="lcPill"></span></div>
+        <ol id="lcList"></ol>
+      </div>
+      <div class="lcase">
+        <div class="ch"><b>Kasus Sesi 2: Peta yang Hilang di Museum</b><span class="pillsoft" id="lc2Pill"></span></div>
+        <ol id="lc2List"></ol>
+      </div>
+    </section>
+    <footer class="sitefoot">
+      <p><b>Dead<span>Query</span></b> &nbsp;Belajar SQL lewat kasus detektif fiktif.</p>
+      <p>&copy; 2026</p>
+    </footer>
+  </main>
+
+  <main id="vHome" hidden>
+    <section class="homehead">
+      <div><p class="label">Berkas detektif</p><h2 class="h2big">Ruang investigasi</h2><p class="sub" id="stageSub"></p></div>
+      <div class="homectl">
+        <div class="tabs" role="tablist" aria-label="Mode tampilan">
+          <button type="button" role="tab" id="tabMap" aria-selected="false">Peta</button>
+          <button type="button" role="tab" id="tabDash" aria-selected="true">Daftar</button>
+        </div>
+        <button class="btn" id="btnNotes" type="button">Catatan investigasi</button>
+      </div>
+    </section>
+
+    <div id="paneMap" class="card" hidden>
+      <div class="mapstrip">
+        <span class="mchip">Poin<b id="msPts">0</b></span>
+        <span class="mchip">Quest selesai<b id="msSolved">0/8</b></span>
+        <span class="mchip">Bukti tercatat<b id="msClues">0/8</b></span>
+        <span class="grow"></span>
+        <button class="btn small" id="btnNav" type="button">Navigasi cepat (Q)</button>
+      </div>
+      <div class="mapwrap">
+        <canvas id="mapCv" width="320" height="192" tabindex="0" aria-label="Peta investigasi gelap. Gerakkan detektif dengan tombol panah atau WASD, tekan E untuk memeriksa."></canvas>
+        <div class="hud hudl"><b id="hudRoom">Lorong Servis</b><span id="hudSub"></span></div>
+        <div class="hud hudr"><span>Kedekatan</span><div class="mini"><i id="hudFill"></i></div><span class="mono" id="hudVal">0</span></div>
+      </div>
+      <div class="mapbar">
+        <p class="mapmsg" id="mapMsg"></p>
+        <div class="mapctl">
+          <div class="dpad">
+            <button type="button" class="up" data-d="u" aria-label="Atas">&uarr;</button>
+            <button type="button" class="lf" data-d="l" aria-label="Kiri">&larr;</button>
+            <button type="button" class="dn" data-d="d" aria-label="Bawah">&darr;</button>
+            <button type="button" class="rt" data-d="r" aria-label="Kanan">&rarr;</button>
+          </div>
+          <div class="actcol"><button class="btn" id="mapExamine" type="button">Periksa (E)</button><button class="btn primary" id="mapEnter" type="button">Buka quest</button></div>
+        </div>
+      </div>
+      <p class="note" style="margin-top:10px">Kendali peta: W A S D atau tombol panah untuk berjalan, Shift untuk berlari, E atau Enter untuk memeriksa, Q untuk navigasi cepat. Senter mengikuti kursor saat berada di dalam peta. Klik lantai untuk berjalan, klik pintu untuk menuju ke sana. Tiap pintu di lorong adalah satu quest.</p>
+    </div>
+
+    <div id="paneDash" hidden>
+      <section class="stats" id="stats" aria-label="Dasbor sesi"></section>
+      <section class="stalker" id="stalker" aria-label="Sang Pengintai">
+        <div>
+          <h3>Sang Pengintai <span class="badge" id="stBadge">-</span></h3>
+          <p class="clock" id="stClock"></p>
+        </div>
+        <div>
+          <div class="meterhead"><span>Kedekatan</span><span id="meterVal" class="mono">0 / 100</span></div>
+          <div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="meterBar"><i id="meterFill"></i></div>
+        </div>
+        <p class="whisper" id="whisper"></p>
+      </section>
+      <div class="dgrid">
+        <div class="dcol">
+          <section class="dsec" id="contCard"></section>
+          <section class="dsec" id="archive">
+            <div class="dhead"><b>Arsip &amp; pencapaian</b></div>
+            <p class="note" id="profileLine" style="margin-bottom:12px"></p>
+            <div class="arc">
+              <button class="btn" type="button" data-act="board">Papan investigasi</button>
+              <button class="btn" type="button" data-act="pinned">Bukti tersemat</button>
+              <button class="btn" type="button" data-act="accuse">Tuduhan akhir</button>
+              <button class="btn" type="button" data-act="news">Koran penutup</button>
+              <button class="btn" type="button" data-act="news2">Koran Sesi 2</button>
+              <button class="btn" type="button" data-act="cert">Sertifikat</button>
+              <button class="btn" type="button" data-act="intro">Intro cerita</button>
+              <button class="btn" type="button" data-act="sandbox">Latihan bebas</button>
+              <button class="btn" type="button" data-act="glossary">Glosarium SQL</button>
+              <button class="btn" type="button" data-act="lead">Leaderboard</button>
+              <button class="btn" type="button" data-act="online">Profil &amp; online</button>
+              <button class="btn" type="button" data-act="install">Pasang aplikasi</button>
+              <button class="btn" type="button" data-act="replay">Main ulang dari Sesi 1</button>
+            </div>
+            <p class="label" style="margin-top:18px">Lencana</p>
+            <div class="badges" id="badges"></div>
+          </section>
+        </div>
+        <section class="dsec" id="sessions"></section>
+      </div>
+    </div>
+  </main>
+
+  <main id="vQuest" hidden>
+    <div class="viewbar">
+      <button class="btn small" id="qvBack" type="button">&larr; Beranda</button>
+      <button class="btn small" id="qvMap" type="button">Peta</button>
+      <span class="crumb" id="qvCrumb"></span>
+    </div>
+    <div class="qwork">
+      <section class="card" id="qpanel"></section>
+      <div class="qcol">
+        <section class="card">
+          <p class="label">Editor SQL</p>
+          <p class="editnote">Tulis query SQL di kotak di bawah, lalu tekan Jalankan. Satu query SELECT untuk tiap percobaan. Autocomplete nama tabel dan kolom muncul saat kamu mengetik; tekan Tab untuk indentasi.</p>
+          <div class="sql-editor">
+            <pre class="sql-highlight" aria-hidden="true"><code id="sqlHighlight"></code></pre>
+            <textarea id="sql" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Editor SQL" aria-autocomplete="list" aria-controls="sqlComplete"></textarea>
+            <div class="sql-complete" id="sqlComplete" role="listbox" aria-label="Saran autocomplete SQL" hidden></div>
+          </div>
+          <div class="runrow">
+            <button class="btn primary" id="btnRun" type="button" disabled>Memuat mesin SQL...</button>
+            <button class="btn" id="btnClear" type="button">Kosongkan</button>
+            <button class="btn" id="btnHistory" type="button">Riwayat</button>
+            <button class="btn" id="btnGlossary" type="button">Glosarium</button>
+            <span class="hintkey">Ctrl + Enter untuk menjalankan</span>
+          </div>
+        </section>
+        <section class="card resultcard" id="resCard">
+          <div class="stamp" id="stamp">TERPECAHKAN</div>
+          <div class="burst" id="burst"></div>
+          <p class="label">Hasil query</p>
+          <div id="result"><div class="empty">Jalankan query untuk melihat hasilnya di sini.</div></div>
+          <p class="sr-only" id="resultStatus" role="status" aria-live="polite"></p>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <main id="vBoard" hidden>
+    <div class="viewbar">
+      <button class="btn small" id="bvBack" type="button">&larr; Beranda</button>
+      <span class="crumb">Papan investigasi</span>
+    </div>
+    <section class="board card" aria-label="Papan investigasi">
+      <div class="cardhead">
+        <div><h2>Papan investigasi</h2><p class="sub">Foto dan bukti menempel seiring quest selesai. Benang merah hanya terentang untuk hubungan yang terbukti lewat jawaban query yang benar.</p></div>
+        <span class="pts" id="boardCount"></span>
+      </div>
+      <div class="boardscroll">
+        <div class="cork" id="cork">
+          <svg class="strings" id="strings" viewBox="0 0 160 100" aria-hidden="true"></svg>
+          <div id="cards"></div>
+          <svg class="strings" id="pinsvg" viewBox="0 0 160 100" aria-hidden="true"></svg>
+          <div class="corkempty" id="corkEmpty">Papan masih kosong. Selesaikan quest 1 untuk menempelkan foto korban.</div>
+        </div>
+      </div>
+      <ul class="threads" id="threads"></ul>
+      <p class="note" id="threadNote" style="margin-top:10px"></p>
+    </section>
+    <section class="card" id="pinnedSec" style="margin-top:16px">
+      <div class="cardhead"><div><h2>Bukti tersemat</h2><p class="sub">Quest yang sudah kamu selesaikan, urut dari yang pertama. Bertanda bersih: benar pada percobaan pertama tanpa petunjuk.</p></div></div>
+      <div class="pinned" id="pinnedGrid"></div>
+    </section>
+  </main>
+  <main id="vAccuse" hidden>
+    <div class="viewbar">
+      <button class="btn small" id="avBack" type="button">&larr; Beranda</button>
+      <span class="crumb">Babak akhir · Tuduhan Akhir</span>
+    </div>
+    <section class="card accuse-card">
+      <p class="label">Sesi 1 · Berkas terakhir</p>
+      <h2 class="h2big">Tuduhan Akhir</h2>
+      <p class="story">Delapan quest sudah membawamu ke rantai racun di Ruang Ganti Utama. Sekarang susun tuduhanmu sendiri sebelum koran penutup terbit. Skor deduksi dihitung dari ketepatan pelaku utama, kaki tangan, motif, dan bukti kunci.</p>
+      <div id="accuseBody"></div>
+    </section>
+  </main>
+
+  <main id="vSandbox" hidden>
+    <div class="viewbar">
+      <button class="btn small" id="svBack" type="button">&larr; Beranda</button>
+      <span class="crumb">Latihan bebas · Sandbox SQL</span>
+    </div>
+    <section class="card accuse-card">
+      <p class="label">Meja latihan</p>
+      <h2 class="h2big">Latihan Bebas</h2>
+      <p class="story">Coba query SELECT apa pun terhadap tabel Sesi 1 dan Sesi 2 tanpa dinilai. Latihan bebas tidak mengubah poin, petunjuk, rantai bersih, atau meter Sang Pengintai.</p>
+      <div id="sandboxTables" class="cols" style="margin-bottom:12px"></div>
+      <div class="sql-editor">
+        <pre class="sql-highlight" aria-hidden="true"><code id="sandboxHighlight"></code></pre>
+        <textarea id="sandboxSql" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Editor SQL latihan bebas" aria-autocomplete="list" aria-controls="sandboxComplete"></textarea>
+        <div class="sql-complete" id="sandboxComplete" role="listbox" aria-label="Saran autocomplete SQL latihan bebas" hidden></div>
+      </div>
+      <div class="runrow">
+        <button class="btn primary" id="btnSandboxRun" type="button">Jalankan latihan</button>
+        <button class="btn" id="btnSandboxClear" type="button">Kosongkan</button>
+        <button class="btn" id="btnSandboxHistory" type="button">Riwayat</button>
+        <button class="btn" id="btnSandboxSchema" type="button">Schema database</button>
+        <button class="btn" id="btnSandboxGlossary" type="button">Glosarium</button>
+        <span class="hintkey">Ctrl + Enter untuk menjalankan</span>
+      </div>
+      <p class="label" style="margin-top:18px">Hasil latihan</p>
+      <div id="sandboxResult"><div class="empty">Jalankan query latihan untuk melihat hasilnya di sini.</div></div>
+      <p class="sr-only" id="sandboxStatus" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+</div>
+
+<div class="modal" id="mSchema" hidden role="dialog" aria-modal="true" aria-label="Schema database">
+  <div class="box wide">
+    <div class="boxhead"><h2>Schema database</h2><button class="btn small" type="button" data-close>Tutup</button></div>
+    <div class="schema" id="schemaBody"></div>
+    <div class="rels" id="schemaRels"></div>
+  </div>
+</div>
+
+<div class="modal" id="mIntro" hidden role="dialog" aria-modal="true" aria-label="Intro cerita">
+  <div class="box">
+    <div class="boxhead"><h2>Intro cerita</h2><button class="btn small" type="button" data-close>Tutup</button></div>
+    <p class="label">Sesi 1 · Kasus Ruang Ganti Karang Biru FC</p>
+    <p>Malam 14 Maret 2026, Stadion Karang Biru. Pelatih Kepala Bram Santoso ditemukan tak sadarkan diri di Ruang Ganti Utama. Lima belas menit kemudian, asisten pelatih Gilang Mahendra ditemukan lemas di Ruang Medis. Dokter menduga keracunan.</p>
+    <p>Kamu penyidik baru yang ditugaskan menelusuri basis data stadion: korban, tersangka, lokasi, dan barang bukti. Delapan quest membawamu dari daftar korban sampai titik buta kamera.</p>
+    <p>Jelajahi lorong gelap dengan senter, periksa benda yang berpendar di tiap ruangan, lalu tulis query SQL untuk membuka berkas berikutnya. Hati-hati, Sang Pengintai aktif pada malam hari.</p>
+    <div class="runrow"><button class="btn primary" type="button" id="introGo">Mulai penyelidikan</button></div>
+  </div>
+</div>
+
+<div class="modal" id="mDone" hidden role="dialog" aria-modal="true" aria-label="Koran edisi quest selesai">
+  <div class="box wide">
+    <div class="quest-paper">
+      <h2 class="np-title">LEMBAR SUBUH</h2>
+      <p class="np-sub" id="donePaperSub"></p>
+      <hr class="np-rule">
+      <h3 class="np-head" id="doneHeadline"></h3>
+      <p class="np-byline" id="doneByline"></p>
+      <hr class="np-rule">
+    </div>
+    <p class="label" id="doneHead"></p>
+    <div class="qmeta"><span class="pill ok" id="donePill">Sempurna</span><span class="pts" id="donePts"></span></div>
+    <h2 id="doneTitle" class="qtitle"></h2>
+    <p class="okline" id="doneMsg"></p>
+    <p class="reveal" id="doneReveal"></p>
+    <div class="recap" id="doneRecap"></div>
+    <div class="tabs" role="tablist" style="margin-top:6px">
+      <button type="button" role="tab" id="dtRes" aria-selected="true">Hasil query</button>
+      <button type="button" role="tab" id="dtNote" aria-selected="false">Catatan</button>
+    </div>
+    <div id="doneRes">
+      <div class="chiprow"><span class="chip okc">Query berhasil dijalankan</span><span class="chip okc">Jawaban benar</span></div>
+      <pre class="codebox" id="doneQuery"></pre>
+      <div id="doneTable"></div>
+    </div>
+    <div id="doneNotePane" hidden>
+      <p class="note" style="margin-top:12px">Tulis catatan deduksi untuk quest ini. Catatan tersimpan di perangkat ini.</p>
+      <textarea id="doneNote" class="notearea" aria-label="Catatan quest" maxlength="600"></textarea>
+    </div>
+    <div class="runrow" style="justify-content:flex-end;margin-top:14px">
+      <button class="btn" type="button" id="doneSkip">Lewati tanpa simpan</button>
+      <button class="btn primary" type="button" id="doneSave">Simpan &amp; lanjutkan</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="mNews" hidden role="dialog" aria-modal="true" aria-label="Koran penutup kasus">
+  <div class="box wide paper">
+    <div id="newsBody"></div>
+    <div class="runrow" style="justify-content:flex-end"><button class="btn primary" type="button" data-close>Tutup koran</button></div>
+  </div>
+</div>
+
+<div class="modal" id="mNewsLock" hidden role="dialog" aria-modal="true" aria-label="Koran belum terbit">
+  <div class="box">
+    <div class="boxhead"><h2>Koran belum terbit</h2><button class="btn small" type="button" data-close>Tutup</button></div>
+    <p id="newsLockText">Laporan penutup baru terbit setelah kamu menyelesaikan quest 8 dan mengirim Tuduhan Akhir.</p>
+  </div>
+</div>
+
+<div class="modal" id="mNav" hidden role="dialog" aria-modal="true" aria-label="Navigasi cepat">
+  <div class="box">
+    <div class="boxhead"><h2>Navigasi cepat</h2><button class="btn small" type="button" data-close>Tutup</button></div>
+    <div class="navgrid" id="navGrid"></div>
+    <p class="note" style="margin-top:12px">Langsung masuk ke ruangan quest yang sudah terbuka.</p>
+  </div>
+</div>
+
+<div class="modal" id="mLead" hidden><div class="box" role="dialog" aria-modal="true" aria-label="Leaderboard"><div class="boxhead"><h2>Leaderboard</h2><button class="btn small" type="button" data-close>Tutup</button></div><div id="leadBody"></div></div></div>
+<div class="modal" id="mNotes" hidden role="dialog" aria-modal="true" aria-label="Catatan investigasi">
+  <div class="box wide">
+    <div class="boxhead"><h2>Catatan investigasi</h2><button class="btn small" type="button" data-close>Tutup</button></div>
+    <div id="notesBody"></div>
+  </div>
+</div>
+
+<div class="modal" id="mClue" hidden role="dialog" aria-modal="true" aria-label="Hasil pemeriksaan">
+  <div class="box">
+    <p class="label">Bukti tercatat</p>
+    <h2 id="clueTitle" style="margin-bottom:8px"></h2>
+    <p id="clueText"></p>
+    <div class="runrow" style="justify-content:flex-end"><button class="btn" type="button" data-close>Tutup</button><button class="btn primary" type="button" id="clueEditor">Ke editor SQL</button></div>
+  </div>
+</div>
+
+<div class="modal" id="mGlossary" hidden role="dialog" aria-modal="true" aria-label="Glosarium SQL">
+  <div class="box wide">
+    <div class="boxhead"><h2>Glosarium SQL</h2><button class="btn small" type="button" data-close>Tutup</button></div>
+    <label class="sr-only" for="glossarySearch">Cari istilah SQL</label>
+    <input id="glossarySearch" class="search-input" type="search" placeholder="Cari istilah, misalnya JOIN, HAVING, atau CTE..." autocomplete="off">
+    <div id="glossaryBody" class="glossary-list"></div>
+  </div>
+</div>
+
+<div class="modal" id="mHistory" hidden role="dialog" aria-modal="true" aria-label="Riwayat query">
+  <div class="box wide">
+    <div class="boxhead"><h2>Riwayat query</h2><button class="btn small" type="button" data-close>Tutup</button></div>
+    <p class="note">Klik query untuk memuatnya kembali ke editor yang sedang aktif. Riwayat tersimpan di perangkat ini, maksimal 30 query terakhir.</p>
+    <div id="historyBody" class="history-list"></div>
+    <div class="runrow" style="justify-content:flex-end"><button class="btn" type="button" id="btnHistoryClear">Hapus riwayat</button></div>
+  </div>
+</div>
+
+<div class="modal" id="mOnline" hidden role="dialog" aria-modal="true" aria-label="Profil detektif dan fitur online">
+  <div class="box wide">
+    <div class="boxhead"><h2>Profil &amp; Online</h2><button class="btn small" type="button" data-close>Tutup</button></div>
+    <p class="note" id="onlineStatus" role="status" aria-live="polite"></p>
+
+    <p class="label" style="margin-top:16px">Profil detektif</p>
+    <div class="online-grid">
+      <label>Nama detektif
+        <input id="profileName" class="search-input" type="text" maxlength="40" placeholder="Misalnya Detektif Escape" autocomplete="nickname">
+      </label>
+      <label>Lencana profil
+        <select id="profileBadge" class="search-input">
+          <option value="Q">Q · Kaca pembesar</option>
+          <option value="DQ">DQ · DeadQuery</option>
+          <option value="SQL">SQL · Query</option>
+          <option value="★">★ · Bintang</option>
+        </select>
+      </label>
+    </div>
+    <div class="runrow"><button class="btn primary" type="button" id="btnProfileSave">Simpan profil</button></div>
+
+    <p class="label" style="margin-top:20px">Server online (Supabase)</p>
+    <p class="note">Fitur akun, cloud save, dan leaderboard antar-pemain memakai project Supabase milikmu sendiri. Ikuti <code>README-online.md</code>, jalankan <code>supabase/schema.sql</code>, lalu tempel Project URL dan anon public key di sini. Kunci anon aman dibagikan selama Row Level Security aktif; jangan pernah menempel service_role key.</p>
+    <div class="online-grid">
+      <label>Project URL
+        <input id="onlineUrl" class="search-input" type="url" placeholder="https://xxxx.supabase.co" autocomplete="off">
+      </label>
+      <label>Anon public key
+        <input id="onlineKey" class="search-input" type="text" placeholder="eyJ..." autocomplete="off">
+      </label>
+    </div>
+    <div class="runrow"><button class="btn" type="button" id="btnOnlineConfig">Simpan konfigurasi server</button></div>
+
+    <p class="label" style="margin-top:20px">Akun</p>
+    <div class="online-grid">
+      <label>Email
+        <input id="onlineEmail" class="search-input" type="email" placeholder="detektif@contoh.id" autocomplete="email">
+      </label>
+      <label>Kata sandi
+        <input id="onlinePassword" class="search-input" type="password" placeholder="Minimal 6 karakter" autocomplete="current-password">
+      </label>
+    </div>
+    <div class="runrow">
+      <button class="btn primary" type="button" id="btnSignIn">Masuk</button>
+      <button class="btn" type="button" id="btnSignUp">Daftar</button>
+      <button class="btn" type="button" id="btnSignOut">Keluar</button>
+      <button class="btn" type="button" id="btnRecover">Lupa kata sandi</button>
+    </div>
+    <div id="resetPasswordBox" hidden>
+      <label>Kata sandi baru
+        <input id="newPassword" class="search-input" type="password" placeholder="Minimal 6 karakter" autocomplete="new-password">
+      </label>
+      <div class="runrow"><button class="btn primary" type="button" id="btnResetPassword">Simpan kata sandi baru</button></div>
+    </div>
+
+    <p class="label" style="margin-top:20px">Sinkronisasi cloud</p>
+    <p class="note" id="syncStatus">Masuk untuk mengaktifkan cloud save.</p>
+    <label class="checkline"><input id="autoSync" type="checkbox"> Sinkronisasi otomatis setelah progres berubah</label>
+    <div class="runrow">
+      <button class="btn primary" type="button" id="btnSyncUp">Unggah progres ke cloud</button>
+      <button class="btn" type="button" id="btnSyncDown">Unduh progres dari cloud</button>
+      <button class="btn" type="button" id="btnInstall">Pasang aplikasi</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="mCert" hidden role="dialog" aria-modal="true" aria-label="Sertifikat hasil investigasi">
+  <div class="box wide">
+    <div class="boxhead"><h2>Sertifikat hasil</h2><button class="btn small" type="button" data-close>Tutup</button></div>
+    <div id="certBody"></div>
+    <div class="runrow" style="justify-content:flex-end;margin-top:16px">
+      <button class="btn" type="button" id="btnCertCopy">Salin ringkasan</button>
+      <button class="btn" type="button" id="btnCertShare">Bagikan</button>
+      <button class="btn primary" type="button" id="btnCertDownload">Unduh sertifikat PNG</button>
+    </div>
+    <p class="note" id="certStatus" role="status" aria-live="polite" style="margin-top:10px"></p>
+  </div>
+</div>
+
+<div class="modal" id="mWarn" hidden role="dialog" aria-modal="true" aria-label="Peringatan sebelum masuk">
+  <div class="box">
+    <div class="boxhead"><h2>Peringatan sebelum masuk</h2></div>
+    <p>DeadQuery bertema kasus kejahatan fiktif. Sang Pengintai aktif pukul 20.00 sampai 05.00 WITA dan dapat memunculkan <b>jumpscare, kilatan layar, suara keras, serta getaran</b> saat kamu membuat kesalahan.</p>
+    <p class="note">Jika kamu peka terhadap kilatan atau suara kencang, matikan jumpscare dan suara sekarang. Pengaturan ini tetap bisa kamu ubah lagi nanti.</p>
+    <div class="runrow" style="justify-content:flex-end;margin-top:16px">
+      <button class="btn" type="button" id="btnWarnCalm">Matikan jumpscare &amp; suara</button>
+      <button class="btn primary" type="button" id="btnWarnGo">Saya mengerti, lanjut</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="mSet" hidden role="dialog" aria-modal="true" aria-label="Pengaturan">
+  <div class="box">
+    <div class="boxhead"><h2>Pengaturan</h2><button class="btn small" type="button" data-close>Tutup</button></div>
+    <div class="setrow">
+      <input type="checkbox" id="optEnabled">
+      <label for="optEnabled"><b>Aktifkan Sang Pengintai</b><span>Nyala: pembunuh muncul pukul 20.00 sampai 05.00 WITA. Mati: semua quest bisa dikerjakan kapan saja tanpa gangguan, cocok untuk kelas atau latihan santai.</span></label>
+    </div>
+    <div class="setrow">
+      <input type="checkbox" id="optSound">
+      <label for="optSound"><b>Bunyi</b><span>Denyut rendah saat Sang Pengintai bergerak dan suara jumpscare. Hanya berbunyi setelah kamu menekan tombol di halaman ini.</span></label>
+    </div>
+    <div class="setrow">
+      <input type="checkbox" id="optTest">
+      <label for="optTest"><b>Mode uji coba</b><span>Memaksa Sang Pengintai aktif sekarang, tanpa menunggu pukul 20.00. Matikan lagi untuk kembali mengikuti jam asli.</span></label>
+    </div>
+    <div class="setrow">
+      <input type="checkbox" id="optScare">
+      <label for="optScare"><b>Jumpscare</b><span>Wajah Sang Pengintai muncul tiba-tiba dengan kilatan layar dan suara keras saat kamu salah di jam aktif. Matikan jika kamu peka terhadap kilatan atau suara kencang.</span></label>
+    </div>
+    <div class="setrow">
+      <div style="flex:1;min-width:0"><b>Tes jumpscare</b><br><span class="note">Putar sekali sekarang untuk mengecek animasi dan suaranya. Kecilkan volume dulu.</span></div>
+      <button class="btn" type="button" id="btnScareTest">Tes</button>
+    </div>
+    <div class="setrow">
+      <div style="flex:1;min-width:0"><b>Reset Sang Pengintai</b><br><span class="note">Mengembalikan meter ke 0 dan membuka kunci quest. Progres quest tidak disentuh.</span></div>
+      <button class="btn" type="button" id="btnResetK">Reset meter</button>
+    </div>
+    <div class="setrow">
+      <div style="flex:1;min-width:0"><b>Ekspor progres</b><br><span class="note">Unduh progres, catatan, dan pengaturan sebagai file JSON untuk cadangan atau pindah perangkat.</span></div>
+      <button class="btn" type="button" id="btnExport">Ekspor</button>
+    </div>
+    <div class="setrow">
+      <div style="flex:1;min-width:0"><b>Impor progres</b><br><span class="note">Pulihkan progres dari file JSON hasil ekspor DeadQuery. Progres saat ini akan ditimpa setelah kamu mengonfirmasi.</span><br><span class="note" id="transferStatus" role="status" aria-live="polite"></span></div>
+      <button class="btn" type="button" id="btnImport">Impor</button>
+      <input type="file" id="importFile" accept="application/json,.json" hidden aria-label="Pilih file progres DeadQuery">
+    </div>
+    <div class="setrow">
+      <div style="flex:1;min-width:0"><b>Hapus semua progres</b><br><span class="note">Poin, quest selesai, rantai bersih, dan benang merah dihapus dari perangkat ini.</span></div>
+      <button class="btn" type="button" id="btnWipe">Hapus progres</button>
+    </div>
+  </div>
+</div>
+
+<div class="scare" id="scare" hidden aria-hidden="true">
+  <svg viewBox="0 0 200 250" role="presentation">
+    <defs><filter id="glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="4"/></filter></defs>
+    <path d="M100 6C38 6 18 70 24 132C28 186 8 224 0 250H200C192 224 172 186 176 132C182 70 162 6 100 6Z" fill="#050506" stroke="#2b0f14" stroke-width="3"/>
+    <ellipse cx="100" cy="122" rx="52" ry="68" fill="#d9d1c5"/>
+    <path d="M58 72C80 52 120 52 142 72" fill="none" stroke="#9c948a" stroke-width="3"/>
+    <ellipse cx="78" cy="104" rx="15" ry="21" fill="#050506"/>
+    <ellipse cx="122" cy="104" rx="15" ry="21" fill="#050506"/>
+    <circle cx="78" cy="108" r="7" fill="#e23b4e" filter="url(#glow)"/>
+    <circle cx="122" cy="108" r="7" fill="#e23b4e" filter="url(#glow)"/>
+    <circle cx="78" cy="108" r="3" fill="#ff8a96"/>
+    <circle cx="122" cy="108" r="3" fill="#ff8a96"/>
+    <path d="M68 160L77 148L86 165L94 146L100 167L108 146L116 165L123 148L132 160L128 194L100 206L72 194Z" fill="#050506"/>
+  </svg>
+  <p id="scareTxt"></p>
+</div>
+
+<div class="lock" id="lock" hidden role="alertdialog" aria-modal="true" aria-label="Kasus Gagal Malam Ini">
+  <div class="inner">
+    <h2>Kasus Gagal Malam Ini</h2>
+    <p>Sang Pengintai sudah berdiri di belakangmu. Semua quest terkunci sampai pagi. Progres yang sudah tersimpan tetap aman.</p>
+    <div class="count" id="lockCount"></div>
+    <p class="note">Quest dibuka kembali pukul 05.00 WITA.</p>
+    <div class="acts">
+      <button class="btn" type="button" id="lockOff">Matikan Sang Pengintai (latihan santai)</button>
+      <button class="btn" type="button" id="lockReset">Reset (mode uji coba)</button>
+    </div>
+  </div>
+</div>
+
+<div id="toastWrap" aria-live="polite" aria-atomic="false"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-asm.js"></script>
+<script src="config.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

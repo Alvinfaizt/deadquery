@@ -1,0 +1,16 @@
+# Vercel
+.vercel
+
+# Environment dan secret lokal
+.env
+.env.*
+!.env.example
+
+# Sistem operasi dan editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Log
+*.log

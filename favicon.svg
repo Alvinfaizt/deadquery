@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="DeadQuery">
+  <rect width="64" height="64" rx="14" fill="#0a0a0d"/>
+  <rect x="3" y="3" width="58" height="58" rx="12" fill="none" stroke="#2a2a33" stroke-width="2"/>
+  <circle cx="28" cy="28" r="15" fill="none" stroke="#e23b4e" stroke-width="6"/>
+  <circle cx="28" cy="28" r="4" fill="#ece6dc"/>
+  <line x1="39" y1="39" x2="53" y2="53" stroke="#e23b4e" stroke-width="7" stroke-linecap="round"/>
+</svg>

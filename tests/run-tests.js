@@ -1,0 +1,444 @@
+'use strict';
+/*
+ * Tes otomatis DeadQuery (Paket Fondasi).
+ * Jalankan dari folder DeadQuery:  node tests/run-tests.js
+ * Membutuhkan Node.js 22.5+ (memakai modul bawaan node:sqlite).
+ */
+const fs = require('fs');
+const path = require('path');
+const assert = require('assert');
+
+const root = path.join(__dirname, '..');
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
+const js = fs.readFileSync(path.join(root, 'script.js'), 'utf8');
+
+let passed = 0;
+function test(name, fn) {
+  fn();
+  passed += 1;
+  console.log('  ok - ' + name);
+}
+function extract(pattern, label) {
+  const m = js.match(pattern);
+  assert.ok(m, 'Tidak bisa mengekstrak ' + label + ' dari script.js');
+  return m[1];
+}
+function evalLiteral(pattern, label) {
+  return new Function('return (' + extract(pattern, label) + ');')();
+}
+
+const SEED = extract(/const SEED=`([\s\S]*?)`;/, 'SEED');
+const QUESTS = evalLiteral(/const QUESTS=(\[[\s\S]*?\n\]);/, 'QUESTS');
+const THREADS = evalLiteral(/const THREADS=(\{[\s\S]*?\n\});/, 'THREADS');
+const BN = evalLiteral(/const BN=(\[[\s\S]*?\n\]);/, 'BN');
+const EDGES = evalLiteral(/const EDGES=(\{[\s\S]*?\n\});/, 'EDGES');
+const QUEST_THREADS = evalLiteral(/const QUEST_THREADS=(\{[^}]*\});/, 'QUEST_THREADS');
+const gradeSlice = js.slice(js.indexOf('function norm'), js.indexOf('function table'));
+const { grade } = new Function(gradeSlice + ';return { grade };')();
+
+let DatabaseSync;
+try {
+  ({ DatabaseSync } = require('node:sqlite'));
+} catch (e) {
+  console.error('Tes membutuhkan Node.js 22.5+ dengan modul node:sqlite.');
+  process.exit(1);
+}
+const db = new DatabaseSync(':memory:');
+db.exec(SEED);
+function runSql(sql) {
+  const stmt = db.prepare(sql);
+  const cols = stmt.columns().map(c => c.name);
+  const rows = stmt.all().map(row => cols.map(c => row[c]));
+  return { cols, rows };
+}
+
+console.log('Data kasus & kunci jawaban');
+test('ada 16 quest dengan id 1-16 (dua sesi)', () => {
+  assert.deepStrictEqual(QUESTS.map(q => q.id), [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16]);
+});
+test('seed berisi 8 tabel kasus dua sesi', () => {
+  const names = runSql("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name").rows.map(r => r[0]);
+  assert.deepStrictEqual(names, ['access_logs', 'artifacts', 'evidence', 'loans', 'locations', 'suspects', 'victims', 'visitors']);
+});
+QUESTS.forEach(q => {
+  test('kunci quest ' + q.id + ' (' + q.concept + ') berjalan dan menghasilkan baris', () => {
+    const r = runSql(q.key);
+    assert.ok(r.cols.length > 0, 'tidak ada kolom');
+    assert.ok(r.rows.length > 0, 'tidak ada baris');
+    assert.strictEqual(grade(r, r, q.ordered), 'benar');
+  });
+});
+test('quest 8 menunjuk Rendra dan Tomi', () => {
+  const names = runSql(QUESTS[7].key).rows.map(r => r[0]).sort();
+  assert.deepStrictEqual(names, ['Rendra Wibisono', 'Tomi Ardiansyah']);
+});
+test('Lukas adalah orang luar (is_insider = 0)', () => {
+  assert.strictEqual(runSql("SELECT is_insider FROM suspects WHERE name='Lukas Handoko'").rows[0][0], 0);
+});
+
+console.log('Penilaian query');
+const key5 = runSql(QUESTS[4].key);
+test('urutan kolom bebas', () => {
+  const swapped = { cols: [...key5.cols].reverse(), rows: key5.rows.map(r => [...r].reverse()) };
+  assert.strictEqual(grade(swapped, key5, false), 'benar');
+});
+test('urutan baris bebas untuk quest tanpa ORDER BY', () => {
+  const shuffled = { cols: key5.cols, rows: [...key5.rows].reverse() };
+  assert.strictEqual(grade(shuffled, key5, false), 'benar');
+});
+test('urutan baris dinilai untuk quest ORDER BY', () => {
+  const key7 = runSql(QUESTS[6].key);
+  const reversed = { cols: key7.cols, rows: [...key7.rows].reverse() };
+  assert.strictEqual(grade(reversed, key7, true), 'nilai');
+});
+test('kolom salah terdeteksi', () => {
+  assert.strictEqual(grade({ cols: ['x', 'y'], rows: key5.rows }, key5, false), 'kolom');
+});
+test('jumlah baris salah terdeteksi', () => {
+  assert.strictEqual(grade({ cols: key5.cols, rows: key5.rows.slice(1) }, key5, false), 'baris');
+});
+test('nilai salah terdeteksi', () => {
+  const rows = key5.rows.map(r => [...r]);
+  rows[0][0] = 'Nama Lain';
+  assert.strictEqual(grade({ cols: key5.cols, rows }, key5, false), 'nilai');
+});
+test('nama kolom duplikat ditangani berurutan', () => {
+  const key = { cols: ['a', 'a'], rows: [[1, 2]] };
+  assert.strictEqual(grade({ cols: ['a', 'a'], rows: [[1, 2]] }, key, true), 'benar');
+  assert.strictEqual(grade({ cols: ['a', 'a'], rows: [[2, 1]] }, key, true), 'nilai');
+});
+
+console.log('Papan investigasi & benang merah');
+test('papan memuat semua korban, tersangka, lokasi, dan bukti', () => {
+  const ids = BN.map(n => n.id);
+  assert.strictEqual(new Set(ids).size, ids.length, 'id papan duplikat');
+  assert.strictEqual(BN.length, 27);
+  ['v1', 'v2',
+   's1', 's2', 's3', 's4', 's5', 's6', 's7',
+   'l1', 'l2', 'l3', 'l4', 'l5', 'l6', 'l7', 'l8',
+   'e1', 'e2', 'e3', 'e4', 'e5', 'e6', 'e7', 'e8', 'e9', 'e10',
+  ].forEach(id => assert.ok(ids.includes(id), 'node ' + id + ' hilang dari papan'));
+});
+test('semua ujung benang menunjuk node yang ada', () => {
+  const ids = new Set(BN.map(n => n.id));
+  Object.entries(EDGES).forEach(([thread, edges]) => {
+    assert.ok(THREADS[thread], 'benang ' + thread + ' tidak ada di THREADS');
+    edges.forEach(([a, b]) => {
+      assert.ok(ids.has(a), a + ' tidak ada di papan');
+      assert.ok(ids.has(b), b + ' tidak ada di papan');
+    });
+  });
+});
+test('benang lokasi-tersangka mencakup Mira dan Yoga', () => {
+  const edges = EDGES['locations|suspects'].map(e => e.join('-'));
+  assert.ok(edges.includes('s5-l6'));
+  assert.ok(edges.includes('s6-l2'));
+});
+test('benang hanya dipetakan dari quest pembukti hubungan', () => {
+  assert.deepStrictEqual(Object.keys(QUEST_THREADS).map(Number).sort(), [1, 5, 6, 8]);
+  Object.values(QUEST_THREADS).flat().forEach(k => assert.ok(THREADS[k], k + ' tidak dikenal'));
+  assert.ok(!js.includes('findThreads'), 'logika benang lama masih ada');
+  assert.ok(js.includes("if(st==='benar')"), 'benang harus menunggu jawaban benar');
+});
+
+console.log('Cerita & fondasi');
+test('koran konsisten: dua orang dalam, satu orang luar', () => {
+  assert.ok(js.includes('Dua Orang Dalam, Satu Orang Luar'));
+  assert.ok(!js.includes('Tiga Orang Dalam'));
+  assert.ok(!js.includes('tiga orang dalam'));
+});
+test('favicon dan metadata berbagi terpasang', () => {
+  assert.ok(fs.existsSync(path.join(root, 'favicon.svg')));
+  assert.ok(html.includes('rel="icon"'));
+  assert.ok(html.includes('property="og:title"'));
+  assert.ok(html.includes('name="theme-color"'));
+});
+test('peringatan jumpscare dan ekspor/impor tersedia', () => {
+  ['mWarn', 'btnWarnGo', 'btnWarnCalm', 'btnExport', 'btnImport', 'importFile', 'transferStatus', 'resultStatus']
+    .forEach(id => assert.ok(html.includes('id="' + id + '"'), id + ' hilang dari index.html'));
+  assert.ok(js.includes('function exportProgress'));
+  assert.ok(js.includes('function importProgress'));
+  assert.ok(js.includes('function sanitizeState'));
+});
+test('query berat dibatasi dan mesin SQL bisa dicoba lagi', () => {
+  assert.ok(js.includes('const MAX_ROWS=500'));
+  assert.ok(js.includes('truncated'));
+  assert.ok(js.includes('recursive'));
+  assert.ok(js.includes('function loadSqlEngine'));
+  assert.ok(js.includes('Coba muat ulang mesin SQL'));
+});
+test('font dan class tak terpakai sudah dibersihkan', () => {
+  assert.ok(!html.includes('Permanent+Marker'));
+  ['layout', 'quests', 'work', 'qlist', 'qitem', 'qt', 'qhead', 'hintbar', 'eylogo', 'teyes', 'logo']
+    .forEach(c => assert.ok(!new RegExp('\\.' + c + '(?=[\\s{:.,])').test(css), '.' + c + ' masih ada di CSS'));
+  assert.ok(css.includes('.sr-only'));
+});
+
+console.log('Sanitasi status (dasar ekspor/impor)');
+const stateSlice = js.slice(js.indexOf('function defState'), js.indexOf('function load'));
+const { defState, sanitizeState } = new Function('QUESTS', 'THREADS', 'DAILY',
+  stateSlice + ';return { defState, sanitizeState };')(QUESTS, THREADS, 5);
+test('status bawaan memiliki warnSeen', () => {
+  assert.strictEqual(defState().warnSeen, false);
+});
+test('impor menyaring quest, benang, dan nilai di luar batas', () => {
+  const clean = sanitizeState({
+    solved: { 1: { pts: 100, clean: true, at: 123 }, 99: { pts: 999 } },
+    threads: ['evidence|suspects', 'bogus', 'evidence|suspects'],
+    current: 99, meter: 500, mode: 'x',
+    notes: { 1: 'halo', 99: 'buang' },
+    warnSeen: true,
+  });
+  assert.deepStrictEqual(Object.keys(clean.solved), ['1']);
+  assert.deepStrictEqual(clean.threads, ['evidence|suspects']);
+  assert.strictEqual(clean.current, 16);
+  assert.strictEqual(clean.meter, 100);
+  assert.strictEqual(clean.mode, 'dash');
+  assert.deepStrictEqual(clean.notes, { 1: 'halo' });
+  assert.strictEqual(clean.warnSeen, true);
+});
+test('status rusak kembali ke bawaan yang aman', () => {
+  const clean = sanitizeState('bukan objek');
+  assert.deepStrictEqual(clean.solved, {});
+  assert.strictEqual(clean.current, 1);
+});
+
+console.log('Paket Gameplay: Tuduhan Akhir');
+const ACCUSE_KEY = evalLiteral(/const ACCUSE_KEY=(\{[^}]*\});/, 'ACCUSE_KEY');
+const accuseSlice = js.slice(js.indexOf('function endingForScore'), js.indexOf('function updateBestResult'));
+const { scoreAccusation, endingForScore } = new Function('ACCUSE_KEY', accuseSlice + ';return { scoreAccusation, endingForScore };')(ACCUSE_KEY);
+test('tuduhan sempurna bernilai 100', () => {
+  const r = scoreAccusation({ main: 3, accomplices: [4, 1], motive: 'dicoret', evidence: [1, 5, 3] });
+  assert.strictEqual(r.score, 100);
+  assert.deepStrictEqual(r.parts, { main: 40, accomplices: 30, motive: 10, evidence: 20 });
+  assert.strictEqual(r.ending, 'Kasus Ditutup Sempurna');
+});
+test('urutan kaki tangan dan bukti bebas', () => {
+  const r = scoreAccusation({ main: 3, accomplices: [1, 4], motive: 'dicoret', evidence: [3, 1, 5] });
+  assert.strictEqual(r.score, 100);
+});
+test('pelaku utama salah kehilangan 40 poin', () => {
+  const r = scoreAccusation({ main: 1, accomplices: [4, 3], motive: 'kontrak', evidence: [1, 5, 3] });
+  assert.strictEqual(r.parts.main, 0);
+  assert.ok(r.score < 70);
+});
+test('kaki tangan dan bukti sebagian dinilai proporsional', () => {
+  const r = scoreAccusation({ main: 3, accomplices: [4, 7], motive: 'dicoret', evidence: [1, 5, 7] });
+  assert.strictEqual(r.parts.accomplices, 5);
+  assert.strictEqual(r.parts.evidence, 8);
+  assert.strictEqual(r.score, 63);
+});
+test('empat tingkat akhir tersedia', () => {
+  assert.strictEqual(endingForScore(95).title, 'Kasus Ditutup Sempurna');
+  assert.strictEqual(endingForScore(75).title, 'Kasus Ditutup');
+  assert.strictEqual(endingForScore(50).title, 'Kasus Ditutup dengan Celah');
+  assert.strictEqual(endingForScore(20).title, 'Berkas Dikembalikan');
+});
+test('kunci tuduhan konsisten dengan data kasus', () => {
+  assert.strictEqual(runSql('SELECT name FROM suspects WHERE id=' + ACCUSE_KEY.main).rows[0][0], 'Tomi Ardiansyah');
+  const accNames = ACCUSE_KEY.accomplices.map(id =>
+    runSql('SELECT name FROM suspects WHERE id=' + id).rows[0][0]).sort();
+  assert.deepStrictEqual(accNames, ['Lukas Handoko', 'Rendra Wibisono']);
+  const evNames = ACCUSE_KEY.evidence.map(id =>
+    runSql('SELECT item FROM evidence WHERE id=' + id).rows[0][0]).sort();
+  assert.deepStrictEqual(evNames, ['Botol minum klub', 'Bungkus serbuk putih', 'Catatan jadwal minum']);
+});
+test('status gameplay tersanitasi untuk ekspor/impor', () => {
+  const clean = sanitizeState({
+    generalNote: 'teori besar',
+    accuseDraft: { main: 3, accomplices: [4, 1, 7], motive: 'dicoret', evidence: [1, 5, 3, 9] },
+    accusation: { main: 3, accomplices: [4, 1], motive: 'dicoret', evidence: [1, 5, 3], score: 100, ending: 'Kasus Ditutup Sempurna', at: 123 },
+    badgesSeen: ['first', 'first', 42], badgesInit: true,
+    bestResult: { points: 1450, accusationScore: 100, clean: 8, at: 123 },
+  });
+  assert.strictEqual(clean.generalNote, 'teori besar');
+  assert.deepStrictEqual(clean.accuseDraft.accomplices, [4, 1]);
+  assert.deepStrictEqual(clean.accuseDraft.evidence, [1, 5, 3]);
+  assert.strictEqual(clean.accusation.score, 100);
+  assert.deepStrictEqual(clean.badgesSeen, ['first']);
+  assert.strictEqual(clean.bestResult.accusationScore, 100);
+  const invalid = sanitizeState({ accusation: { main: 3, accomplices: [4], motive: 'dicoret', evidence: [1] } });
+  assert.strictEqual(invalid.accusation, null);
+});
+test('antarmuka gameplay lengkap', () => {
+  ['vAccuse', 'accuseBody', 'avBack', 'mCert', 'certBody', 'btnCertCopy', 'btnCertShare', 'btnCertDownload', 'toastWrap']
+    .forEach(id => assert.ok(html.includes('id="' + id + '"'), id + ' hilang dari index.html'));
+  ['accuse', 'cert', 'replay'].forEach(act =>
+    assert.ok(html.includes('data-act="' + act + '"'), 'tombol arsip ' + act + ' hilang'));
+  ['function renderAccuse', 'function submitAccuse', 'function checkBadgeUnlocks', 'function openCert',
+   'function downloadCert', 'function replaySession', 'generalNote', 'Deduksi Sempurna', 'Pencatat Ulung']
+    .forEach(text => assert.ok(js.includes(text), text + ' hilang dari script.js'));
+  assert.ok(css.includes('.toast'));
+  assert.ok(css.includes('.accuse-form'));
+  assert.ok(css.includes('.cert'));
+});
+
+console.log('Paket Belajar + Sesi 2');
+test('quest Sesi 2 mencakup konsep yang dijanjikan', () => {
+  const concepts = QUESTS.slice(8).map(q => q.concept).join(' | ');
+  ['DISTINCT', 'LIKE', 'IS NULL', 'HAVING', 'LEFT JOIN', 'CASE', 'CTE'].forEach(c =>
+    assert.ok(concepts.includes(c), 'konsep ' + c + ' hilang dari Sesi 2'));
+});
+test('quest terakhir Sesi 2 menunjuk Dimas dan peta yang hilang', () => {
+  const r = runSql(QUESTS[15].key);
+  assert.deepStrictEqual(r.rows, [['Dimas Prawira', 'Peta Pelabuhan Kuno', 3]]);
+});
+test('LEFT JOIN Sesi 2 mempertahankan semua artefak', () => {
+  const r = runSql(QUESTS[12].key);
+  assert.strictEqual(r.rows.length, 8);
+  assert.ok(r.rows.some(row => row[1] === null));
+});
+const SCHEMA = evalLiteral(/const SCHEMA=(\{[\s\S]*?\n\});/, 'SCHEMA');
+const TABLES = evalLiteral(/const TABLES=(\[[^\]]*\]);/, 'TABLES');
+const belajarSlice = js.slice(js.indexOf('const SQL_KEYWORDS'), js.indexOf('const GLOSSARY'))
+  + js.slice(js.indexOf('function autocompleteSuggestions'), js.indexOf('function syncSqlEditor'));
+const belajar = new Function('TABLES', 'SCHEMA', 'esc',
+  belajarSlice + ';return { highlightSql, explainSqlError, autocompleteSuggestions, didYouMean };')(
+  TABLES, SCHEMA, s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])));
+test('highlight SQL mewarnai kata kunci, tabel, dan teks', () => {
+  const out = belajar.highlightSql("SELECT name FROM artifacts WHERE name LIKE '%Kris%'");
+  assert.ok(out.includes('tok-kw'));
+  assert.ok(out.includes('tok-tbl'));
+  assert.ok(out.includes('tok-str'));
+});
+test('error tabel salah berbahasa Inggris dengan saran', () => {
+  const msg = belajar.explainSqlError('no such table: victim');
+  assert.ok(msg.includes('does not exist'));
+  assert.ok(msg.includes('Did you mean'));
+  assert.ok(msg.includes('victims'));
+});
+test('error kolom salah berbahasa Inggris dengan saran', () => {
+  const msg = belajar.explainSqlError('no such column: nme');
+  assert.ok(msg.includes('Column'));
+  assert.ok(msg.includes('name'));
+});
+test('error sintaks dan agregat dijelaskan dalam bahasa Inggris', () => {
+  assert.ok(belajar.explainSqlError('near "FORM": syntax error').includes('Syntax error'));
+  assert.ok(belajar.explainSqlError('misuse of aggregate: COUNT()').includes('HAVING'));
+});
+test('autocomplete menyarankan kata kunci, tabel, dan kolom', () => {
+  assert.ok(belajar.autocompleteSuggestions('SEL', 'SEL').some(x => x.value === 'SELECT'));
+  assert.ok(belajar.autocompleteSuggestions('art', 'SELECT * FROM art').some(x => x.value === 'artifacts'));
+  assert.ok(belajar.autocompleteSuggestions('na', 'SELECT a.na FROM artifacts a').some(x => x.value === 'name'));
+});
+test('status riwayat dan sandbox tersanitasi', () => {
+  const clean = sanitizeState({
+    sandboxDraft: 'SELECT * FROM loans;',
+    queryHistory: [
+      { sql: 'SELECT 1', at: 1, source: 'Quest 9', status: 'benar' },
+      { sql: 42 }, 'rusak',
+    ],
+  });
+  assert.strictEqual(clean.sandboxDraft, 'SELECT * FROM loans;');
+  assert.strictEqual(clean.queryHistory.length, 1);
+  assert.strictEqual(clean.queryHistory[0].source, 'Quest 9');
+});
+test('antarmuka belajar lengkap', () => {
+  ['donePaperSub', 'doneHeadline', 'doneByline',
+   'sqlHighlight', 'sqlComplete', 'btnHistory', 'btnGlossary', 'vSandbox', 'sandboxSql',
+   'sandboxHighlight', 'sandboxComplete', 'btnSandboxRun', 'mGlossary', 'glossarySearch',
+   'glossaryBody', 'mHistory', 'historyBody', 'doneRecap', 'lc2List', 'lc2Pill']
+    .forEach(id => assert.ok(html.includes('id="' + id + '"'), id + ' hilang dari index.html'));
+  ['sandbox', 'glossary', 'news2'].forEach(act =>
+    assert.ok(html.includes('data-act="' + act + '"'), 'tombol arsip ' + act + ' hilang'));
+  ['function highlightSql', 'function explainSqlError', 'function autocompleteSuggestions',
+   'function setupSqlEditor', 'function recordHistory', 'function openGlossary',
+   'function recapForConcept', 'function runSandbox', 'function openNews2', 'Kasus Peta yang Hilang di Museum',
+   'QUEST_HEADLINES', 'EDISI QUEST', 'Nama di Balik Peta yang Hilang Terungkap']
+    .forEach(text => assert.ok(js.includes(text), text + ' hilang dari script.js'));
+  assert.ok(css.includes('.sql-highlight'));
+  assert.ok(css.includes('.sql-complete'));
+  assert.ok(css.includes('.glossary-item'));
+});
+
+console.log('Paket Online/PWA');
+const readFile = rel => fs.readFileSync(path.join(root, rel), 'utf8');
+test('manifest PWA valid dan bisa dipasang', () => {
+  const manifest = JSON.parse(readFile('manifest.webmanifest'));
+  assert.strictEqual(manifest.short_name, 'DeadQuery');
+  assert.strictEqual(manifest.display, 'standalone');
+  assert.strictEqual(manifest.lang, 'id');
+  assert.ok(manifest.icons.some(i => i.sizes === '192x192'));
+  assert.ok(manifest.icons.some(i => i.sizes === '512x512' && i.purpose === 'maskable'));
+  assert.ok(html.includes('rel="manifest"'));
+});
+test('ikon PWA adalah PNG dengan ukuran benar', () => {
+  [['icons/icon-192.png', 192], ['icons/icon-512.png', 512],
+   ['icons/icon-maskable-512.png', 512], ['icons/apple-touch-icon.png', 180]].forEach(([rel, size]) => {
+    const buf = fs.readFileSync(path.join(root, rel));
+    assert.strictEqual(buf.toString('ascii', 1, 4), 'PNG', rel + ' bukan PNG');
+    assert.strictEqual(buf.readUInt32BE(16), size, rel + ' lebar salah');
+    assert.strictEqual(buf.readUInt32BE(20), size, rel + ' tinggi salah');
+  });
+});
+test('service worker menyimpan app shell dan melewati API Supabase', () => {
+  const sw = readFile('sw.js');
+  ['deadquery-v1', './index.html', './style.css', './script.js', 'manifest.webmanifest',
+   'supabase.co', "req.mode === 'navigate'", 'skipWaiting', 'clients.claim']
+    .forEach(text => assert.ok(sw.includes(text), text + ' hilang dari sw.js'));
+  assert.ok(js.includes("navigator.serviceWorker.register('sw.js')"));
+  assert.ok(js.includes('beforeinstallprompt'));
+});
+test('skema Supabase memakai RLS dan memisahkan skor publik dari progres privat', () => {
+  const schema = readFile('supabase/schema.sql');
+  ['create table if not exists public.profiles',
+   'create table if not exists public.progress',
+   'create table if not exists public.scores',
+   'enable row level security',
+   'auth.uid() = user_id',
+   'scores_select_public',
+   'on delete cascade']
+    .forEach(text => assert.ok(schema.includes(text), text + ' hilang dari schema.sql'));
+  assert.ok(!schema.toLowerCase().includes('service_role'));
+});
+test('panduan setup online tersedia', () => {
+  const guide = readFile('README-online.md');
+  ['Supabase', 'schema.sql', 'anon public key', 'service_role', 'HTTPS', 'Pasang aplikasi']
+    .forEach(text => assert.ok(guide.includes(text), text + ' hilang dari README-online.md'));
+});
+test('profil detektif tersanitasi', () => {
+  const clean = sanitizeState({ profile: { name: 'Detektif Escape', badge: 'SQL' }, autoSync: false });
+  assert.deepStrictEqual(clean.profile, { name: 'Detektif Escape', badge: 'SQL' });
+  assert.strictEqual(clean.autoSync, false);
+  const invalid = sanitizeState({ profile: { name: 42, badge: 'HACK' } });
+  assert.deepStrictEqual(invalid.profile, { name: '', badge: 'Q' });
+});
+test('antarmuka online lengkap', () => {
+  ['profileLine', 'mOnline', 'profileName', 'profileBadge', 'btnProfileSave',
+   'onlineUrl', 'onlineKey', 'btnOnlineConfig', 'onlineEmail', 'onlinePassword',
+   'btnSignIn', 'btnSignUp', 'btnSignOut', 'autoSync', 'btnSyncUp', 'btnSyncDown', 'btnInstall']
+    .forEach(id => assert.ok(html.includes('id="' + id + '"'), id + ' hilang dari index.html'));
+  ['online', 'install'].forEach(act =>
+    assert.ok(html.includes('data-act="' + act + '"'), 'tombol arsip ' + act + ' hilang'));
+  ['function openOnline', 'function saveProfile', 'function authRequest',
+   'function syncUp', 'function syncDown', 'function scheduleAutoSync',
+   'async function openLead', 'function installApp', '/rest/v1/scores', '/auth/v1/token']
+    .forEach(text => assert.ok(js.includes(text), text + ' hilang dari script.js'));
+});
+
+test('konfigurasi deploy Vercel siap', () => {
+  const vercel = JSON.parse(readFile('vercel.json'));
+  const sources = vercel.headers.map(h => h.source);
+  assert.ok(sources.includes('/sw.js'));
+  assert.ok(sources.includes('/manifest.webmanifest'));
+  const ignore = readFile('.vercelignore');
+  assert.ok(ignore.includes('tests'));
+  assert.ok(readFile('README-online.md').includes('Framework Preset: Other'));
+});
+
+test('konfigurasi publik dan pemulihan kata sandi siap', () => {
+  const config = readFile('config.js');
+  assert.ok(config.includes('DEADQUERY_SUPABASE'));
+  assert.ok(config.includes('anonKey'));
+  assert.ok(!config.includes('service_role key di file ini') === false);
+  assert.ok(html.includes('src="config.js"'));
+  ['btnRecover', 'resetPasswordBox', 'newPassword', 'btnResetPassword']
+    .forEach(id => assert.ok(html.includes('id="' + id + '"'), id + ' hilang dari index.html'));
+  ['function defaultOnlineConfig', 'function recoverPassword', 'function resetPassword',
+   'function handleRecoveryHash', '/auth/v1/recover']
+    .forEach(text => assert.ok(js.includes(text), text + ' hilang dari script.js'));
+  assert.ok(readFile('sw.js').includes('./config.js'));
+});
+
+console.log('\nSemua ' + passed + ' tes lulus.');
