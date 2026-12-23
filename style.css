@@ -1057,3 +1057,10 @@ input:focus,textarea:focus,select:focus{border-color:rgba(255,92,104,.68)!import
 /* Query panjang tidak membungkus: nomor baris, highlight, dan autocomplete tetap sejajar seperti editor referensi */
 .sql-editor textarea{white-space:pre;overflow-x:auto}
 .sql-editor .sql-highlight{white-space:pre;overflow-wrap:normal}
+.sql-complete{width:min(430px,92vw)!important;background:#0d0d0f!important;border-color:rgba(255,255,255,.18)!important}
+.sql-complete button{grid-template-columns:24px auto auto 1fr!important;min-height:30px!important;padding:4px 8px!important;gap:7px!important}
+.complete-icon{color:#d7e6f5!important}
+.complete-value{color:#fff!important;font-weight:700}
+.complete-type{color:#aeb8c2;white-space:nowrap}
+.sql-complete small{color:#d7e6f5!important}
+.sql-complete button[aria-selected=true]{background:#0b4d78!important}

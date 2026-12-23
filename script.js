@@ -765,21 +765,21 @@ function autocompleteSuggestions(prefix,before){
       if(m[2]&&!SQL_KEYWORDS.includes(m[2].toUpperCase()))aliasMap[m[2].toLowerCase()]=m[1].toLowerCase();
     }
     const table=aliasMap[dot[1].toLowerCase()]||dot[1].toLowerCase();
-    if(SCHEMA[table])pool=SCHEMA[table].map(c=>({value:c[0],kind:'Kolom '+table+': '+c[2]}));
+    if(SCHEMA[table])pool=SCHEMA[table].map(c=>({value:c[0],kind:'Kolom',type:c[1],table}));
   }else if(/\b(from|join)\s+[\w]*$/i.test(String(before||''))){
-    pool=TABLES.map(t=>({value:t,kind:TABLE_DESCRIPTIONS[t]}));
+    pool=TABLES.map(t=>({value:t,kind:'Tabel',type:'table',table:t}));
   }else{
     pool=[
-      ...SQL_KEYWORDS.map(k=>({value:k,kind:'Kata kunci SQL'})),
-      ...SQL_FUNCTIONS.map(k=>({value:k,kind:'Fungsi SQL'})),
-      ...TABLES.map(t=>({value:t,kind:TABLE_DESCRIPTIONS[t]})),
-      ...Object.entries(SCHEMA).flatMap(([t,cols])=>cols.map(c=>({value:c[0],kind:'Kolom '+t+': '+c[2]})))
+      ...SQL_KEYWORDS.map(k=>({value:k,kind:'Kata kunci',type:'keyword',table:'SQL'})),
+      ...SQL_FUNCTIONS.map(k=>({value:k,kind:'Fungsi',type:'function',table:'SQL'})),
+      ...TABLES.map(t=>({value:t,kind:'Tabel',type:'table',table:t})),
+      ...Object.entries(SCHEMA).flatMap(([t,cols])=>cols.map(c=>({value:c[0],kind:'Kolom',type:c[1],table:t})))
     ];
   }
   const seen=new Set();
   return pool.filter(x=>{
-    const key=x.value.toLowerCase();
-    if(seen.has(key)||!key.startsWith(p)||key===p)return false;
+    const key=x.value.toLowerCase()+'|'+(x.table||'');
+    if(seen.has(key)||!x.value.toLowerCase().startsWith(p)||x.value.toLowerCase()===p)return false;
     seen.add(key);return true;
   }).slice(0,8);
 }
@@ -809,7 +809,7 @@ function setupSqlEditor(textareaId,highlightId,completeId,onInput){
     prefixStart=caret-prefix.length;
     items=autocompleteSuggestions(prefix,before);index=0;
     if(!items.length){hide();return;}
-    box.innerHTML=items.map((x,i)=>'<button type="button" role="option" data-complete="'+i+'" aria-selected="'+(i===index)+'"><span class="complete-icon">'+(x.kind.startsWith('Tabel')?'▦':x.kind.startsWith('Kolom')?'▤':x.kind.startsWith('Fungsi')?'ƒ':'⌁')+'</span><span class="complete-value">'+esc(x.value)+'</span><small>'+esc(x.kind)+'</small></button>').join('');
+    box.innerHTML=items.map((x,i)=>'<button type="button" role="option" data-complete="'+i+'" aria-selected="'+(i===index)+'"><span class="complete-icon">'+(x.kind==='Tabel'?'▦':x.kind==='Kolom'?'⬡':x.kind==='Fungsi'?'ƒ':'⌁')+'</span><span class="complete-value">'+esc(x.value)+'</span><span class="complete-type">('+esc(x.type||x.kind)+')</span><small>'+esc(x.table||'')+'</small></button>').join('');
     box.hidden=false;
     const cs=getComputedStyle(ta),lineHeight=parseFloat(cs.lineHeight)||22;
     const lines=before.split('\n'),line=lines[lines.length-1];
@@ -817,7 +817,7 @@ function setupSqlEditor(textareaId,highlightId,completeId,onInput){
     const ctx=canvas.getContext('2d');ctx.font=cs.font;
     const x=parseFloat(cs.paddingLeft)+ctx.measureText(line).width-ta.scrollLeft;
     const y=parseFloat(cs.paddingTop)+(lines.length-1)*lineHeight-ta.scrollTop;
-    const boxWidth=Math.min(640,ta.clientWidth);
+    const boxWidth=Math.min(430,ta.clientWidth);
     box.style.width=boxWidth+'px';
     box.style.left=Math.max(0,Math.min(x,ta.clientWidth-boxWidth))+'px';
     const below=y+lineHeight+6;
