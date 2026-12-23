@@ -2,7 +2,7 @@
 
 **Game belajar SQL bergaya detektif dalam bahasa Indonesia.** Setiap kasus diselesaikan bukan dengan memilih jawaban, melainkan dengan menulis query SQLite sungguhan langsung di browser — memeriksa korban, tersangka, lokasi, dan barang bukti sampai rantai kejadiannya terbukti.
 
-> Status: beta publik. Mode lokal dapat dimainkan penuh; akun, cloud save, dan leaderboard antar-pemain aktif setelah backend Supabase dikonfigurasi.
+> Status: tayang publik di https://deadquery.vercel.app. Pemain wajib login dengan Google atau email; akun, cloud save, username, leaderboard, Killer Mingguan, dan pengaturan admin aktif melalui Supabase.
 
 ## Kasus yang tersedia
 
@@ -21,16 +21,18 @@ Terbuka setelah Tuduhan Akhir Sesi 1 terkirim. Delapan quest baru (9–16) menel
 
 ## Fitur
 
-- **Editor SQL** dengan pewarnaan sintaks, autocomplete kata kunci/tabel/kolom (termasuk kolom setelah alias), indentasi Tab/Shift+Tab, dan Ctrl+Space.
+- **Editor SQL** full kanan dengan nomor baris, pewarnaan sintaks merah/putih, autocomplete dekat kursor untuk kata kunci/tabel/kolom/fungsi, indentasi Tab/Shift+Tab, Ctrl+Space, serta paste & cut dinonaktifkan.
 - **Pesan error SQL berbahasa Inggris** dengan saran perbaikan, misalnya tabel `victim` diarahkan ke `victims`.
 - **Koran Lembar Subuh** terbit setiap quest selesai, plus edisi khusus saat kasus ditutup.
 - **Papan investigasi** dengan benang merah yang hanya terbuka dari jawaban query yang benar.
 - **Catatan investigasi** umum dan per quest, tersimpan otomatis dan dapat diedit kapan saja.
-- **Lencana, pangkat detektif, sertifikat hasil** (salin, bagikan, atau unduh PNG), dan mode main ulang.
+- **Koleksi Prestasi, Bestiari kesalahan query, pangkat detektif, dan sertifikat hasil** (salin, bagikan, atau unduh PNG).
 - **Glosarium SQL** yang dapat dicari, rekap konsep per quest, riwayat 30 query terakhir, dan **latihan bebas (sandbox)** tanpa penilaian.
-- **Ekspor/impor progres** JSON untuk cadangan atau pindah perangkat.
+- **Pengaturan khusus admin** untuk Sang Pengintai, bunyi, jumpscare, ekspor/impor, dan reset progres. Player tidak dapat mengubah pengaturan.
 - **PWA** — dapat dipasang dan dimainkan offline setelah kunjungan pertama melalui HTTPS atau localhost.
-- **Profil & online (opsional)** — akun email, cloud save, dan leaderboard antar-pemain melalui Supabase.
+- **Akun wajib login** — Google atau email + kata sandi, username unik, cloud save otomatis, profil sidebar kanan, dan leaderboard polaroid antar-pemain melalui Supabase.
+- **Killer Mingguan** — satu member diundi tiap minggu, menerima undangan email, dan hanya pukul 20.00–05.00 WITA dapat mencuri 10 poin pemain aktif.
+- **Mode malam & jumpscare** — tema CCTV merah pukul 20.00–05.00 WITA, bel untuk pemain login, suara seram random, dan jumpscare saat query salah (pasti muncul setelah salah 3 kali).
 
 ## Teknologi
 
@@ -59,7 +61,7 @@ Konfigurasi header service worker dan manifest PWA sudah disiapkan di `vercel.js
 
 ## Mengaktifkan fitur online (opsional)
 
-Tanpa konfigurasi apa pun, game berjalan penuh dalam mode lokal. Untuk mengaktifkan akun, cloud save, dan leaderboard bagi semua pengunjung:
+Versi publik memakai Supabase. Untuk membuat salinan sendiri dengan backend baru:
 
 1. Buat project di [supabase.com](https://supabase.com).
 2. Jalankan isi `supabase/schema.sql` di SQL Editor Supabase.
