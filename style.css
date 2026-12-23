@@ -1111,3 +1111,14 @@ input:focus,textarea:focus,select:focus{border-color:rgba(255,92,104,.68)!import
 #vQuest .sql-editor{margin:0!important}
 #vQuest .sql-editor textarea{caret-color:#fff;text-decoration:none!important}
 .avatar-btn{overflow:visible!important;flex:0 0 auto}
+
+/* Warna sintaks editor seperti Supabase / editor SQL */
+.sql-highlight{color:#d4d4d4!important}
+.tok-kw{color:#c586c0!important;font-weight:600}
+.tok-str{color:#ce9178!important}
+.tok-num{color:#b5cea8!important}
+.tok-fn{color:#dcdcaa!important}
+.tok-com{color:#6a9955!important;font-style:italic}
+.tok-tbl{color:#4ec9b0!important}
+.tok-col{color:#9cdcfe!important}
+.tok-op{color:#d4d4d4!important}

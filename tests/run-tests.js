@@ -376,7 +376,7 @@ test('ikon PWA adalah PNG dengan ukuran benar', () => {
 });
 test('service worker menyimpan app shell dan melewati API Supabase', () => {
   const sw = readFile('sw.js');
-  ['deadquery-v38', './index.html', './style.css', './script.js', 'manifest.webmanifest',
+  ['deadquery-v39', './index.html', './style.css', './script.js', 'manifest.webmanifest',
    'supabase.co', "req.mode === 'navigate'", 'skipWaiting', 'clients.claim']
     .forEach(text => assert.ok(sw.includes(text), text + ' hilang dari sw.js'));
   assert.ok(js.includes("navigator.serviceWorker.register('sw.js')"));
@@ -516,7 +516,7 @@ test('tema killer aktif dan halaman login CCTV', () => {
   assert.ok(!html.includes('Crimson') && !html.includes('Unismuh') && !html.includes('SSO'), 'merek referensi tidak boleh ikut');
   assert.ok(css.includes('.login-grid') && css.includes('#btnLoginGoogle'));
   const sw = readFile('sw.js');
-  assert.ok(sw.includes('deadquery-v38'), 'versi cache sw.js belum naik');
+  assert.ok(sw.includes('deadquery-v39'), 'versi cache sw.js belum naik');
 });
 
 
@@ -750,6 +750,13 @@ test('toolbar quest ramping run tidak menyatu dinding', () => {
   assert.ok(css.includes('#vQuest .qtab{padding:5px 14px!important'));
   assert.ok(css.includes('#vQuest #btnRun{min-height:34px!important'));
   assert.ok(css.includes('caret-color:#fff'));
+});
+
+
+test('warna sintaks editor seperti Supabase', () => {
+  assert.ok(css.includes('.tok-kw{color:#c586c0!important'));
+  assert.ok(css.includes('.tok-tbl{color:#4ec9b0!important'));
+  assert.ok(css.includes('.tok-str{color:#ce9178!important'));
 });
 
 console.log('\nSemua ' + passed + ' tes lulus.');
