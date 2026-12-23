@@ -1024,7 +1024,7 @@ function syncNavActions(v){
   const box=$('navActions');if(!box)return;box.innerHTML='';
   const ids={home:'vHome',quest:'vQuest',board:'vBoard',accuse:'vAccuse',sandbox:'vSandbox',lead:'vLead',achievement:'vAchievement',bestiary:'vBestiary',cert:'vCert'};const view=$(ids[v]||'');
   if(!view)return;
-  view.querySelectorAll('.viewbar button').forEach(btn=>{
+  view.querySelectorAll('.viewbar button,.lead-head-actions button').forEach(btn=>{
     const clone=btn.cloneNode(true);clone.removeAttribute('id');clone.className='btn small';
     clone.addEventListener('click',()=>btn.click());box.appendChild(clone);
   });
