@@ -1,5 +1,5 @@
 /* DeadQuery service worker: app shell offline + runtime cache CDN */
-const CACHE = 'deadquery-v26';
+const CACHE = 'deadquery-v27';
 const APP_SHELL = [
   './',
   './index.html',

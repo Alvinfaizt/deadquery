@@ -2309,7 +2309,7 @@ function renderProfileLine(){
 function renderOnline(){
   $('profileName').value=S.profile.name||'';
   const navOut=$('btnNavSignOut');if(navOut)navOut.hidden=!onlineUser();
-  $('btnSyncUp').disabled=!onlineUser();
+  
   const earned=badgeStates().filter(b=>b.on);
   $('profileStats').innerHTML=
     '<div><small>Poin</small><b>'+totalPoints()+'</b></div>'+
@@ -2952,9 +2952,6 @@ handleRecoveryHash();
 loadAdminSettings();
 renderLandingAuth();
 startPresenceHeartbeat();
-$('btnSyncUp')?.addEventListener('click',()=>syncUp(true));
-$('btnReplay')?.addEventListener('click',replaySession);
-$('btnInstall')?.addEventListener('click',installApp);
 
 /* ---------- Mulai ---------- */
 setupSqlEditor('sql','sqlHighlight','sqlComplete',null);

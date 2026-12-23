@@ -376,7 +376,7 @@ test('ikon PWA adalah PNG dengan ukuran benar', () => {
 });
 test('service worker menyimpan app shell dan melewati API Supabase', () => {
   const sw = readFile('sw.js');
-  ['deadquery-v26', './index.html', './style.css', './script.js', 'manifest.webmanifest',
+  ['deadquery-v27', './index.html', './style.css', './script.js', 'manifest.webmanifest',
    'supabase.co', "req.mode === 'navigate'", 'skipWaiting', 'clients.claim']
     .forEach(text => assert.ok(sw.includes(text), text + ' hilang dari sw.js'));
   assert.ok(js.includes("navigator.serviceWorker.register('sw.js')"));
@@ -408,10 +408,8 @@ test('profil detektif tersanitasi', () => {
 });
 test('antarmuka online lengkap', () => {
   ['rolePill', 'btnSoundTest', 'mOnline', 'profileName', 'btnProfileSave',
-   'btnNavSignOut', 'btnSyncUp', 'btnInstall', 'profileStats', 'profileAchievements']
+   'btnNavSignOut', 'profileStats', 'profileAchievements']
     .forEach(id => assert.ok(html.includes('id="' + id + '"'), id + ' hilang dari index.html'));
-  ['btnReplay'].forEach(id =>
-    assert.ok(html.includes('id="' + id + '"'), id + ' hilang dari profil'));
   ['function openOnline', 'function saveProfile', 'function authRequest',
    'function syncUp', 'function syncDown', 'function scheduleAutoSync',
    'async function openLead', 'function installApp', '/rest/v1/scores', '/auth/v1/token']
@@ -518,7 +516,7 @@ test('tema killer aktif dan halaman login CCTV', () => {
   assert.ok(!html.includes('Crimson') && !html.includes('Unismuh') && !html.includes('SSO'), 'merek referensi tidak boleh ikut');
   assert.ok(css.includes('.login-grid') && css.includes('#btnLoginGoogle'));
   const sw = readFile('sw.js');
-  assert.ok(sw.includes('deadquery-v26'), 'versi cache sw.js belum naik');
+  assert.ok(sw.includes('deadquery-v27'), 'versi cache sw.js belum naik');
 });
 
 
@@ -672,6 +670,11 @@ test('filter prestasi berfungsi dan arsip tidak bypass login', () => {
   assert.ok(html.includes('data-badge-filter="quest"'));
   assert.ok(js.includes('window.__badgeFilter'));
   assert.ok(js.includes("if(onlineConfigured()&&!onlineUser())showView('login')"));
+});
+
+
+test('tombol sinkron pasang main ulang di profil dihapus', () => {
+  ['btnReplay'].forEach(id => assert.ok(!html.includes('id="' + id + '"'), id + ' masih ada'));
 });
 
 console.log('\nSemua ' + passed + ' tes lulus.');
