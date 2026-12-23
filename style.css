@@ -1192,3 +1192,5 @@ body.quest-view .top{padding-left:16px!important;padding-right:16px!important}
 #mOnline{justify-content:flex-end!important;align-items:stretch!important;padding:0!important}
 #mOnline .modal{width:min(380px,92vw)!important;max-height:100vh!important;height:100vh!important;border-radius:0!important;margin:0!important;overflow-y:auto!important;animation:profileSlide .25s ease}
 @keyframes profileSlide{from{transform:translateX(100%)}to{transform:translateX(0)}}
+#mOnline{z-index:120!important}
+#mOnline .modal{padding-top:22px!important}

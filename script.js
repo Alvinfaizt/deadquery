@@ -2349,7 +2349,7 @@ function renderOnline(){
   renderProfileLine();
   renderLandingAuth();
 }
-function openOnline(){renderOnline();openModal('mOnline');refreshWeeklyKiller();}
+function openOnline(){if(!$('mOnline').hidden){closeModals();return;}renderOnline();openModal('mOnline');refreshWeeklyKiller();}
 async function saveProfile(){
   const name=$('profileName').value.trim();
   if(onlineUser()&&name!==S.profile.name){
