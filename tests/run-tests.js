@@ -376,7 +376,7 @@ test('ikon PWA adalah PNG dengan ukuran benar', () => {
 });
 test('service worker menyimpan app shell dan melewati API Supabase', () => {
   const sw = readFile('sw.js');
-  ['deadquery-v54', './index.html', './style.css', './script.js', 'manifest.webmanifest',
+  ['deadquery-v57', './index.html', './style.css', './script.js', 'manifest.webmanifest',
    'supabase.co', "req.mode === 'navigate'", 'skipWaiting', 'clients.claim']
     .forEach(text => assert.ok(sw.includes(text), text + ' hilang dari sw.js'));
   assert.ok(js.includes("navigator.serviceWorker.register('sw.js')"));
@@ -516,7 +516,7 @@ test('tema killer aktif dan halaman login CCTV', () => {
   assert.ok(!html.includes('Crimson') && !html.includes('Unismuh') && !html.includes('SSO'), 'merek referensi tidak boleh ikut');
   assert.ok(css.includes('.login-grid') && css.includes('#btnLoginGoogle'));
   const sw = readFile('sw.js');
-  assert.ok(sw.includes('deadquery-v54'), 'versi cache sw.js belum naik');
+  assert.ok(sw.includes('deadquery-v57'), 'versi cache sw.js belum naik');
 });
 
 
@@ -822,6 +822,25 @@ test('login full satu layar', () => {
 test('login tidak bisa scroll', () => {
   assert.ok(css.includes('body.login-view{overflow:hidden!important'));
   assert.ok(js.includes("classList.toggle('login-view'"));
+});
+
+
+test('jumpscare lebih sering bel saat kembali', () => {
+  assert.ok(js.includes('scareLast<8000'));
+  assert.ok(js.includes('function scaryAmbience'));
+  assert.ok(js.includes("addEventListener('visibilitychange'"));
+});
+
+
+test('jumpscare salah tiga kali bel hanya login', () => {
+  assert.ok(js.includes('__wrongStreak>=3'));
+  assert.ok(js.includes("curView==='landing'||curView==='login'"));
+});
+
+
+test('suara seram random pemain login', () => {
+  assert.ok(js.includes('function scheduleScaryRandom'));
+  assert.ok(js.includes('45000+Math.random()*75000'));
 });
 
 console.log('\nSemua ' + passed + ' tes lulus.');

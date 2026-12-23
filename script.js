@@ -984,7 +984,7 @@ function run(){
     if(st==='kolom'){label='Kolom belum sesuai';txt='Kolom hasilmu: '+(r.cols.join(', ')||'(kosong)')+'. Cocokkan dengan daftar Kolom hasil di atas, termasuk alias.';}
     if(st==='baris'){label='Jumlah baris belum sesuai';txt='Hasilmu '+(r.truncated?'lebih dari '+MAX_ROWS:r.rows.length)+' baris. Periksa kondisi WHERE, JOIN, GROUP BY, atau LIMIT.';}
     if(st==='nilai'){label='Nilai belum sesuai';txt='Kolom dan jumlah baris sudah pas, tapi ada isi atau urutan yang berbeda.';}
-    recordErrorBeast(errorKind('',st),q,sql);bell('wrong');if(active()){addMeter(WRONG);if(locked())jumpscare();else{whisper(randomMsg());maybeScare();}}
+    recordErrorBeast(errorKind('',st),q,sql);bell('wrong');addMeter(WRONG);window.__wrongStreak=(window.__wrongStreak||0)+1;if(window.__wrongStreak>=3){window.__wrongStreak=0;jumpscare(true);}else{whisper(randomMsg());maybeScare();}if(locked())jumpscare(true);
   }
   save();
   let extra='';
@@ -1081,8 +1081,8 @@ function openQuest(id){
 const SCARE_MSGS=['AKU SUDAH DI SINI','JANGAN MENOLEH','KAMU TERLAMBAT','AKU MELIHATMU'];
 let scareLast=0,scareTimer=0;
 function maybeScare(){
-  if(!S.scare||Date.now()-scareLast<20000)return;
-  if(Math.random()<Math.min(.85,.35+S.meter/150))jumpscare();
+  if(!S.scare||Date.now()-scareLast<8000)return;
+  if(Math.random()<Math.min(.95,.65+S.meter/200))jumpscare();
 }
 function scareSound(){
   if(!S.sound)return;
@@ -2995,3 +2995,20 @@ setInterval(()=>{if(document.body.classList.contains('killer-active'))renderKill
 if(typeof initSqlJs==='function')initDb();
 else sqlFailed();
 })();
+
+function scaryAmbience(){
+  if(!S.sound)return;
+  try{const c=getCtx(),t=c.currentTime,o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(55,t);o.frequency.linearRampToValueAtTime(42,t+2.4);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.08,t+.3);g.gain.exponentialRampToValueAtTime(.001,t+2.6);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+2.7);}catch(e){}
+}
+let bellReturnLast=0;
+function bellOnReturn(){if(curView==='landing'||curView==='login')return;const now=Date.now();if(now-bellReturnLast<3000)return;bellReturnLast=now;bell('info');scaryAmbience();}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)bellOnReturn();});
+window.addEventListener('focus',bellOnReturn);
+window.addEventListener('pageshow',bellOnReturn);
+function scheduleScaryRandom(){
+  setTimeout(()=>{
+    if(curView!=='landing'&&curView!=='login'&&Math.random()<.75)scaryAmbience();
+    scheduleScaryRandom();
+  },45000+Math.random()*75000);
+}
+scheduleScaryRandom();
