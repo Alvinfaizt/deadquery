@@ -1181,3 +1181,8 @@ html,body{overflow-x:hidden}
 .top,.lnav{position:relative!important;left:50%!important;transform:translateX(-50%)!important;margin-left:0!important;width:100vw!important;max-width:100vw!important;box-sizing:border-box!important;padding-left:max(16px,calc((100vw - 1200px)/2))!important;padding-right:max(16px,calc((100vw - 1200px)/2))!important}
 .brand h1,.lbrand .lname{font-family:var(--f-title)!important;font-size:1.55rem!important;letter-spacing:.12em!important;text-transform:uppercase!important;font-weight:400!important}
 .brand h1 span,.lname span{color:var(--red)!important;margin-left:0!important}
+.brand h1{color:#ef3348!important}
+.brand h1 span{color:#fff!important}
+.lbrand .lname{color:#ef3348!important}
+.lname span{color:#fff!important}
+body.quest-view .top{padding-left:16px!important;padding-right:16px!important}

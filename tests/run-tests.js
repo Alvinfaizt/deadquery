@@ -376,7 +376,7 @@ test('ikon PWA adalah PNG dengan ukuran benar', () => {
 });
 test('service worker menyimpan app shell dan melewati API Supabase', () => {
   const sw = readFile('sw.js');
-  ['deadquery-v48', './index.html', './style.css', './script.js', 'manifest.webmanifest',
+  ['deadquery-v49', './index.html', './style.css', './script.js', 'manifest.webmanifest',
    'supabase.co', "req.mode === 'navigate'", 'skipWaiting', 'clients.claim']
     .forEach(text => assert.ok(sw.includes(text), text + ' hilang dari sw.js'));
   assert.ok(js.includes("navigator.serviceWorker.register('sw.js')"));
@@ -516,7 +516,7 @@ test('tema killer aktif dan halaman login CCTV', () => {
   assert.ok(!html.includes('Crimson') && !html.includes('Unismuh') && !html.includes('SSO'), 'merek referensi tidak boleh ikut');
   assert.ok(css.includes('.login-grid') && css.includes('#btnLoginGoogle'));
   const sw = readFile('sw.js');
-  assert.ok(sw.includes('deadquery-v48'), 'versi cache sw.js belum naik');
+  assert.ok(sw.includes('deadquery-v49'), 'versi cache sw.js belum naik');
 });
 
 
@@ -791,6 +791,13 @@ test('navbar full garis isi center ramping', () => {
 test('navbar beranda investigasi font dan garis sama', () => {
   assert.ok(css.includes('transform:translateX(-50%)!important'));
   assert.ok(css.includes('.brand h1,.lbrand .lname{font-family:var(--f-title)!important'));
+});
+
+
+test('logo Dead merah Query putih navbar quest full', () => {
+  assert.ok(css.includes('body.quest-view .top'));
+  assert.ok(css.includes('.brand h1{color:#ef3348!important}'));
+  assert.ok(js.includes("classList.toggle('quest-view'"));
 });
 
 console.log('\nSemua ' + passed + ' tes lulus.');

@@ -1039,7 +1039,7 @@ function showView(v,push=true){
   $('vAccuse').hidden=v!=='accuse';$('vSandbox').hidden=v!=='sandbox';
   $('vLead').hidden=v!=='lead';$('vAchievement').hidden=v!=='achievement';
   $('vBestiary').hidden=v!=='bestiary';$('vCert').hidden=v!=='cert';
-  syncNavActions(v);
+  document.body.classList.toggle('quest-view',v==='quest');syncNavActions(v);
   window.scrollTo(0,0);
 }
 try{history.replaceState({deadqueryView:curView},'',location.href);}catch(e){}
