@@ -1213,3 +1213,5 @@ body.login-view{overflow:hidden!important;padding-bottom:0!important;height:100s
 body:not(.home-view) #btnNavSignOut,
 body:not(.home-view) #rolePill,
 body:not(.home-view) #btnSoundTest{display:none!important}
+#vLead .lead-head{align-items:flex-start!important}
+#vLead .lead-head-actions{align-self:flex-start!important;margin-top:0!important}
