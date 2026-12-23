@@ -1101,3 +1101,13 @@ input:focus,textarea:focus,select:focus{border-color:rgba(255,92,104,.68)!import
 .sql-complete{width:min(350px,92vw)!important;font-size:11px!important}
 .sql-complete button{min-height:22px!important;padding:2px 7px!important;font-size:11px!important;line-height:1.25!important}
 .complete-icon{font-size:11px}
+
+/* Koreksi toolbar quest ramping */
+#vQuest .qtoolbar{padding:8px 16px!important;min-height:0!important}
+#vQuest .qtab{padding:5px 14px!important;font-size:14px!important;min-height:30px!important}
+#vQuest .qtools .btn{min-height:30px!important;padding:4px 12px!important;font-size:13px!important;border-radius:8px!important}
+#vQuest #btnRun{min-height:34px!important;padding:6px 18px!important;border-radius:9px!important;margin-right:0}
+#vQuest .editnote{margin:0!important}
+#vQuest .sql-editor{margin:0!important}
+#vQuest .sql-editor textarea{caret-color:#fff;text-decoration:none!important}
+.avatar-btn{overflow:visible!important;flex:0 0 auto}
