@@ -1207,3 +1207,9 @@ body.quest-view .top{padding-left:16px!important;padding-right:16px!important}
 body.login-view{overflow:hidden!important;padding-bottom:0!important;height:100svh}
 #vLogin{height:100svh!important;min-height:0!important}
 #vLogin .login-grid{height:100%;align-content:center}
+#vLead .lead-head{display:flex!important;justify-content:space-between!important;align-items:center!important;gap:16px}
+#vLead .lead-head-actions{margin-left:auto;align-self:center}
+#btnLeadRefresh{white-space:nowrap}
+body:not(.home-view) #btnNavSignOut,
+body:not(.home-view) #rolePill,
+body:not(.home-view) #btnSoundTest{display:none!important}
