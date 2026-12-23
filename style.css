@@ -976,3 +976,40 @@ input,textarea,select{background:#0f0b0c!important;border:1px solid rgba(255,92,
 input:focus,textarea:focus,select:focus{border-color:rgba(255,92,104,.68)!important;box-shadow:0 0 0 3px rgba(239,51,72,.13)!important;outline:none}
 .label{color:#c7b7b7!important}
 .note,.sub{color:#b8aaaa!important}
+
+/* Berkas investigasi: REC mode malam dengan layar rusak/glitch */
+.brief-paper{
+  overflow:hidden;
+  background:
+    repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 4px),
+    linear-gradient(90deg,rgba(255,0,40,.06),transparent 18%,transparent 82%,rgba(0,180,255,.045)),
+    #100b0d!important;
+}
+.brief-paper::before{animation:briefGlitchCorner 2.8s steps(1) infinite}
+.brief-rec{
+  position:relative;
+  text-shadow:2px 0 rgba(255,0,50,.75),-2px 0 rgba(0,200,255,.55);
+  animation:briefRecGlitch 3.4s steps(1) infinite;
+}
+.brief-rec i{animation:briefRecBlink 1.1s steps(1) infinite}
+.brief-paper>*{position:relative;z-index:1}
+.brief-paper .brief-kicker,.brief-paper .brief-section{
+  text-shadow:1px 0 rgba(255,0,50,.55),-1px 0 rgba(0,200,255,.35);
+}
+@keyframes briefRecBlink{0%,62%{opacity:1}63%,100%{opacity:.18}}
+@keyframes briefRecGlitch{
+  0%,88%,100%{transform:translate(0);clip-path:inset(0)}
+  89%{transform:translate(-3px,1px);clip-path:inset(0 0 42% 0)}
+  90%{transform:translate(3px,-1px);clip-path:inset(38% 0 0 0)}
+  91%{transform:translate(-1px,0);clip-path:inset(12% 0 18% 0)}
+  92%{transform:translate(0);clip-path:inset(0)}
+}
+@keyframes briefGlitchCorner{
+  0%,91%,100%{transform:translate(0);opacity:1}
+  92%{transform:translate(4px,-2px);opacity:.35}
+  93%{transform:translate(-3px,2px);opacity:.8}
+  94%{transform:translate(0);opacity:1}
+}
+@media(prefers-reduced-motion:reduce){
+  .brief-rec,.brief-rec i,.brief-paper::before{animation:none!important}
+}

@@ -376,7 +376,7 @@ test('ikon PWA adalah PNG dengan ukuran benar', () => {
 });
 test('service worker menyimpan app shell dan melewati API Supabase', () => {
   const sw = readFile('sw.js');
-  ['deadquery-v28', './index.html', './style.css', './script.js', 'manifest.webmanifest',
+  ['deadquery-v29', './index.html', './style.css', './script.js', 'manifest.webmanifest',
    'supabase.co', "req.mode === 'navigate'", 'skipWaiting', 'clients.claim']
     .forEach(text => assert.ok(sw.includes(text), text + ' hilang dari sw.js'));
   assert.ok(js.includes("navigator.serviceWorker.register('sw.js')"));
@@ -516,7 +516,7 @@ test('tema killer aktif dan halaman login CCTV', () => {
   assert.ok(!html.includes('Crimson') && !html.includes('Unismuh') && !html.includes('SSO'), 'merek referensi tidak boleh ikut');
   assert.ok(css.includes('.login-grid') && css.includes('#btnLoginGoogle'));
   const sw = readFile('sw.js');
-  assert.ok(sw.includes('deadquery-v28'), 'versi cache sw.js belum naik');
+  assert.ok(sw.includes('deadquery-v29'), 'versi cache sw.js belum naik');
 });
 
 
@@ -681,6 +681,12 @@ test('tombol sinkron pasang main ulang di profil dihapus', () => {
 test('tema warna cahaya merah dan garis tipis', () => {
   assert.ok(css.includes('radial-gradient(760px 520px at 88% -8%'));
   assert.ok(css.includes('rgba(255,92,104,.20)'));
+});
+
+
+test('REC berkas investigasi glitch layar rusak', () => {
+  assert.ok(css.includes('@keyframes briefRecGlitch'));
+  assert.ok(css.includes('@keyframes briefRecBlink'));
 });
 
 console.log('\nSemua ' + passed + ' tes lulus.');
