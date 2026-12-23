@@ -376,7 +376,7 @@ test('ikon PWA adalah PNG dengan ukuran benar', () => {
 });
 test('service worker menyimpan app shell dan melewati API Supabase', () => {
   const sw = readFile('sw.js');
-  ['deadquery-v46', './index.html', './style.css', './script.js', 'manifest.webmanifest',
+  ['deadquery-v47', './index.html', './style.css', './script.js', 'manifest.webmanifest',
    'supabase.co', "req.mode === 'navigate'", 'skipWaiting', 'clients.claim']
     .forEach(text => assert.ok(sw.includes(text), text + ' hilang dari sw.js'));
   assert.ok(js.includes("navigator.serviceWorker.register('sw.js')"));
@@ -516,7 +516,7 @@ test('tema killer aktif dan halaman login CCTV', () => {
   assert.ok(!html.includes('Crimson') && !html.includes('Unismuh') && !html.includes('SSO'), 'merek referensi tidak boleh ikut');
   assert.ok(css.includes('.login-grid') && css.includes('#btnLoginGoogle'));
   const sw = readFile('sw.js');
-  assert.ok(sw.includes('deadquery-v46'), 'versi cache sw.js belum naik');
+  assert.ok(sw.includes('deadquery-v47'), 'versi cache sw.js belum naik');
 });
 
 
@@ -776,6 +776,13 @@ test('tombol kembali di navbar peta hanya dasbor', () => {
   assert.ok(!html.includes('id="qvMap"'));
   assert.ok(html.includes('id="tabMap"'));
   assert.ok(js.includes('function syncNavActions'));
+});
+
+
+test('navbar full garis isi center ramping', () => {
+  assert.ok(css.includes('.top,.lnav{'));
+  assert.ok(css.includes('calc((100vw - 1200px)/2)'));
+  assert.ok(css.includes('min-height:56px'));
 });
 
 console.log('\nSemua ' + passed + ' tes lulus.');

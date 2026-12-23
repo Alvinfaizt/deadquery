@@ -1166,3 +1166,15 @@ html,body{overflow-x:hidden}
 .nav-actions{display:inline-flex;gap:8px;flex-wrap:wrap}
 .viewbar button{display:none!important}
 .top{position:sticky;top:0;z-index:60;background:rgba(13,10,10,.96);backdrop-filter:blur(8px)}
+
+/* Navbar sama semua halaman: garis full, isi center, ramping */
+.top,.lnav{
+  width:100vw;margin-left:calc(50% - 50vw);
+  padding:10px max(16px,calc((100vw - 1200px)/2))!important;
+  min-height:56px;align-items:center;
+  border-bottom:1px solid rgba(239,51,72,.42)!important;
+  background:rgba(13,10,10,.96)!important;
+}
+.brand h1,.lname{font-size:1.55rem!important;line-height:1!important}
+.top .btn,.lnav .btn{min-height:34px!important;padding:6px 13px!important;font-size:.9rem!important}
+.avatar-btn{width:38px!important;height:38px!important}
