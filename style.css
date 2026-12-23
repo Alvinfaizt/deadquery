@@ -1085,3 +1085,7 @@ input:focus,textarea:focus,select:focus{border-color:rgba(255,92,104,.68)!import
 .sql-complete{width:min(360px,92vw)!important;font-size:12px!important}
 .sql-complete button{min-height:26px!important;padding:3px 7px!important;font-size:12px!important;grid-template-columns:20px auto auto 1fr!important}
 .complete-icon{font-size:12px}
+#vQuest .editnote{width:fit-content;max-width:100%;gap:28px;border:1px solid rgba(255,255,255,.12);border-bottom:0}
+#vQuest .sql-editor{overflow:visible;border:1px solid rgba(255,255,255,.12)!important}
+#vQuest .sql-editor textarea{border:0!important;border-radius:0!important;box-shadow:none!important;resize:none!important;width:100%!important;height:330px!important;background:transparent!important}
+#vQuest .sql-editor .sql-highlight{border:0!important;border-radius:0!important}

@@ -2255,8 +2255,6 @@ async function importProgress(file){
 $('btnRun').addEventListener('click',()=>{if(!db){if(sqlState==='failed')loadSqlEngine();return;}run();});
 $('btnClear').addEventListener('click',()=>{const t=$('sql');t.value=DEFQ;S.drafts[S.current]=DEFQ;save();syncSqlEditor(t);t.focus();});
 $('btnHistory').addEventListener('click',openHistory);
-$('btnGlossary').addEventListener('click',openGlossary);
-$('btnQuestSandbox').addEventListener('click',openSandbox);
 $('btnQuestNotes').addEventListener('click',openNotes);
 $('sql').addEventListener('input',e=>{S.drafts[S.current]=e.target.value;save();});
 $('sql').addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();run();}});

@@ -336,11 +336,11 @@ test('status riwayat dan sandbox tersanitasi', () => {
 });
 test('antarmuka belajar lengkap', () => {
   ['donePaperSub', 'doneHeadline', 'doneByline',
-   'sqlHighlight', 'sqlComplete', 'btnHistory', 'btnGlossary', 'vSandbox', 'sandboxSql',
+   'sqlHighlight', 'sqlComplete', 'btnHistory', 'vSandbox', 'sandboxSql',
    'sandboxHighlight', 'sandboxComplete', 'btnSandboxRun', 'mGlossary', 'glossarySearch',
    'glossaryBody', 'mHistory', 'historyBody', 'doneRecap', 'landingTopLead', 'btnLandingLead']
     .forEach(id => assert.ok(html.includes('id="' + id + '"'), id + ' hilang dari index.html'));
-  ['btnQuestSandbox', 'btnQuestNotes'].forEach(id =>
+  ['btnQuestNotes'].forEach(id =>
     assert.ok(html.includes('id="' + id + '"'), id + ' hilang dari quest'));
   assert.ok(!html.includes('data-act="sandbox"') && !html.includes('data-act="glossary"'),
     'latihan bebas/glosarium tidak boleh lagi di arsip');
@@ -376,7 +376,7 @@ test('ikon PWA adalah PNG dengan ukuran benar', () => {
 });
 test('service worker menyimpan app shell dan melewati API Supabase', () => {
   const sw = readFile('sw.js');
-  ['deadquery-v35', './index.html', './style.css', './script.js', 'manifest.webmanifest',
+  ['deadquery-v36', './index.html', './style.css', './script.js', 'manifest.webmanifest',
    'supabase.co', "req.mode === 'navigate'", 'skipWaiting', 'clients.claim']
     .forEach(text => assert.ok(sw.includes(text), text + ' hilang dari sw.js'));
   assert.ok(js.includes("navigator.serviceWorker.register('sw.js')"));
@@ -516,7 +516,7 @@ test('tema killer aktif dan halaman login CCTV', () => {
   assert.ok(!html.includes('Crimson') && !html.includes('Unismuh') && !html.includes('SSO'), 'merek referensi tidak boleh ikut');
   assert.ok(css.includes('.login-grid') && css.includes('#btnLoginGoogle'));
   const sw = readFile('sw.js');
-  assert.ok(sw.includes('deadquery-v35'), 'versi cache sw.js belum naik');
+  assert.ok(sw.includes('deadquery-v36'), 'versi cache sw.js belum naik');
 });
 
 
@@ -548,7 +548,7 @@ test('pengaturan dan mode uji coba khusus admin', () => {
 
 
 test('ruang investigasi ringkas, login minimalis, lonceng dan jumpscare', () => {
-  ['rolePill', 'btnSoundTest', 'vAchievement', 'vBestiary', 'btnQuestSandbox']
+  ['rolePill', 'btnSoundTest', 'vAchievement', 'vBestiary']
     .forEach(id => assert.ok(html.includes('id="' + id + '"'), id + ' hilang'));
   assert.ok(html.includes('id="btnLoginRecover" type="button" hidden'), 'lupa sandi harus sembunyi sebelum sandi salah');
   assert.ok(js.includes("$('btnLoginRecover').hidden=false"), 'lupa sandi harus muncul saat sandi salah');
@@ -729,6 +729,13 @@ test('ruang quest seperti referensi paste cut nonaktif', () => {
   assert.ok(html.includes('Paste &amp; cut dinonaktifkan'));
   assert.ok(js.includes("['paste','cut','drop']"));
   assert.ok(css.includes('font-size:12px!important'));
+});
+
+
+test('tombol glosarium latihan bebas atas dihapus', () => {
+  assert.ok(!html.includes('id="btnGlossary"'));
+  assert.ok(!html.includes('id="btnQuestSandbox"'));
+  assert.ok(css.includes('#vQuest .editnote{width:fit-content'));
 });
 
 console.log('\nSemua ' + passed + ' tes lulus.');
