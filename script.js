@@ -449,7 +449,7 @@ function renderRunState(){
   const b=$('btnRun');
   if(sqlState==='loading'){b.disabled=true;b.textContent='Memuat mesin SQL...';return;}
   if(sqlState==='failed'||!db){b.disabled=false;b.textContent='Coba muat ulang mesin SQL';return;}
-  b.disabled=locked();b.textContent=locked()?'Terkunci':'Jalankan';
+  b.disabled=locked();b.textContent=locked()?'Terkunci':'▶ Jalankan query';
 }
 function avail(id){if(id===1)return true;if(id===9)return !!S.accusation;return !!S.solved[id-1];}
 const sessionOf=id=>id<=8?1:2;
@@ -477,6 +477,7 @@ function renderPanel(){
    '<div class="task"><p class="tk">Tugas SQL</p><p>'+esc(q.task)+'</p><hr><p class="tk">Kolom hasil</p><div class="cols">'+cols+'</div><p class="note">Tampilkan tepat kolom ini (urutan kolom bebas); kolom tambahan atau yang kurang membuat jawaban salah.</p></div>'+
    '<div class="proghead"><span>'+solvedCount()+' / '+QUESTS.length+' quest selesai</span><span>Sesi '+sessionOf(q.id)+' · '+esc(q.concept)+'</span></div><div class="progbar"><i style="width:'+(solvedCount()/QUESTS.length*100)+'%"></i></div>'+
    '<div class="hintsec"><div class="hinthead"><b>Petunjuk</b><span class="pillsoft">'+n+' / 3 dibuka</span></div><p class="note" style="margin:6px 0 10px">Sisa hari ini: '+left+' / '+DAILY+(left<=0&&n<3?' (batas harian tercapai)':'')+'</p><div class="hints">'+hs+'</div>'+(hs&&btn?'<div style="height:10px"></div>':'')+btn+'</div>'+
+    '<div class="qconcept"><p class="label">Konsep SQL</p><span class="chip">'+esc(q.concept)+'</span></div>'+
    '<div class="refs"><p class="label">Referensi kasus</p><button class="btn refbtn" type="button" data-open="mSchema">Schema database</button><button class="btn refbtn" type="button" data-open="mGlossary">Glosarium SQL</button><button class="btn refbtn" type="button" data-sandbox="1">Latihan bebas</button><button class="btn refbtn" type="button" id="btnBrief">Baca berkas investigasi</button></div>';
   $('qvCrumb').textContent='Sesi '+sessionOf(q.id)+' · Quest '+q.id+' dari '+QUESTS.length+' · '+q.title;
   $('qvMap').hidden=q.id>8;

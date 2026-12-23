@@ -230,24 +230,24 @@
       <span class="crumb" id="qvCrumb"></span>
     </div>
     <div class="qwork">
-      <section class="card" id="qpanel"></section>
+      <section class="card qside" id="qpanel"></section>
       <div class="qcol">
-        <section class="card">
-          <p class="label">Editor SQL</p>
-          <p class="editnote">Tulis query SQL di kotak di bawah, lalu tekan Jalankan. Satu query SELECT untuk tiap percobaan. Autocomplete nama tabel dan kolom muncul saat kamu mengetik; tekan Tab untuk indentasi.</p>
+        <section class="card qeditor-card">
+          <div class="qtoolbar">
+            <div class="qtabs"><span class="qtab active">SQL</span><button class="qtab" id="btnQuestNotes" type="button">Catatan</button></div>
+            <div class="qtools">
+              <button class="btn small" id="btnClear" type="button">Kosongkan</button>
+              <button class="btn small" id="btnHistory" type="button">Riwayat</button>
+              <button class="btn small" id="btnGlossary" type="button">Glosarium</button>
+              <button class="btn small" id="btnQuestSandbox" type="button">Latihan bebas</button>
+              <button class="btn primary" id="btnRun" type="button" disabled>Memuat mesin SQL...</button>
+            </div>
+          </div>
+          <p class="editnote">Tulis query investigasimu di sini. Ctrl + Enter untuk menjalankan.</p>
           <div class="sql-editor">
             <pre class="sql-highlight" aria-hidden="true"><code id="sqlHighlight"></code></pre>
             <textarea id="sql" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Editor SQL" aria-autocomplete="list" aria-controls="sqlComplete"></textarea>
             <div class="sql-complete" id="sqlComplete" role="listbox" aria-label="Saran autocomplete SQL" hidden></div>
-          </div>
-          <div class="runrow">
-            <button class="btn primary" id="btnRun" type="button" disabled>Memuat mesin SQL...</button>
-            <button class="btn" id="btnClear" type="button">Kosongkan</button>
-            <button class="btn" id="btnHistory" type="button">Riwayat</button>
-            <button class="btn" id="btnGlossary" type="button">Glosarium</button>
-            <button class="btn" id="btnQuestSandbox" type="button">Latihan bebas</button>
-            <button class="btn" id="btnQuestNotes" type="button">Catatan</button>
-            <span class="hintkey">Ctrl + Enter untuk menjalankan</span>
           </div>
         </section>
         <section class="card resultcard" id="resCard">

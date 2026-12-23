@@ -885,3 +885,28 @@ body.killer-active #killerFx{display:block;position:fixed;inset:0;z-index:40;poi
 .brief-foot{margin-top:26px;color:#b9a9a9;font-size:.78rem;letter-spacing:.14em}
 .brief-start{background:#e11d2e!important;border-color:#ff4050!important;color:#fff!important}
 @media(max-width:640px){.brief-paper{padding:16px;font-size:.84rem}.brief-rec{font-size:.78rem}}
+
+/* Ruang pengerjaan quest: sidebar kiri, editor besar, hasil di bawah */
+.wrap:has(#vQuest:not([hidden])){max-width:1600px;padding-left:14px;padding-right:14px}
+#vQuest .viewbar{margin-bottom:8px}
+#vQuest .qwork{grid-template-columns:300px minmax(0,1fr);gap:0;border:1px solid var(--line);background:#0b090a;align-items:stretch}
+#vQuest .qside{border:0;border-right:1px solid var(--line);border-radius:0;background:#100c0d;max-height:calc(100vh - 150px);overflow:auto;position:sticky;top:76px}
+#vQuest .qcol{gap:0;min-width:0}
+#vQuest .qeditor-card,#vQuest .resultcard{border:0;border-radius:0;background:#0b090a}
+#vQuest .resultcard{border-top:1px solid var(--line);min-height:30vh}
+.qtoolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:10px}
+.qtabs,.qtools{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.qtab{background:none;border:1px solid transparent;color:var(--mute);padding:6px 12px;border-radius:6px;font:inherit}
+.qtab.active{background:#241a1d;border-color:var(--line);color:#fff}
+button.qtab{cursor:pointer}
+#vQuest .editnote{font-family:var(--f-mono);font-size:.78rem;color:var(--mute)}
+#vQuest .sql-editor textarea,#vQuest .sql-highlight{min-height:46vh}
+#vQuest #result .empty{min-height:18vh;display:grid;place-items:center}
+.qconcept{margin:18px 0}
+.qside .refs{display:grid;gap:8px}
+.qside .refbtn{width:100%}
+@media(max-width:900px){
+  #vQuest .qwork{grid-template-columns:minmax(0,1fr)}
+  #vQuest .qside{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line)}
+  #vQuest .sql-editor textarea,#vQuest .sql-highlight{min-height:34vh}
+}
