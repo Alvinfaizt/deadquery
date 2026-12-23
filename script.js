@@ -481,7 +481,6 @@ function renderPanel(){
     '<div class="qconcept"><p class="label">Konsep SQL</p><span class="chip">'+esc(q.concept)+'</span></div>'+
    '<div class="refs"><p class="label">Referensi kasus</p><button class="btn refbtn" type="button" data-open="mSchema">Schema database</button><button class="btn refbtn" type="button" data-open="mGlossary">Glosarium SQL</button><button class="btn refbtn" type="button" data-sandbox="1">Latihan bebas</button><button class="btn refbtn" type="button" id="btnBrief">Baca berkas investigasi</button></div>';
   $('qvCrumb').textContent='Sesi '+sessionOf(q.id)+' · Quest '+q.id+' dari '+QUESTS.length+' · '+q.title;
-  $('qvMap').hidden=q.id>8;
   const ta=$('sql');
   if(ta.dataset.q!==String(q.id)){ta.value=S.drafts[q.id]||DEFQ;ta.dataset.q=q.id;}
   if(typeof syncSqlEditor==='function')syncSqlEditor(ta);
@@ -1021,6 +1020,15 @@ function selectQuest(id){
 }
 const BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
 function fmtDate(t){const w=wita(t);return w.d+' '+BLN[w.m]+' '+w.y;}
+function syncNavActions(v){
+  const box=$('navActions');if(!box)return;box.innerHTML='';
+  const ids={home:'vHome',quest:'vQuest',board:'vBoard',accuse:'vAccuse',sandbox:'vSandbox',lead:'vLead',achievement:'vAchievement',bestiary:'vBestiary',cert:'vCert'};const view=$(ids[v]||'');
+  if(!view)return;
+  view.querySelectorAll('.viewbar button').forEach(btn=>{
+    const clone=btn.cloneNode(true);clone.removeAttribute('id');clone.className='btn small';
+    clone.addEventListener('click',()=>btn.click());box.appendChild(clone);
+  });
+}
 function showView(v,push=true){
   if(push&&v!==curView){
     try{history.pushState({deadqueryView:v},'',location.href);}catch(e){}
@@ -1031,6 +1039,7 @@ function showView(v,push=true){
   $('vAccuse').hidden=v!=='accuse';$('vSandbox').hidden=v!=='sandbox';
   $('vLead').hidden=v!=='lead';$('vAchievement').hidden=v!=='achievement';
   $('vBestiary').hidden=v!=='bestiary';$('vCert').hidden=v!=='cert';
+  syncNavActions(v);
   window.scrollTo(0,0);
 }
 try{history.replaceState({deadqueryView:curView},'',location.href);}catch(e){}
@@ -2141,7 +2150,6 @@ $('lMap').addEventListener('click',openLead);
 $('lPeta').addEventListener('click',openLead);
 $('qvBack').addEventListener('click',()=>showView('home'));
 $('bvBack').addEventListener('click',()=>showView('home'));
-$('qvMap').addEventListener('click',()=>{setMode('map');showView('home');});
 
 /* ---------- Modal, mode, schema ---------- */
 const MODALS=['mSchema','mSet','mBrief','mIntro','mDone','mNews','mNewsLock','mNav','mNotes','mClue','mWarn','mGlossary','mHistory','mOnline','mIntro2','mConfirm','mUsername'];
