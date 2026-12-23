@@ -1122,3 +1122,7 @@ input:focus,textarea:focus,select:focus{border-color:rgba(255,92,104,.68)!import
 .tok-tbl{color:#4ec9b0!important}
 .tok-col{color:#9cdcfe!important}
 .tok-op{color:#d4d4d4!important}
+.sql-editor textarea{color:transparent!important;-webkit-text-fill-color:transparent!important}
+.tok-kw{color:#569cd6!important}
+.tok-tbl{color:#4ec9b0!important}
+.tok-col{color:#9cdcfe!important}
