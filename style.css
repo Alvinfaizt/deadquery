@@ -1204,3 +1204,6 @@ body.quest-view .top{padding-left:16px!important;padding-right:16px!important}
 @media(max-height:760px){
   #vLogin .login-grid{transform:scale(.92);transform-origin:center}
 }
+body.login-view{overflow:hidden!important;padding-bottom:0!important;height:100svh}
+#vLogin{height:100svh!important;min-height:0!important}
+#vLogin .login-grid{height:100%;align-content:center}
