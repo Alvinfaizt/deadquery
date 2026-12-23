@@ -1013,3 +1013,17 @@ input:focus,textarea:focus,select:focus{border-color:rgba(255,92,104,.68)!import
 @media(prefers-reduced-motion:reduce){
   .brief-rec,.brief-rec i,.brief-paper::before{animation:none!important}
 }
+
+/* Sidebar quest tetap diam saat area query di-scroll */
+#vQuest .qwork{align-items:start!important}
+#vQuest .qside{
+  position:sticky!important;
+  top:14px!important;
+  height:calc(100vh - 28px)!important;
+  max-height:calc(100vh - 28px)!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain;
+}
+@media(max-width:900px){
+  #vQuest .qside{position:static!important;height:auto!important;max-height:none!important;overflow:visible!important}
+}
