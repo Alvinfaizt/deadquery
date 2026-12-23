@@ -376,7 +376,7 @@ test('ikon PWA adalah PNG dengan ukuran benar', () => {
 });
 test('service worker menyimpan app shell dan melewati API Supabase', () => {
   const sw = readFile('sw.js');
-  ['deadquery-v52', './index.html', './style.css', './script.js', 'manifest.webmanifest',
+  ['deadquery-v53', './index.html', './style.css', './script.js', 'manifest.webmanifest',
    'supabase.co', "req.mode === 'navigate'", 'skipWaiting', 'clients.claim']
     .forEach(text => assert.ok(sw.includes(text), text + ' hilang dari sw.js'));
   assert.ok(js.includes("navigator.serviceWorker.register('sw.js')"));
@@ -516,7 +516,7 @@ test('tema killer aktif dan halaman login CCTV', () => {
   assert.ok(!html.includes('Crimson') && !html.includes('Unismuh') && !html.includes('SSO'), 'merek referensi tidak boleh ikut');
   assert.ok(css.includes('.login-grid') && css.includes('#btnLoginGoogle'));
   const sw = readFile('sw.js');
-  assert.ok(sw.includes('deadquery-v52'), 'versi cache sw.js belum naik');
+  assert.ok(sw.includes('deadquery-v53'), 'versi cache sw.js belum naik');
 });
 
 
@@ -810,6 +810,12 @@ test('profil sidebar kanan', () => {
 test('profil toggle dan di atas navbar', () => {
   assert.ok(js.includes("if(!$('mOnline').hidden){closeModals();return;}"));
   assert.ok(css.includes('#mOnline{z-index:120!important}'));
+});
+
+
+test('login full satu layar', () => {
+  assert.ok(css.includes('#vLogin{min-height:100svh'));
+  assert.ok(css.includes('overflow:hidden'));
 });
 
 console.log('\nSemua ' + passed + ' tes lulus.');

@@ -1194,3 +1194,13 @@ body.quest-view .top{padding-left:16px!important;padding-right:16px!important}
 @keyframes profileSlide{from{transform:translateX(100%)}to{transform:translateX(0)}}
 #mOnline{z-index:120!important}
 #mOnline .modal{padding-top:22px!important}
+
+/* Login full satu layar */
+#vLogin{min-height:100svh;display:flex;align-items:center;overflow:hidden}
+#vLogin .login-grid{width:100%;max-height:100svh;padding-top:18px!important;padding-bottom:42px!important}
+#vLogin h2{font-size:clamp(2rem,5vw,3.4rem)!important}
+#vLogin .login-card{padding:20px!important}
+#vLogin input{min-height:40px!important}
+@media(max-height:760px){
+  #vLogin .login-grid{transform:scale(.92);transform-origin:center}
+}
