@@ -1064,3 +1064,24 @@ input:focus,textarea:focus,select:focus{border-color:rgba(255,92,104,.68)!import
 .complete-type{color:#aeb8c2;white-space:nowrap}
 .sql-complete small{color:#d7e6f5!important}
 .sql-complete button[aria-selected=true]{background:#0b4d78!important}
+
+/* Ruang quest seperti referensi */
+#vQuest .qwork{gap:0!important;border-top:1px solid rgba(255,255,255,.14);border-bottom:1px solid rgba(255,255,255,.14)}
+#vQuest .qside,#vQuest .qeditor-card,#vQuest .resultcard{
+  background:#0d0b0b!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+}
+#vQuest .qside{border-right:1px solid rgba(255,255,255,.16)!important;padding:22px!important}
+#vQuest .qcol{gap:0!important}
+#vQuest .qeditor-card{padding:0!important}
+#vQuest .qtoolbar{padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.14)}
+#vQuest .qtab{background:transparent!important;border:0!important;border-radius:9px!important;padding:9px 16px!important}
+#vQuest .qtab.active{background:#211a1b!important;border:1px solid rgba(255,255,255,.22)!important}
+#vQuest .editnote{display:flex;justify-content:space-between;gap:16px;margin:0!important;padding:9px 16px;border-bottom:1px solid rgba(255,255,255,.12);color:#b9b0b0;font-size:12px}
+#vQuest .sql-editor{background:#090909!important;border:0!important;border-radius:0!important;min-height:330px}
+#vQuest .sql-editor textarea,#vQuest .sql-editor .sql-highlight{font-size:13px!important;line-height:1.55!important;padding-top:14px!important}
+#vQuest .sql-gutter{background:#090909!important;border-right:0!important;color:#d8d2d2!important;font-size:13px!important;padding-top:14px!important}
+#vQuest .sql-gutter span{height:20.15px}
+#vQuest .resultcard{border-top:1px solid rgba(255,255,255,.14)!important;padding:16px!important}
+.sql-complete{width:min(360px,92vw)!important;font-size:12px!important}
+.sql-complete button{min-height:26px!important;padding:3px 7px!important;font-size:12px!important;grid-template-columns:20px auto auto 1fr!important}
+.complete-icon{font-size:12px}

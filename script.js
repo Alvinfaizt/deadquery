@@ -838,6 +838,7 @@ function setupSqlEditor(textareaId,highlightId,completeId,onInput){
     const b=e.target.closest('[data-complete]');
     if(b){e.preventDefault();insert(Number(b.dataset.complete));}
   });
+  ['paste','cut','drop'].forEach(ev=>ta.addEventListener(ev,e=>e.preventDefault()));
   ta.addEventListener('input',()=>{syncSqlEditor(ta);if(onInput)onInput(ta);show();});
   ta.addEventListener('focus',show);
   ta.addEventListener('click',show);

@@ -376,7 +376,7 @@ test('ikon PWA adalah PNG dengan ukuran benar', () => {
 });
 test('service worker menyimpan app shell dan melewati API Supabase', () => {
   const sw = readFile('sw.js');
-  ['deadquery-v34', './index.html', './style.css', './script.js', 'manifest.webmanifest',
+  ['deadquery-v35', './index.html', './style.css', './script.js', 'manifest.webmanifest',
    'supabase.co', "req.mode === 'navigate'", 'skipWaiting', 'clients.claim']
     .forEach(text => assert.ok(sw.includes(text), text + ' hilang dari sw.js'));
   assert.ok(js.includes("navigator.serviceWorker.register('sw.js')"));
@@ -516,7 +516,7 @@ test('tema killer aktif dan halaman login CCTV', () => {
   assert.ok(!html.includes('Crimson') && !html.includes('Unismuh') && !html.includes('SSO'), 'merek referensi tidak boleh ikut');
   assert.ok(css.includes('.login-grid') && css.includes('#btnLoginGoogle'));
   const sw = readFile('sw.js');
-  assert.ok(sw.includes('deadquery-v34'), 'versi cache sw.js belum naik');
+  assert.ok(sw.includes('deadquery-v35'), 'versi cache sw.js belum naik');
 });
 
 
@@ -722,6 +722,13 @@ test('autocomplete sempit seperti referensi kolom', () => {
   assert.ok(js.includes('complete-type'));
   assert.ok(js.includes('Math.min(430,ta.clientWidth)'));
   assert.ok(css.includes('width:min(430px,92vw)'));
+});
+
+
+test('ruang quest seperti referensi paste cut nonaktif', () => {
+  assert.ok(html.includes('Paste &amp; cut dinonaktifkan'));
+  assert.ok(js.includes("['paste','cut','drop']"));
+  assert.ok(css.includes('font-size:12px!important'));
 });
 
 console.log('\nSemua ' + passed + ' tes lulus.');
