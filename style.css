@@ -1186,3 +1186,4 @@ html,body{overflow-x:hidden}
 .lbrand .lname{color:#ef3348!important}
 .lname span{color:#fff!important}
 body.quest-view .top{padding-left:16px!important;padding-right:16px!important}
+.brand h1,.lbrand .lname{font-family:var(--f-body)!important;font-weight:700!important;letter-spacing:.08em!important}
