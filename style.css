@@ -1126,3 +1126,10 @@ input:focus,textarea:focus,select:focus{border-color:rgba(255,92,104,.68)!import
 .tok-kw{color:#569cd6!important}
 .tok-tbl{color:#4ec9b0!important}
 .tok-col{color:#9cdcfe!important}
+.tok-kw{color:#ef3348!important}
+.tok-tbl{color:#ffffff!important}
+.tok-col{color:#e8e2e2!important}
+.tok-fn{color:#ffb3ba!important}
+.tok-str{color:#f2c9a0!important}
+.tok-num{color:#ffd166!important}
+.tok-com{color:#8f8585!important}
