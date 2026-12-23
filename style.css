@@ -1133,3 +1133,20 @@ input:focus,textarea:focus,select:focus{border-color:rgba(255,92,104,.68)!import
 .tok-str{color:#f2c9a0!important}
 .tok-num{color:#ffd166!important}
 .tok-com{color:#8f8585!important}
+
+/* Zoom in/out ruang investigasi tetap rapi */
+html,body{overflow-x:hidden}
+#vQuest .qwork{display:grid;grid-template-columns:minmax(280px,430px) minmax(0,1fr);width:100%}
+#vQuest .qcol,#vQuest .qside,#vQuest .qeditor-card,#vQuest .resultcard{min-width:0}
+#vQuest .qtoolbar{display:flex;flex-wrap:wrap;gap:8px}
+#vQuest .qtools{display:flex;flex-wrap:wrap;justify-content:flex-end}
+#vQuest .editnote{flex-wrap:wrap}
+#vQuest .resultcard{overflow-x:auto}
+@media(max-width:1100px){#vQuest .qwork{grid-template-columns:minmax(240px,340px) minmax(0,1fr)}}
+@media(max-width:900px){
+  #vQuest{width:100%;margin-left:0}
+  #vQuest .qwork{grid-template-columns:1fr}
+  #vQuest .qside{border-right:0!important;border-bottom:1px solid rgba(255,255,255,.16)!important}
+  #vQuest .qtoolbar{align-items:flex-start}
+  #vQuest .qtools{justify-content:flex-start}
+}
