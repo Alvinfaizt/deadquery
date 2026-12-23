@@ -1089,3 +1089,15 @@ input:focus,textarea:focus,select:focus{border-color:rgba(255,92,104,.68)!import
 #vQuest .sql-editor{overflow:visible;border:1px solid rgba(255,255,255,.12)!important}
 #vQuest .sql-editor textarea{border:0!important;border-radius:0!important;box-shadow:none!important;resize:none!important;width:100%!important;height:330px!important;background:transparent!important}
 #vQuest .sql-editor .sql-highlight{border:0!important;border-radius:0!important}
+
+/* Preview disetujui: full kanan, autocomplete kecil */
+#vQuest{width:100vw;margin-left:calc(50% - 50vw)}
+#vQuest .viewbar{padding-left:16px;padding-right:16px}
+#vQuest .qtoolbar{padding-right:0!important}
+#vQuest .qtools{margin-left:auto}
+#vQuest #btnRun{border-radius:12px 0 0 12px!important;min-height:52px;padding-left:22px;padding-right:22px}
+#vQuest .editnote{width:100%!important;max-width:none!important;padding:5px 16px!important;font-size:11px!important;line-height:1.35;border-left:0;border-right:0}
+#vQuest .qeditor-card,#vQuest .resultcard,#vQuest .sql-editor{width:100%}
+.sql-complete{width:min(350px,92vw)!important;font-size:11px!important}
+.sql-complete button{min-height:22px!important;padding:2px 7px!important;font-size:11px!important;line-height:1.25!important}
+.complete-icon{font-size:11px}
