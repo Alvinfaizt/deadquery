@@ -52,6 +52,7 @@
       <button class="btn iconbtn" id="btnSoundTest" type="button" aria-label="Tes suara lonceng" title="Tes suara lonceng">&#128266;</button>
       <button class="btn role-pill" id="rolePill" type="button" title="Buka profil dan status akun">Detektif</button>
       <button class="btn" id="btnSet" type="button" hidden>Pengaturan Admin</button>
+      <button class="btn nav-exit" id="btnNavSignOut" type="button" hidden>&#8618; Keluar</button>
       <button class="avatar-btn" id="avatarBtn" type="button" hidden aria-label="Buka profil" title="Profil">DQ</button>
     </div>
   </header>
@@ -343,10 +344,13 @@
     <div class="viewbar"><button class="btn small" type="button" data-home>&larr; Ruang investigasi</button><span class="crumb">Achievement</span></div>
     <section class="achievement-hero">
       <div class="achievement-avatar" id="achievementAvatar">DQ</div>
-      <div><p class="label">Pajangan detektif</p><h2 id="achievementName">Detektif</h2><p class="note" id="achievementSub"></p></div>
-      <div class="achievement-score"><small>Achievement terbuka</small><b id="achievementCount">0/12</b></div>
+      <div><p class="label">Koleksi Prestasi</p><h2 id="achievementName">Detektif</h2><p class="note" id="achievementSub"></p>
+      <div class="progbar achievement-progress"><i id="achievementProgress"></i></div></div>
+      <div class="achievement-score"><small>Terbuka</small><b id="achievementCount">0/12</b></div>
     </section>
+    <div class="archive-filters"><span class="archive-filter active">🏆 Semua</span><span class="archive-filter">🎯 Quest</span><span class="archive-filter">⚡ Kecepatan</span><span class="archive-filter">🧠 Keahlian</span><span class="archive-filter">🗡️ Survival</span><span class="archive-filter">🏅 Spesial</span></div>
     <section class="card page-card">
+      <h3 class="archive-subtitle" id="achievementOpenTitle">✨ Prestasi Terbuka</h3>
       <div class="badges showcase" id="badges"></div>
       <p class="note bestline" id="achievementBest"></p>
     </section>
@@ -355,8 +359,8 @@
   <main id="vBestiary" hidden>
     <div class="viewbar"><button class="btn small" type="button" data-home>&larr; Ruang investigasi</button><span class="crumb">Bestiari</span></div>
     <section class="card page-card">
-      <p class="label">Arsip makhluk dan peran</p><h2 class="h2big">Bestiari</h2>
-      <p class="note" style="margin:8px 0 18px">Catatan makhluk, peran, dan tokoh yang mengintai di balik berkas DeadQuery.</p>
+      <p class="label">Sosok-sosok kesalahan query</p><h2 class="h2big">Bestiari</h2>
+      <div class="bestiary-about"><b>Tentang Bestiari</b><p>Setiap sosok mewakili satu jenis kesalahan query. Sosok itu diusir saat query berikutnya di quest yang sama tidak lagi membuat kesalahan itu. Bestiari hanya berisi data Anda sendiri dan tidak pernah mengubah nilai.</p></div><p class="note" id="bestiaryCount" style="margin:14px 0"></p>
       <div class="bestiary-grid" id="bestiaryBody"></div>
     </section>
   </main>
@@ -526,7 +530,6 @@
     <div class="profile-summary">
       <div class="profile-avatar" id="profileAvatar">DQ</div>
       <div class="profile-summary-text"><b id="profileUsername">Detektif</b><span id="profileRole">Detektif</span></div>
-      <button class="btn btn-exit" type="button" id="btnSignOut"><span aria-hidden="true">&#8618;</span> Keluar</button>
     </div>
     <div class="profile-stats" id="profileStats"></div>
     <p class="label">Achievement terpajang</p>

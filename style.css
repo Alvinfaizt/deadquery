@@ -910,3 +910,35 @@ button.qtab{cursor:pointer}
   #vQuest .qside{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line)}
   #vQuest .sql-editor textarea,#vQuest .sql-highlight{min-height:34vh}
 }
+
+/* Arsip: Bestiari, Prestasi, Sertifikat, Keluar navbar */
+.nav-exit{white-space:nowrap}
+.archive-filters{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.archive-filter{padding:8px 14px;border-radius:999px;background:#21181b;color:var(--mute)}
+.archive-filter.active{background:#d7192d;color:#fff;font-weight:700}
+.archive-subtitle{margin-bottom:14px}
+.achievement-progress{margin-top:14px;height:12px}
+.achievement-progress i{background:linear-gradient(90deg,#d99a00,#ff6a00)}
+.badges.showcase{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.badges.showcase .bd{display:flex;gap:14px;align-items:flex-start;border:1px solid #4a3420;border-radius:12px;padding:18px;background:#171210}
+.badges.showcase .bd:not(.on){opacity:.55}
+.bd-icon{font-size:1.8rem}
+.bd-points{display:block;color:#ffc400;font-weight:700;margin-top:8px}
+.bestiary-about{border:1px solid #5a2b32;border-radius:10px;padding:14px 16px;margin-top:14px;background:#1b1013}
+.bestiary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.beast{border:1px solid var(--line);border-radius:10px;padding:18px;background:#100c0d;min-height:260px}
+.beast.unknown{display:grid;place-items:center;text-align:center;color:var(--mute)}
+.beast-head{display:flex;justify-content:space-between;gap:10px}
+.beast-stamp{color:#ff4050;border:1px solid #ff4050;padding:2px 7px;transform:rotate(-3deg);font-family:var(--f-mono);font-size:.72rem}
+.beast-stats{display:grid;gap:7px;margin:16px 0}
+.beast-stats div{display:flex;justify-content:space-between;gap:12px}
+.beast-stats dt{color:var(--mute)}.beast-stats dd{margin:0;text-align:right}
+.beast-memory{border:1px solid var(--line);border-radius:8px;padding:10px;margin-top:8px}
+.beast-memory code{display:block;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--code);margin-top:6px;font-size:.78rem}
+.cert-locked{max-width:560px;margin:30px auto;border:1px solid var(--line);border-radius:14px;padding:34px;background:#100c0d;text-align:center}
+.cert-lock{font-size:3rem;margin-bottom:14px}
+.cert-progress-head{display:flex;justify-content:space-between;margin:26px 0 8px;text-align:left}
+.cert-session{display:grid;grid-template-columns:70px 1fr auto;gap:12px;text-align:left;padding:14px 0;border-bottom:1px solid var(--line)}
+.cert-session span{color:var(--mute);font-family:var(--f-mono);font-size:.78rem}
+.cert-session strong{color:#6cd39a}
+@media(max-width:900px){.badges.showcase,.bestiary-grid{grid-template-columns:1fr}}

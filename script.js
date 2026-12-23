@@ -207,7 +207,7 @@ const calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').mat
 
 /* ---------- Status tersimpan ---------- */
 const KEY='detektif-sql-v1';
-function defState(){return{solved:{},attempts:{},hints:{},hintDay:{k:'',n:0},streak:0,best:0,threads:[],enabled:true,sound:true,test:false,meter:0,lockUntil:0,current:1,drafts:{},scare:true,mode:'dash',pos:{room:'hall',x:10,y:6},seen:{},briefSeen:{},clues:{},notes:{},introSeen:false,intro2Seen:false,newsSeen:false,nightSolved:false,warnSeen:false,generalNote:'',accuseDraft:{main:0,accomplices:[],motive:'',evidence:[]},accusation:null,badgesSeen:[],badgesInit:false,bestResult:null,queryHistory:[],sandboxDraft:'SELECT * FROM artifacts;',profile:{name:'',badge:'Q'},autoSync:true};}
+function defState(){return{solved:{},attempts:{},hints:{},hintDay:{k:'',n:0},streak:0,best:0,threads:[],enabled:true,sound:true,test:false,meter:0,lockUntil:0,current:1,drafts:{},scare:true,mode:'dash',pos:{room:'hall',x:10,y:6},seen:{},briefSeen:{},errorLog:{},clues:{},notes:{},introSeen:false,intro2Seen:false,newsSeen:false,nightSolved:false,warnSeen:false,generalNote:'',accuseDraft:{main:0,accomplices:[],motive:'',evidence:[]},accusation:null,badgesSeen:[],badgesInit:false,bestResult:null,queryHistory:[],sandboxDraft:'SELECT * FROM artifacts;',profile:{name:'',badge:'Q'},autoSync:true};}
 const isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const num=(v,d,min,max)=>{const n=Number(v);return Number.isFinite(n)?Math.max(min,Math.min(max,n)):d;};
 function sanitizeState(input){
@@ -230,6 +230,7 @@ function sanitizeState(input){
   out.drafts=questMap(input.drafts,v=>typeof v==='string'?v.slice(0,10000):undefined);
   out.seen=questMap(input.seen,v=>v?1:undefined);
   out.briefSeen=questMap(input.briefSeen,v=>v?1:undefined);
+  out.errorLog=(input.errorLog&&typeof input.errorLog==='object'&&!Array.isArray(input.errorLog))?input.errorLog:{};
   out.clues=questMap(input.clues,v=>v?1:undefined);
   out.notes=questMap(input.notes,v=>typeof v==='string'?v.slice(0,600):undefined);
   if(typeof input.generalNote==='string')out.generalNote=input.generalNote.slice(0,2000);
@@ -897,6 +898,29 @@ $('btnSandboxSchema').addEventListener('click',()=>{renderSchema();openModal('mS
 $('btnSandboxGlossary').addEventListener('click',openGlossary);
 $('sandboxSql').addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();runSandbox();}});
 
+const ERROR_BEASTS=[
+ ['alamat','Salah Alamat','Nama tabel tidak ditemukan.'],
+ ['bayangan','Bayangan Tanpa Nama','Nama kolom tidak ditemukan atau ambigu.'],
+ ['kusut','Kusut','Sintaks query belum rapi.'],
+ ['pemalsu','Pemalsu','Hasil query belum sesuai nilai yang dicari.'],
+ ['kerumunan','Kerumunan','Jumlah baris hasil belum sesuai.'],
+ ['penyusup','Penyusup','Kolom hasil belum sesuai berkas.']
+];
+function errorKind(msg,st){
+  if(st==='nilai')return 'pemalsu';
+  if(st==='baris')return 'kerumunan';
+  if(st==='kolom')return 'penyusup';
+  const m=String(msg||'').toLowerCase();
+  if(m.includes('table'))return 'alamat';
+  if(m.includes('column'))return 'bayangan';
+  return 'kusut';
+}
+function recordErrorBeast(kind,q,sql){
+  if(!S.errorLog)S.errorLog={};
+  const now=Date.now(),e=S.errorLog[kind]||{count:0,driven:0,first:now,last:now,memories:[]};
+  e.count++;e.last=now;e.memories=[{quest:q.id,sql:String(sql).slice(0,240),at:now}].concat(e.memories||[]).slice(0,3);
+  S.errorLog[kind]=e;save();
+}
 function run(){
   if(!db||locked())return;
   const q=cur(),sql=$('sql').value;
@@ -911,7 +935,7 @@ function run(){
     const msg=explainSqlError(e.message||e);
     res.innerHTML='<div class="errbox">'+esc(msg)+'</div><p class="note" style="margin-top:8px">Syntax errors do not count as an answer attempt.</p>';
     $('resultStatus').textContent=msg+' Syntax errors do not count as an answer attempt.';
-    recordHistory(sql,'Quest '+q.id,'error');
+    recordHistory(sql,'Quest '+q.id,'error');recordErrorBeast(errorKind(msg),q,sql);
     return;
   }
   thump();
@@ -940,7 +964,7 @@ function run(){
     if(st==='kolom'){label='Kolom belum sesuai';txt='Kolom hasilmu: '+(r.cols.join(', ')||'(kosong)')+'. Cocokkan dengan daftar Kolom hasil di atas, termasuk alias.';}
     if(st==='baris'){label='Jumlah baris belum sesuai';txt='Hasilmu '+(r.truncated?'lebih dari '+MAX_ROWS:r.rows.length)+' baris. Periksa kondisi WHERE, JOIN, GROUP BY, atau LIMIT.';}
     if(st==='nilai'){label='Nilai belum sesuai';txt='Kolom dan jumlah baris sudah pas, tapi ada isi atau urutan yang berbeda.';}
-    bell('wrong');if(active()){addMeter(WRONG);if(locked())jumpscare();else{whisper(randomMsg());maybeScare();}}
+    recordErrorBeast(errorKind('',st),q,sql);bell('wrong');if(active()){addMeter(WRONG);if(locked())jumpscare();else{whisper(randomMsg());maybeScare();}}
   }
   save();
   let extra='';
@@ -1688,7 +1712,7 @@ function openCert(){
   ['btnCertCopy','btnCertShare','btnCertDownload'].forEach(id=>{$(id).disabled=!ready;});
   $('certStatus').textContent='';
   if(!ready){
-    body.innerHTML='<div class="accuse-result"><h3 class="qtitle">Sertifikat belum terbit</h3><p class="story">Selesaikan semua quest lalu kirim Tuduhan Akhir untuk menerbitkan sertifikat hasil investigasimu.</p></div>';
+    body.innerHTML='<div class="cert-locked"><div class="cert-lock">🔒</div><h3>Sertifikat Belum Terbuka</h3><p>Sertifikat diberikan setelah Anda menyelesaikan seluruh quest dan mengirim Tuduhan Akhir. Masih ada '+(QUESTS.length-solvedCount())+' quest lagi.</p><div class="cert-progress-head"><b>Quest selesai</b><span>'+solvedCount()+' / '+QUESTS.length+'</span></div><div class="progbar"><i style="width:'+(solvedCount()/QUESTS.length*100)+'%"'+'></i></div>'+[1,2].map(n=>'<div class="cert-session"><span>SESI '+n+'</span><b>'+(n===1?'Kasus Ruang Ganti Karang Biru FC':'Peta yang Hilang di Museum')+'</b><strong>'+sessionSolved(n)+' / 8</strong></div>').join('')+'</div>';
     showView('cert');return;
   }
   const a=S.accusation,g=gradeInfo();
@@ -1799,12 +1823,14 @@ function renderDash(){
   $('sessions').innerHTML='<div class="dhead"><b>Sesi investigasi</b></div>'+
     block(1,'Kasus Ruang Ganti Karang Biru FC')+
     block(2,'Kasus Peta yang Hilang di Museum');
-  $('badges').innerHTML=badgeStates().map(b=>'<div class="bd'+(b.on?' on':'')+'"><b>'+esc(b.title)+'</b><small>'+esc(b.desc)+'</small></div>').join('');
+  $('badges').innerHTML=badgeStates().map((b,i)=>'<div class="bd'+(b.on?' on':'')+'"><span class="bd-icon">'+(b.on?'🏆':'🔒')+'</span><div><b>'+esc(b.title)+'</b><small>'+esc(b.desc)+'</small><span class="bd-points">+'+((i+1)*5)+' poin</span></div></div>').join('');
   const earned=badgeStates().filter(b=>b.on).length;
   $('achievementAvatar').textContent=initials(detectiveName());
   $('achievementName').textContent=detectiveName();
   $('achievementSub').textContent=rankName()+' · '+totalPoints()+' poin · '+solvedCount()+'/'+QUESTS.length+' quest selesai';
-  $('achievementCount').textContent=earned+'/'+badgeStates().length;
+  $('achievementCount').textContent=earned+' / '+badgeStates().length;
+  const ap=$('achievementProgress');if(ap)ap.style.width=Math.round(earned/badgeStates().length*100)+'%';
+  const at=$('achievementOpenTitle');if(at)at.textContent='✨ Prestasi Terbuka ('+earned+')';
   const best=$('achievementBest');
   if(best)best.textContent=S.bestResult?('Hasil terbaik: '+S.bestResult.points+' poin · deduksi '+S.bestResult.accusationScore+'/100 · '+S.bestResult.clean+' quest bersih.'):'Selesaikan quest untuk membuka achievement pertamamu.';
   checkBadgeUnlocks();
@@ -1829,16 +1855,16 @@ async function renderLandingTopLead(){
   box.innerHTML=rows.map((r,i)=>'<div class="dash-rank-row"><span class="dash-rank-no">#'+(i+1)+'</span><div><b>'+esc(r.name)+'</b><small>'+r.quests+' quest selesai</small></div><strong>'+r.points+' poin</strong></div>').join('');
 }
 function openBestiary(){
-  const killer=typeof weeklyKillerStatus!=='undefined'&&weeklyKillerStatus&&weeklyKillerStatus.status==='accepted';
-  const entries=[
-    ['👁️','Sang Pengintai',S.enabled?'Aktif pukul 20.00–05.00 WITA. Kesalahan membuat meter kedekatan naik; pada 50, 75, dan 100 ia muncul sebagai jumpscare.':'Sedang dimatikan oleh admin.'],
-    ['🔪','Killer Mingguan',killer?'Kamu killer minggu ini. Status killer hanya aktif pukul 20.00–05.00 WITA; di luar jam itu kamu detektif biasa.':'Satu member diundi random tiap minggu dan menerima undangan lewat email. Identitasnya rahasia.'],
-    ['🛡️','Admin',IS_ADMIN?'Kamu admin/pemilik situs. Hanya kamu yang dapat mengubah pengaturan global dan memakai Mode uji coba.':'Pemilik situs yang mengatur Sang Pengintai, bunyi, dan jumpscare untuk semua player.'],
-    ['🕵️','Detektif',detectiveLabel()+' · '+solvedCount()+'/'+QUESTS.length+' quest selesai · '+totalPoints()+' poin.'],
-    ['⚽','Berkas Stadion Karang Biru',sessionSolved(1)===8?'Kasus Sesi 1 selesai. Rantai racun di Ruang Ganti Utama sudah terungkap.':'Korban, tersangka, lokasi, dan bukti Sesi 1 tersimpan di Papan investigasi.'],
-    ['🏛️','Berkas Museum Karang Biru',S.accusation?'Sesi 2 terbuka: telusuri artefak, pengunjung, akses, dan pinjaman museum.':'Terkunci sampai Tuduhan Akhir Sesi 1 dikirim.']
-  ];
-  $('bestiaryBody').innerHTML=entries.map((e,i)=>'<article class="beast'+(i===5&&!S.accusation?' locked':'')+'"><div class="beast-icon" aria-hidden="true">'+e[0]+'</div><h3>'+esc(e[1])+'</h3><p>'+esc(e[2])+'</p></article>').join('');
+  const found=ERROR_BEASTS.filter(b=>S.errorLog&&S.errorLog[b[0]]&&S.errorLog[b[0]].count).length;
+  $('bestiaryCount').textContent='Ditemui '+found+' dari '+ERROR_BEASTS.length+' sosok.';
+  $('bestiaryBody').innerHTML=ERROR_BEASTS.map(b=>{
+    const e=S.errorLog&&S.errorLog[b[0]];
+    if(!e||!e.count)return '<article class="beast locked unknown"><div class="beast-icon">👻</div><h3>???</h3><p>Belum pernah ditemui.</p></article>';
+    const mem=(e.memories||[]).map(m=>'<div class="beast-memory"><b>Sesi '+sessionOf(m.quest)+' · Quest '+m.quest+'</b><code>'+esc(m.sql)+'</code></div>').join('');
+    return '<article class="beast"><div class="beast-head"><h3>'+esc(b[1])+'</h3><span class="beast-stamp">KAMU?</span></div><p>'+esc(b[2])+'</p>'+
+      '<dl class="beast-stats"><div><dt>Ditemui</dt><dd>'+e.count+' kali</dd></div><div><dt>Pertama terlihat</dt><dd>'+fmtDate(e.first)+'</dd></div><div><dt>Terakhir terlihat</dt><dd>'+fmtDate(e.last)+'</dd></div></dl>'+
+      '<p class="label">Ingatan</p>'+mem+'</article>';
+  }).join('');
   showView('bestiary');
 }
 function openClue(room){
@@ -2280,7 +2306,7 @@ function renderProfileLine(){
 }
 function renderOnline(){
   $('profileName').value=S.profile.name||'';
-  $('btnSignOut').disabled=!onlineUser();
+  const navOut=$('btnNavSignOut');if(navOut)navOut.hidden=!onlineUser();
   $('btnSyncUp').disabled=!onlineUser();
   const earned=badgeStates().filter(b=>b.on);
   $('profileStats').innerHTML=
@@ -2905,7 +2931,7 @@ $('killerPanel').addEventListener('click',e=>{
   const steal=e.target.closest('[data-steal]');
   if(steal)stealWeeklyPoints(steal.dataset.steal,steal);
 });
-$('btnSignOut').addEventListener('click',signOut);
+$('btnNavSignOut').addEventListener('click',signOut);
 $('avatarBtn')?.addEventListener('click',openOnline);
 $('btnLeadRefresh')?.addEventListener('click',openLead);
 $('btnLandingLead')?.addEventListener('click',openLead);

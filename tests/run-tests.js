@@ -376,7 +376,7 @@ test('ikon PWA adalah PNG dengan ukuran benar', () => {
 });
 test('service worker menyimpan app shell dan melewati API Supabase', () => {
   const sw = readFile('sw.js');
-  ['deadquery-v24', './index.html', './style.css', './script.js', 'manifest.webmanifest',
+  ['deadquery-v25', './index.html', './style.css', './script.js', 'manifest.webmanifest',
    'supabase.co', "req.mode === 'navigate'", 'skipWaiting', 'clients.claim']
     .forEach(text => assert.ok(sw.includes(text), text + ' hilang dari sw.js'));
   assert.ok(js.includes("navigator.serviceWorker.register('sw.js')"));
@@ -408,7 +408,7 @@ test('profil detektif tersanitasi', () => {
 });
 test('antarmuka online lengkap', () => {
   ['rolePill', 'btnSoundTest', 'mOnline', 'profileName', 'btnProfileSave',
-   'btnSignOut', 'btnSyncUp', 'btnInstall', 'profileStats', 'profileAchievements']
+   'btnNavSignOut', 'btnSyncUp', 'btnInstall', 'profileStats', 'profileAchievements']
     .forEach(id => assert.ok(html.includes('id="' + id + '"'), id + ' hilang dari index.html'));
   ['btnReplay'].forEach(id =>
     assert.ok(html.includes('id="' + id + '"'), id + ' hilang dari profil'));
@@ -518,7 +518,7 @@ test('tema killer aktif dan halaman login CCTV', () => {
   assert.ok(!html.includes('Crimson') && !html.includes('Unismuh') && !html.includes('SSO'), 'merek referensi tidak boleh ikut');
   assert.ok(css.includes('.login-grid') && css.includes('#btnLoginGoogle'));
   const sw = readFile('sw.js');
-  assert.ok(sw.includes('deadquery-v24'), 'versi cache sw.js belum naik');
+  assert.ok(sw.includes('deadquery-v25'), 'versi cache sw.js belum naik');
 });
 
 
@@ -543,7 +543,7 @@ test('pengaturan dan mode uji coba khusus admin', () => {
   ['admin_emails','app_settings','public.is_admin()','app_settings_update_admin','revoke all on public.admin_emails']
     .forEach(text => assert.ok(admin.includes(text), text + ' hilang dari schema-admin.sql'));
   assert.ok(readFile('README-online.md').includes('Pengaturan khusus admin'));
-  assert.ok(html.includes('id="avatarBtn"') && html.includes('id="btnSignOut"') && html.includes('Keluar'), 'profil bulat/tombol Keluar hilang');
+  assert.ok(html.includes('id="avatarBtn"') && html.includes('id="btnNavSignOut"') && html.includes('Keluar'), 'profil bulat/tombol Keluar hilang');
   assert.ok(!html.includes('id="btnLogout"'), 'tombol keluar tidak boleh lagi di header');
   assert.ok(js.includes("closeModals();showView('login');"), 'Keluar harus langsung ke halaman login');
 });
@@ -657,6 +657,14 @@ test('ruang pengerjaan quest sidebar editor hasil', () => {
   ['qside', 'qtoolbar', 'qtabs', 'qeditor-card'].forEach(c => assert.ok(html.includes(c), c + ' hilang'));
   assert.ok(css.includes('#vQuest .qwork'));
   assert.ok(js.includes('▶ Jalankan query'));
+});
+
+
+test('arsip bestiari prestasi sertifikat dan keluar navbar', () => {
+  assert.ok(html.includes('id="btnNavSignOut"'));
+  assert.ok(js.includes('ERROR_BEASTS'));
+  assert.ok(js.includes('Sertifikat Belum Terbuka'));
+  assert.ok(css.includes('.cert-locked'));
 });
 
 console.log('\nSemua ' + passed + ' tes lulus.');
