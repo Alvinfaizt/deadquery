@@ -207,7 +207,7 @@ const calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').mat
 
 /* ---------- Status tersimpan ---------- */
 const KEY='detektif-sql-v1';
-function defState(){return{solved:{},attempts:{},hints:{},hintDay:{k:'',n:0},streak:0,best:0,threads:[],enabled:true,sound:true,test:false,meter:0,lockUntil:0,current:1,drafts:{},scare:true,mode:'dash',pos:{room:'hall',x:10,y:6},seen:{},clues:{},notes:{},introSeen:false,intro2Seen:false,newsSeen:false,nightSolved:false,warnSeen:false,generalNote:'',accuseDraft:{main:0,accomplices:[],motive:'',evidence:[]},accusation:null,badgesSeen:[],badgesInit:false,bestResult:null,queryHistory:[],sandboxDraft:'SELECT * FROM artifacts;',profile:{name:'',badge:'Q'},autoSync:true};}
+function defState(){return{solved:{},attempts:{},hints:{},hintDay:{k:'',n:0},streak:0,best:0,threads:[],enabled:true,sound:true,test:false,meter:0,lockUntil:0,current:1,drafts:{},scare:true,mode:'dash',pos:{room:'hall',x:10,y:6},seen:{},briefSeen:{},clues:{},notes:{},introSeen:false,intro2Seen:false,newsSeen:false,nightSolved:false,warnSeen:false,generalNote:'',accuseDraft:{main:0,accomplices:[],motive:'',evidence:[]},accusation:null,badgesSeen:[],badgesInit:false,bestResult:null,queryHistory:[],sandboxDraft:'SELECT * FROM artifacts;',profile:{name:'',badge:'Q'},autoSync:true};}
 const isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const num=(v,d,min,max)=>{const n=Number(v);return Number.isFinite(n)?Math.max(min,Math.min(max,n)):d;};
 function sanitizeState(input){
@@ -229,6 +229,7 @@ function sanitizeState(input){
   out.hints=questMap(input.hints,v=>Math.round(num(v,0,0,3)));
   out.drafts=questMap(input.drafts,v=>typeof v==='string'?v.slice(0,10000):undefined);
   out.seen=questMap(input.seen,v=>v?1:undefined);
+  out.briefSeen=questMap(input.briefSeen,v=>v?1:undefined);
   out.clues=questMap(input.clues,v=>v?1:undefined);
   out.notes=questMap(input.notes,v=>typeof v==='string'?v.slice(0,600):undefined);
   if(typeof input.generalNote==='string')out.generalNote=input.generalNote.slice(0,2000);
@@ -476,7 +477,7 @@ function renderPanel(){
    '<div class="task"><p class="tk">Tugas SQL</p><p>'+esc(q.task)+'</p><hr><p class="tk">Kolom hasil</p><div class="cols">'+cols+'</div><p class="note">Tampilkan tepat kolom ini (urutan kolom bebas); kolom tambahan atau yang kurang membuat jawaban salah.</p></div>'+
    '<div class="proghead"><span>'+solvedCount()+' / '+QUESTS.length+' quest selesai</span><span>Sesi '+sessionOf(q.id)+' · '+esc(q.concept)+'</span></div><div class="progbar"><i style="width:'+(solvedCount()/QUESTS.length*100)+'%"></i></div>'+
    '<div class="hintsec"><div class="hinthead"><b>Petunjuk</b><span class="pillsoft">'+n+' / 3 dibuka</span></div><p class="note" style="margin:6px 0 10px">Sisa hari ini: '+left+' / '+DAILY+(left<=0&&n<3?' (batas harian tercapai)':'')+'</p><div class="hints">'+hs+'</div>'+(hs&&btn?'<div style="height:10px"></div>':'')+btn+'</div>'+
-   '<div class="refs"><p class="label">Referensi kasus</p><button class="btn refbtn" type="button" data-open="mSchema">Schema database</button><button class="btn refbtn" type="button" data-open="mGlossary">Glosarium SQL</button><button class="btn refbtn" type="button" data-sandbox="1">Latihan bebas</button><button class="btn refbtn" type="button" data-open="mIntro">Baca intro cerita</button></div>';
+   '<div class="refs"><p class="label">Referensi kasus</p><button class="btn refbtn" type="button" data-open="mSchema">Schema database</button><button class="btn refbtn" type="button" data-open="mGlossary">Glosarium SQL</button><button class="btn refbtn" type="button" data-sandbox="1">Latihan bebas</button><button class="btn refbtn" type="button" id="btnBrief">Baca berkas investigasi</button></div>';
   $('qvCrumb').textContent='Sesi '+sessionOf(q.id)+' · Quest '+q.id+' dari '+QUESTS.length+' · '+q.title;
   $('qvMap').hidden=q.id>8;
   const ta=$('sql');
@@ -991,11 +992,35 @@ window.addEventListener('popstate',e=>{
   const v=e.state&&e.state.deadqueryView;
   if(v)showView(v,false);
 });
+function openBrief(id){
+  const q=QUESTS[id-1];if(!q)return;
+  const sesi=sessionOf(id),now=new Date(Date.now()+OFF);
+  const stamp=pad(now.getUTCDate())+'-'+pad(now.getUTCMonth()+1)+'-'+now.getUTCFullYear()+' '+
+    pad(now.getUTCHours())+':'+pad(now.getUTCMinutes())+':'+pad(now.getUTCSeconds());
+  const kasus=sesi===1?'Kasus Ruang Ganti Karang Biru FC':'Peta yang Hilang di Museum';
+  const intel=sesi===1
+    ?'Database stadion menyimpan jejak korban, tersangka, lokasi, dan barang bukti. Satu query yang tepat bisa memisahkan alibi asli dari alibi palsu.'
+    :'Database museum menyimpan jejak artefak, pengunjung, akses ruangan, dan pinjaman. Satu query yang tepat bisa menunjukkan siapa yang berkeliaran setelah museum tutup.';
+  $('briefCrumb').textContent='Berkas investigasi / Sesi '+sesi;
+  $('briefTitle').textContent=q.title;
+  $('briefBody').innerHTML=
+    '<div class="brief-rec"><span><i></i>REC</span><span>'+stamp+'</span></div>'+
+    '<p class="brief-kicker">⚡ '+esc(kasus.toUpperCase())+' — QUEST '+q.id+'</p>'+
+    '<p>'+esc(q.story)+'</p>'+
+    '<p class="brief-section">🔎 Yang Kamu Tahu Sekarang:</p><hr>'+
+    '<ul class="brief-list"><li>✓ Materi SQL: '+esc(q.concept)+'</li><li>✓ Nilai berkas: '+q.points+' poin</li><li>✓ Status: '+(S.solved[q.id]?'sudah selesai':'belum selesai')+'</li></ul><hr>'+
+    '<p class="brief-section">👍 INTEL AWAL:</p><p>'+esc(intel)+'</p>'+
+    '<p class="brief-section">⚠ MISI HARI INI:</p><p>'+esc(q.task)+'</p>'+
+    '<div class="brief-foot">CAM 02 · PUTAR ULANG</div>';
+  S.briefSeen[id]=1;
+  if(id===1)S.introSeen=true;
+  if(id===9)S.intro2Seen=true;
+  save();openModal('mBrief');
+}
 function openQuest(id){
   if(!avail(id))return;
   selectQuest(id);showView('quest');
-  if(id===1&&!S.introSeen)setTimeout(()=>openModal('mIntro'),80);
-  if(id===9&&!S.intro2Seen)setTimeout(()=>openModal('mIntro2'),80);
+  if(!S.briefSeen[id])setTimeout(()=>openBrief(id),80);
 }
 /* ---------- Jumpscare ---------- */
 const SCARE_MSGS=['AKU SUDAH DI SINI','JANGAN MENOLEH','KAMU TERLAMBAT','AKU MELIHATMU'];
@@ -1791,13 +1816,14 @@ async function renderLandingTopLead(){
   if(onlineConfigured()){
     dashLeadLoading=true;
     try{
-      const r=await supabaseFetch('/rest/v1/scores?select=detective_name,points,points_adjustment,quests_solved&order=points.desc&limit=20');
-      if(r.ok)rows=await r.json();
+      /* supabaseFetch mengembalikan data JSON yang sudah di-parse, bukan Response. */
+      const r=await supabaseFetch('/rest/v1/scores?select=detective_name,points,points_adjustment,accusation_score,quests_solved,clean_quests&limit=100');
+      if(Array.isArray(r))rows=r;
     }catch(e){}
     dashLeadLoading=false;
   }
-  rows=(rows||[]).map(r=>({name:validUsername(r.detective_name)?r.detective_name:'Detektif',points:(r.points||0)+(r.points_adjustment||0),quests:r.quests_solved||0}))
-    .sort((a,b)=>b.points-a.points).slice(0,5);
+  rows=(rows||[]).map(r=>({name:validUsername(r.detective_name)?r.detective_name:'Detektif',points:(r.points||0)+(r.points_adjustment||0),quests:r.quests_solved||0,composite:leadComposite(r)}))
+    .sort((a,b)=>b.composite-a.composite||b.points-a.points).slice(0,5);
   if(!rows.length)rows=[{name:detectiveName(),points:totalPoints(),quests:solvedCount()}];
   box.innerHTML=rows.map((r,i)=>'<div class="dash-rank-row"><span class="dash-rank-no">#'+(i+1)+'</span><div><b>'+esc(r.name)+'</b><small>'+r.quests+' quest selesai</small></div><strong>'+r.points+' poin</strong></div>').join('');
 }
@@ -1928,6 +1954,8 @@ $('notesBody').addEventListener('input',e=>{
   checkBadgeUnlocks();
   renderDash();
 });
+$('briefGo').addEventListener('click',closeModals);
+document.addEventListener('click',e=>{if(e.target.id==='btnBrief')openBrief(S.current);});
 $('introGo').addEventListener('click',()=>{S.introSeen=true;save();closeModals();});
 $('intro2Go').addEventListener('click',()=>{S.intro2Seen=true;save();closeModals();});
 $('dtRes').addEventListener('click',()=>doneTab('res'));
@@ -2066,7 +2094,7 @@ $('bvBack').addEventListener('click',()=>showView('home'));
 $('qvMap').addEventListener('click',()=>{setMode('map');showView('home');});
 
 /* ---------- Modal, mode, schema ---------- */
-const MODALS=['mSchema','mSet','mIntro','mDone','mNews','mNewsLock','mNav','mNotes','mClue','mWarn','mGlossary','mHistory','mOnline','mIntro2','mConfirm','mUsername'];
+const MODALS=['mSchema','mSet','mBrief','mIntro','mDone','mNews','mNewsLock','mNav','mNotes','mClue','mWarn','mGlossary','mHistory','mOnline','mIntro2','mConfirm','mUsername'];
 let lastFocused=null;
 const FOCUSABLE='button:not([disabled]),input:not([disabled]),textarea:not([disabled]),a[href],[tabindex]:not([tabindex="-1"])';
 function focusablesIn(el){return [...el.querySelectorAll(FOCUSABLE)].filter(n=>n.getClientRects().length>0);}

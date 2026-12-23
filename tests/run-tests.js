@@ -376,7 +376,7 @@ test('ikon PWA adalah PNG dengan ukuran benar', () => {
 });
 test('service worker menyimpan app shell dan melewati API Supabase', () => {
   const sw = readFile('sw.js');
-  ['deadquery-v21', './index.html', './style.css', './script.js', 'manifest.webmanifest',
+  ['deadquery-v23', './index.html', './style.css', './script.js', 'manifest.webmanifest',
    'supabase.co', "req.mode === 'navigate'", 'skipWaiting', 'clients.claim']
     .forEach(text => assert.ok(sw.includes(text), text + ' hilang dari sw.js'));
   assert.ok(js.includes("navigator.serviceWorker.register('sw.js')"));
@@ -518,7 +518,7 @@ test('tema killer aktif dan halaman login CCTV', () => {
   assert.ok(!html.includes('Crimson') && !html.includes('Unismuh') && !html.includes('SSO'), 'merek referensi tidak boleh ikut');
   assert.ok(css.includes('.login-grid') && css.includes('#btnLoginGoogle'));
   const sw = readFile('sw.js');
-  assert.ok(sw.includes('deadquery-v21'), 'versi cache sw.js belum naik');
+  assert.ok(sw.includes('deadquery-v23'), 'versi cache sw.js belum naik');
 });
 
 
@@ -580,8 +580,8 @@ test('notifikasi custom, intro per quest, halaman penuh, profil ringkas', () => 
     .forEach(id => assert.ok(html.includes('id="' + id + '"'), id + ' hilang'));
   assert.ok(!js.includes('window.confirm'), 'konfirmasi browser kaku masih dipakai');
   assert.ok(js.includes('function askConfirm'));
-  assert.ok(js.includes("if(id===1&&!S.introSeen)"));
-  assert.ok(js.includes("if(id===9&&!S.intro2Seen)"));
+  assert.ok(js.includes("if(!S.briefSeen[id])"));
+  assert.ok(js.includes("openBrief(id)"));
   assert.ok(!html.includes('id="btnExit"'), 'tombol Beranda harus dihapus');
   assert.ok(!html.includes('Server online (Supabase)'));
   assert.ok(!html.includes('Lencana profil'));
@@ -636,6 +636,20 @@ test('tombol kembali browser mengikuti halaman dan teks Ke beranda abu-abu', () 
   assert.ok(js.includes("window.addEventListener('popstate'"));
   assert.ok(css.includes('.login-back{color:#9a958f!important;text-decoration:none!important}'));
   assert.ok(readFile('sw.js').includes('ownAsset ? network'));
+});
+
+test('peringkat teratas beranda memakai data leaderboard online', () => {
+  assert.ok(js.includes('if(Array.isArray(r))rows=r;'), 'hasil supabaseFetch harus dipakai sebagai data JSON');
+  assert.ok(!js.includes('if(r.ok)rows=await r.json();'), 'supabaseFetch bukan Response, jangan panggil r.json()');
+  assert.ok(js.includes('composite:leadComposite(r)'), 'urutan beranda harus sama dengan leaderboard penuh');
+});
+
+
+test('berkas investigasi quest bergaya rekaman CCTV', () => {
+  ['mBrief', 'briefBody', 'briefGo'].forEach(id => assert.ok(html.includes('id="' + id + '"'), id + ' hilang'));
+  assert.ok(js.includes('function openBrief'));
+  assert.ok(js.includes('CAM 02 · PUTAR ULANG'));
+  assert.ok(css.includes('.brief-paper'));
 });
 
 console.log('\nSemua ' + passed + ' tes lulus.');
