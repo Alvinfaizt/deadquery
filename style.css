@@ -1027,3 +1027,4 @@ input:focus,textarea:focus,select:focus{border-color:rgba(255,92,104,.68)!import
 @media(max-width:900px){
   #vQuest .qside{position:static!important;height:auto!important;max-height:none!important;overflow:visible!important}
 }
+.sql-complete{width:min(330px,92vw);right:auto!important;top:auto;max-height:320px;overflow-y:auto}

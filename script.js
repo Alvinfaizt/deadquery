@@ -793,17 +793,26 @@ function setupSqlEditor(textareaId,highlightId,completeId,onInput){
   ta.dataset.highlight=highlightId;
   let items=[],index=0,prefixStart=0;
   const hide=()=>{box.hidden=true;items=[];};
+  const positionComplete={};
   const show=()=>{
     const caret=ta.selectionStart,before=ta.value.slice(0,caret);
     const dot=before.match(/([A-Za-z_][\w]*)\.([A-Za-z_][\w]*)?$/);
     const word=before.match(/([A-Za-z_][\w]*)$/);
     const prefix=dot?(dot[2]||''):(word?word[1]:'');
-    if(!dot&&prefix.length<1){hide();return;}
+    if(!dot&&prefix.length<1&&!/\s$/.test(before)){hide();return;}
     prefixStart=caret-prefix.length;
     items=autocompleteSuggestions(prefix,before);index=0;
     if(!items.length){hide();return;}
     box.innerHTML=items.map((x,i)=>'<button type="button" role="option" data-complete="'+i+'" aria-selected="'+(i===index)+'"><span>'+esc(x.value)+'</span><small>'+esc(x.kind)+'</small></button>').join('');
     box.hidden=false;
+    const cs=getComputedStyle(ta),lineHeight=parseFloat(cs.lineHeight)||22;
+    const lines=before.split('\n'),line=lines[lines.length-1];
+    const canvas=positionComplete.canvas||(positionComplete.canvas=document.createElement('canvas'));
+    const ctx=canvas.getContext('2d');ctx.font=cs.font;
+    const x=parseFloat(cs.paddingLeft)+ctx.measureText(line).width-ta.scrollLeft;
+    const y=parseFloat(cs.paddingTop)+(lines.length-1)*lineHeight-ta.scrollTop;
+    box.style.left=Math.max(0,Math.min(x,ta.clientWidth-330))+'px';
+    box.style.top=(y+lineHeight+6)+'px';
   };
   const paint=()=>{
     [...box.querySelectorAll('[data-complete]')].forEach((b,i)=>b.setAttribute('aria-selected',i===index));
@@ -821,13 +830,15 @@ function setupSqlEditor(textareaId,highlightId,completeId,onInput){
     if(b){e.preventDefault();insert(Number(b.dataset.complete));}
   });
   ta.addEventListener('input',()=>{syncSqlEditor(ta);if(onInput)onInput(ta);show();});
+  ta.addEventListener('focus',show);
+  ta.addEventListener('click',show);
   ta.addEventListener('scroll',()=>syncSqlEditor(ta));
   ta.addEventListener('blur',()=>setTimeout(hide,140));
   ta.addEventListener('keydown',e=>{
     if(!box.hidden&&items.length){
       if(e.key==='ArrowDown'){e.preventDefault();index=(index+1)%items.length;paint();return;}
       if(e.key==='ArrowUp'){e.preventDefault();index=(index-1+items.length)%items.length;paint();return;}
-      if(e.key==='Enter'||e.key==='Tab'){e.preventDefault();insert(index);return;}
+      if(e.key==='Tab'||(e.key==='Enter'&&/[A-Za-z0-9_.]$/.test(ta.value.slice(0,ta.selectionStart)))){e.preventDefault();insert(index);return;}
       if(e.key==='Escape'){e.preventDefault();hide();return;}
     }
     if(e.ctrlKey&&e.code==='Space'){e.preventDefault();show();return;}
