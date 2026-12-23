@@ -376,7 +376,7 @@ test('ikon PWA adalah PNG dengan ukuran benar', () => {
 });
 test('service worker menyimpan app shell dan melewati API Supabase', () => {
   const sw = readFile('sw.js');
-  ['deadquery-v61', './index.html', './style.css', './script.js', 'manifest.webmanifest',
+  ['deadquery-v62', './index.html', './style.css', './script.js', 'manifest.webmanifest',
    'supabase.co', "req.mode === 'navigate'", 'skipWaiting', 'clients.claim']
     .forEach(text => assert.ok(sw.includes(text), text + ' hilang dari sw.js'));
   assert.ok(js.includes("navigator.serviceWorker.register('sw.js')"));
@@ -516,7 +516,7 @@ test('tema killer aktif dan halaman login CCTV', () => {
   assert.ok(!html.includes('Crimson') && !html.includes('Unismuh') && !html.includes('SSO'), 'merek referensi tidak boleh ikut');
   assert.ok(css.includes('.login-grid') && css.includes('#btnLoginGoogle'));
   const sw = readFile('sw.js');
-  assert.ok(sw.includes('deadquery-v61'), 'versi cache sw.js belum naik');
+  assert.ok(sw.includes('deadquery-v62'), 'versi cache sw.js belum naik');
 });
 
 
@@ -857,6 +857,11 @@ test('keluar status suara hanya ruang investigasi', () => {
 
 test('perbarui tidak masuk navbar', () => {
   assert.ok(js.includes("button:not(#btnLeadRefresh)"));
+});
+
+
+test('tombol perbarui tampil', () => {
+  assert.ok(css.includes('#btnLeadRefresh{display:inline-flex!important}'));
 });
 
 console.log('\nSemua ' + passed + ' tes lulus.');
