@@ -753,6 +753,7 @@ $('historyBody').addEventListener('click',e=>{
 $('btnHistoryClear').addEventListener('click',()=>{S.queryHistory=[];save();renderHistory();});
 
 function autocompleteSuggestions(prefix,before){
+  const TABLE_DESCRIPTIONS={victims:'Tabel: Data korban',suspects:'Tabel: Data tersangka',locations:'Tabel: Data lokasi',evidence:'Tabel: Data barang bukti',artifacts:'Tabel: Data artefak museum',visitors:'Tabel: Data pengunjung museum',access_logs:'Tabel: Catatan akses ruangan',loans:'Tabel: Data peminjaman artefak'};
   const p=String(prefix||'').toLowerCase();
   const dot=String(before||'').match(/([A-Za-z_][\w]*)\.([A-Za-z_][\w]*)?$/);
   let pool=[];
@@ -764,15 +765,15 @@ function autocompleteSuggestions(prefix,before){
       if(m[2]&&!SQL_KEYWORDS.includes(m[2].toUpperCase()))aliasMap[m[2].toLowerCase()]=m[1].toLowerCase();
     }
     const table=aliasMap[dot[1].toLowerCase()]||dot[1].toLowerCase();
-    if(SCHEMA[table])pool=SCHEMA[table].map(c=>({value:c[0],kind:'kolom '+table}));
+    if(SCHEMA[table])pool=SCHEMA[table].map(c=>({value:c[0],kind:'Kolom '+table+': '+c[2]}));
   }else if(/\b(from|join)\s+[\w]*$/i.test(String(before||''))){
-    pool=TABLES.map(t=>({value:t,kind:'tabel'}));
+    pool=TABLES.map(t=>({value:t,kind:TABLE_DESCRIPTIONS[t]}));
   }else{
     pool=[
-      ...SQL_KEYWORDS.map(k=>({value:k,kind:'kata kunci'})),
-      ...SQL_FUNCTIONS.map(k=>({value:k,kind:'fungsi'})),
-      ...TABLES.map(t=>({value:t,kind:'tabel'})),
-      ...allColumnNames().map(c=>({value:c,kind:'kolom'}))
+      ...SQL_KEYWORDS.map(k=>({value:k,kind:'Kata kunci SQL'})),
+      ...SQL_FUNCTIONS.map(k=>({value:k,kind:'Fungsi SQL'})),
+      ...TABLES.map(t=>({value:t,kind:TABLE_DESCRIPTIONS[t]})),
+      ...Object.entries(SCHEMA).flatMap(([t,cols])=>cols.map(c=>({value:c[0],kind:'Kolom '+t+': '+c[2]})))
     ];
   }
   const seen=new Set();
@@ -785,12 +786,17 @@ function autocompleteSuggestions(prefix,before){
 function syncSqlEditor(ta){
   const code=ta.dataset.highlight?$(ta.dataset.highlight):null;
   if(code)code.innerHTML=highlightSql(ta.value)+'\n';
-  const pre=ta.previousElementSibling;
-  if(pre&&pre.classList.contains('sql-highlight')){pre.scrollTop=ta.scrollTop;pre.scrollLeft=ta.scrollLeft;}
+  const pre=ta.parentElement.querySelector('.sql-highlight');
+  if(pre){pre.scrollTop=ta.scrollTop;pre.scrollLeft=ta.scrollLeft;}
+  const gutter=ta.parentElement.querySelector('.sql-gutter');
+  if(gutter){gutter.innerHTML=ta.value.split('\n').map((_,i)=>'<span>'+(i+1)+'</span>').join('');gutter.scrollTop=ta.scrollTop;}
 }
 function setupSqlEditor(textareaId,highlightId,completeId,onInput){
   const ta=$(textareaId),box=$(completeId);
-  ta.dataset.highlight=highlightId;
+  ta.dataset.highlight=highlightId;ta.wrap='off';
+  let gutter=ta.parentElement.querySelector('.sql-gutter');
+  if(!gutter){gutter=document.createElement('div');gutter.className='sql-gutter';gutter.setAttribute('aria-hidden','true');ta.parentElement.prepend(gutter);}
+  ta.dataset.gutter='1';
   let items=[],index=0,prefixStart=0;
   const hide=()=>{box.hidden=true;items=[];};
   const positionComplete={};
@@ -803,7 +809,7 @@ function setupSqlEditor(textareaId,highlightId,completeId,onInput){
     prefixStart=caret-prefix.length;
     items=autocompleteSuggestions(prefix,before);index=0;
     if(!items.length){hide();return;}
-    box.innerHTML=items.map((x,i)=>'<button type="button" role="option" data-complete="'+i+'" aria-selected="'+(i===index)+'"><span>'+esc(x.value)+'</span><small>'+esc(x.kind)+'</small></button>').join('');
+    box.innerHTML=items.map((x,i)=>'<button type="button" role="option" data-complete="'+i+'" aria-selected="'+(i===index)+'"><span class="complete-icon">'+(x.kind.startsWith('Tabel')?'▦':x.kind.startsWith('Kolom')?'▤':x.kind.startsWith('Fungsi')?'ƒ':'⌁')+'</span><span class="complete-value">'+esc(x.value)+'</span><small>'+esc(x.kind)+'</small></button>').join('');
     box.hidden=false;
     const cs=getComputedStyle(ta),lineHeight=parseFloat(cs.lineHeight)||22;
     const lines=before.split('\n'),line=lines[lines.length-1];
@@ -811,8 +817,11 @@ function setupSqlEditor(textareaId,highlightId,completeId,onInput){
     const ctx=canvas.getContext('2d');ctx.font=cs.font;
     const x=parseFloat(cs.paddingLeft)+ctx.measureText(line).width-ta.scrollLeft;
     const y=parseFloat(cs.paddingTop)+(lines.length-1)*lineHeight-ta.scrollTop;
-    box.style.left=Math.max(0,Math.min(x,ta.clientWidth-330))+'px';
-    box.style.top=(y+lineHeight+6)+'px';
+    const boxWidth=Math.min(640,ta.clientWidth);
+    box.style.width=boxWidth+'px';
+    box.style.left=Math.max(0,Math.min(x,ta.clientWidth-boxWidth))+'px';
+    const below=y+lineHeight+6;
+    box.style.top=(below+box.offsetHeight>ta.clientHeight&&y-box.offsetHeight-6>=0?y-box.offsetHeight-6:below)+'px';
   };
   const paint=()=>{
     [...box.querySelectorAll('[data-complete]')].forEach((b,i)=>b.setAttribute('aria-selected',i===index));
