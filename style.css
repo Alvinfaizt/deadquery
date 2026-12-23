@@ -1217,3 +1217,4 @@ body:not(.home-view) #btnSoundTest{display:none!important}
 #vLead .lead-head-actions{align-self:flex-start!important;margin-top:0!important}
 #vLead .lead-head-actions{display:flex!important}
 #btnLeadRefresh{display:inline-flex!important}
+#vBoard .viewbar .crumb,#vLead .viewbar .crumb{display:none!important}
