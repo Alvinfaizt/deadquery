@@ -942,3 +942,4 @@ button.qtab{cursor:pointer}
 .cert-session span{color:var(--mute);font-family:var(--f-mono);font-size:.78rem}
 .cert-session strong{color:#6cd39a}
 @media(max-width:900px){.badges.showcase,.bestiary-grid{grid-template-columns:1fr}}
+button.archive-filter{border:0;cursor:pointer;font:inherit}

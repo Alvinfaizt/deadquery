@@ -1823,14 +1823,16 @@ function renderDash(){
   $('sessions').innerHTML='<div class="dhead"><b>Sesi investigasi</b></div>'+
     block(1,'Kasus Ruang Ganti Karang Biru FC')+
     block(2,'Kasus Peta yang Hilang di Museum');
-  $('badges').innerHTML=badgeStates().map((b,i)=>'<div class="bd'+(b.on?' on':'')+'"><span class="bd-icon">'+(b.on?'🏆':'🔒')+'</span><div><b>'+esc(b.title)+'</b><small>'+esc(b.desc)+'</small><span class="bd-points">+'+((i+1)*5)+' poin</span></div></div>').join('');
+  const badgeCats={first:'quest','berkas-baru':'quest',sesi2:'quest',closed:'quest',streak:'kecepatan',night:'survival',clues:'keahlian',threads:'keahlian',notes:'keahlian',deduksi:'spesial',sempurna:'spesial',cte:'spesial'};
+  const badgeFilter=window.__badgeFilter||'semua';
+  $('badges').innerHTML=badgeStates().filter(b=>badgeFilter==='semua'||badgeCats[b.id]===badgeFilter).map((b,i)=>'<div class="bd'+(b.on?' on':'')+'"><span class="bd-icon">'+(b.on?'🏆':'🔒')+'</span><div><b>'+esc(b.title)+'</b><small>'+esc(b.desc)+'</small><span class="bd-points">+'+((i+1)*5)+' poin</span></div></div>').join('');
   const earned=badgeStates().filter(b=>b.on).length;
   $('achievementAvatar').textContent=initials(detectiveName());
   $('achievementName').textContent=detectiveName();
   $('achievementSub').textContent=rankName()+' · '+totalPoints()+' poin · '+solvedCount()+'/'+QUESTS.length+' quest selesai';
   $('achievementCount').textContent=earned+' / '+badgeStates().length;
   const ap=$('achievementProgress');if(ap)ap.style.width=Math.round(earned/badgeStates().length*100)+'%';
-  const at=$('achievementOpenTitle');if(at)at.textContent='✨ Prestasi Terbuka ('+earned+')';
+  const at=$('achievementOpenTitle');if(at)at.textContent='✨ Koleksi Prestasi ('+earned+' terbuka)';
   const best=$('achievementBest');
   if(best)best.textContent=S.bestResult?('Hasil terbaik: '+S.bestResult.points+' poin · deduksi '+S.bestResult.accusationScore+'/100 · '+S.bestResult.clean+' quest bersih.'):'Selesaikan quest untuk membuka achievement pertamamu.';
   checkBadgeUnlocks();
@@ -2935,7 +2937,12 @@ $('btnNavSignOut').addEventListener('click',signOut);
 $('avatarBtn')?.addEventListener('click',openOnline);
 $('btnLeadRefresh')?.addEventListener('click',openLead);
 $('btnLandingLead')?.addEventListener('click',openLead);
-document.querySelectorAll('[data-home]').forEach(b=>b.addEventListener('click',()=>showView('home')));
+document.querySelectorAll('[data-home]').forEach(b=>b.addEventListener('click',()=>{if(onlineConfigured()&&!onlineUser())showView('login');else showView('home');}));
+document.querySelectorAll('[data-badge-filter]').forEach(b=>b.addEventListener('click',()=>{
+  window.__badgeFilter=b.dataset.badgeFilter;
+  document.querySelectorAll('[data-badge-filter]').forEach(x=>x.classList.toggle('active',x===b));
+  renderDash();
+}));
 $('confirmOk').addEventListener('click',()=>settleConfirm(true));
 $('confirmCancel').addEventListener('click',()=>settleConfirm(false));
 $('btnUsernameSave').addEventListener('click',async()=>{if(await claimUsername($('usernameInput').value,'usernameStatus')){closeModals();enterGame();await afterSignIn();}});
